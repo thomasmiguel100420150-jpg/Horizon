@@ -26,6 +26,9 @@ public class SelectAuthFragment extends Fragment {
         Button mLocalButton = view.findViewById(R.id.button_local_authentication);
 
         mMicrosoftButton.setOnClickListener(v -> Tools.swapFragment(requireActivity(), MicrosoftLoginFragment.class, MicrosoftLoginFragment.TAG, null));
-        mLocalButton.setOnClickListener(v -> hasNoOnlineProfileDialog(requireActivity(), () -> Tools.swapFragment(requireActivity(), LocalLoginFragment.class, LocalLoginFragment.TAG, null)));
+        // Offline accounts are only unlocked after a Microsoft account that owns Minecraft: Java Edition was added.
+        mLocalButton.setOnClickListener(v -> hasNoOnlineProfileDialog(requireActivity(),
+                () -> Tools.swapFragment(requireActivity(), LocalLoginFragment.class, LocalLoginFragment.TAG, null),
+                null, getString(R.string.offline_requires_owned_account)));
     }
 }

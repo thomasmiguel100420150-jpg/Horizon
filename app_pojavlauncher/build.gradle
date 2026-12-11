@@ -100,11 +100,12 @@ android {
     }
 
     defaultConfig {
-        applicationId "org.angelauramc.amethyst"
+        // Horizon: based on Amethyst (AngelAuraMC), which is based on PojavLauncher. LGPL-3.0.
+        applicationId "app.horizon.launcher"
         minSdkVersion 21
         targetSdkVersion 34
         versionCode 10000000
-        versionName getVersionName()
+        versionName "1.0.0-horizon (Amethyst 1.1.7)"
         multiDexEnabled true //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         externalNativeBuild {
@@ -117,16 +118,16 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix '.debug'
+            // Horizon ships the debug variant (upstream recommends it), so it uses the main app id.
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.customDebug
-            resValue "string", "app_name", "Amethyst (Debug)"
-            resValue "string", "app_short_name", "Amethyst (Debug)"
-            resValue 'string', 'application_package', 'org.angelauramc.amethyst.debug'
-            resValue 'string', 'storageProviderAuthorities', 'org.angelauramc.amethyst.scoped.gamefolder.debug'
-            resValue 'string', 'shareProviderAuthority', 'org.angelauramc.amethyst.scoped.controlfolder.debug'
+            resValue "string", "app_name", "Horizon"
+            resValue "string", "app_short_name", "Horizon"
+            resValue 'string', 'application_package', 'app.horizon.launcher'
+            resValue 'string', 'storageProviderAuthorities', 'app.horizon.launcher.scoped.gamefolder'
+            resValue 'string', 'shareProviderAuthority', 'app.horizon.launcher.scoped.controlfolder'
         }
         proguard {
             initWith debug
@@ -146,10 +147,10 @@ android {
             // defaultConfig already set
             // multiDexEnabled = true
             // debuggable = true
-            resValue "string", "app_name", "Amethyst"
-            resValue "string", "app_short_name", "Amethyst"
-            resValue 'string', 'storageProviderAuthorities', 'org.angelauramc.amethyst.scoped.gamefolder'
-            resValue 'string', 'application_package', 'org.angelauramc.amethyst'
+            resValue "string", "app_name", "Horizon"
+            resValue "string", "app_short_name", "Horizon"
+            resValue 'string', 'storageProviderAuthorities', 'app.horizon.launcher.scoped.gamefolder'
+            resValue 'string', 'application_package', 'app.horizon.launcher'
         }
         gplay {
             initWith release

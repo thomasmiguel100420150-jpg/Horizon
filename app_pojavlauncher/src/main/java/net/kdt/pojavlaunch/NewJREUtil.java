@@ -14,6 +14,7 @@ import com.kdt.mcgui.ProgressLayout;
 
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.multirt.Runtime;
+import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.progresskeeper.DownloaderProgressWrapper;
 import net.kdt.pojavlaunch.utils.DownloadUtils;
 import net.kdt.pojavlaunch.utils.MathUtils;
@@ -76,11 +77,42 @@ public class NewJREUtil {
     }
 
 
+    /**
+     * Horizon: this APK does not bundle Java 8, so versions that use the legacy runtime
+     * (Minecraft 1.16.5 and older) get Java 8 from GitHub the first time they are played.
+     * A runtime the user picked for the profile is always respected.
+     * Runs on the download executor thread, never on the UI thread.
+     * @return true if a usable runtime is set up, false otherwise.
+     */
+    private static boolean installLegacyJreIfNeeded(Activity activity) {
+        LauncherProfiles.load();
+        MinecraftProfile minecraftProfile = LauncherProfiles.getCurrentProfile();
+        String profileRuntime = Tools.getRuntimeName(minecraftProfile.javaDir);
+        if (profileRuntime != null && MultiRTUtils.forceReread(profileRuntime).versionString != null)
+            return true;
+        if (MultiRTUtils.read(LauncherPreferences.PREF_DEFAULT_RUNTIME).javaVersion == 8)
+            return true;
+
+        String java8Runtime = MultiRTUtils.getExactJreName(8);
+        if (java8Runtime == null) {
+            tryDownloadRuntime(activity, 8);
+            java8Runtime = MultiRTUtils.getExactJreName(8);
+        }
+        if (java8Runtime == null) {
+            Tools.dialogOnUiThread(activity, activity.getString(R.string.global_error),
+                    activity.getString(R.string.multirt_nocompatiblert, 8));
+            return false;
+        }
+        minecraftProfile.javaDir = Tools.LAUNCHERPROFILES_RTPREFIX + java8Runtime;
+        LauncherProfiles.write();
+        return true;
+    }
+
     /** @return true if everything is good, false otherwise.  */
     public static boolean installNewJreIfNeeded(Activity activity, JMinecraftVersionList.Version versionInfo) {
         //Now we have the reliable information to check if our runtime settings are good enough
         if (versionInfo.javaVersion == null || versionInfo.javaVersion.component.equalsIgnoreCase("jre-legacy"))
-            return true;
+            return installLegacyJreIfNeeded(activity);
 
         int gameRequiredVersion = versionInfo.javaVersion.majorVersion;
 

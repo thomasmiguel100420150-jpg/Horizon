@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Horizon launcher icon, background layer: banded sunset sky. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#1B2756" android:pathData="M0,0h108v34h-108z" />
+    <path android:fillColor="#2F3C78" android:pathData="M0,34h108v10h-108z" />
+    <path android:fillColor="#5C4E93" android:pathData="M0,44h108v8h-108z" />
+    <path android:fillColor="#B8607A" android:pathData="M0,52h108v6h-108z" />
+    <path android:fillColor="#F09A5B" android:pathData="M0,58h108v50h-108z" />
+</vector>
