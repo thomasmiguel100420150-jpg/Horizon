@@ -324,7 +324,8 @@ mod tests {
             json!({"tag_name": "v0.7.8", "assets": [asset("Horizon-Android-0.7.8-arm64-v8a.apk")]});
         assert_eq!(update_for_abi(&horizon, "0.2.2", "arm64-v8a"), None);
         // A preview build is another app, signed with another key.
-        let preview = json!({"tag_name": "v0.8.0", "assets": [asset("horizon-preview-0.8.0-arm64-v8a.apk")]});
+        let preview =
+            json!({"tag_name": "v0.8.0", "assets": [asset("horizon-preview-0.8.0-arm64-v8a.apk")]});
         assert_eq!(update_for_abi(&preview, "0.2.2", "arm64-v8a"), None);
         let release = json!({"tag_name": "v0.8.0", "assets": [
             asset("horizon-preview-0.8.0-arm64-v8a.apk"),

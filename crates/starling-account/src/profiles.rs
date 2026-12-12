@@ -262,7 +262,11 @@ mod tests {
         list.offline.push("LocalPlayer".into());
         list.save(&dir.0).unwrap();
         assert_eq!(Accounts::load(&dir.0).player(), None);
-        assert!(session(&Endpoints::live(), &store, &dir.0).unwrap().is_none());
+        assert!(
+            session(&Endpoints::live(), &store, &dir.0)
+                .unwrap()
+                .is_none()
+        );
         assert_eq!(select_profile(&dir.0, "offline:LocalPlayer"), refused);
         owner(&dir.0);
         select_profile(&dir.0, "offline:LocalPlayer").unwrap();

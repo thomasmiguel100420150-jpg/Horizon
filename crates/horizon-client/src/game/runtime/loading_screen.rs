@@ -969,7 +969,9 @@ impl Loading {
             && !horizon_client::accounts::has_owner()
         {
             self.setup.owner_wait = true;
-            self.failure = Some(horizon_client::lang::get(horizon_client::accounts::OWNER_REQUIRED));
+            self.failure = Some(horizon_client::lang::get(
+                horizon_client::accounts::OWNER_REQUIRED,
+            ));
             return None;
         }
         // Keep the boot menu responsive while the world tables load. Client

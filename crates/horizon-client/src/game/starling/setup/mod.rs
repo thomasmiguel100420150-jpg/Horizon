@@ -1192,7 +1192,11 @@ mod account_tests {
         assert!(owned.contains(&Action::Pick));
         assert_eq!(owned.len(), 4);
         let refused = Step::SignInFailed("No Minecraft: Java Edition on this account.".into());
-        assert!(!buttons_for(&refused, false).iter().any(|(_, a)| *a == Action::Offline));
+        assert!(
+            !buttons_for(&refused, false)
+                .iter()
+                .any(|(_, a)| *a == Action::Offline)
+        );
     }
     #[test]
     fn cancelled_setup_does_not_trap_a_saved_profile_in_talking() {

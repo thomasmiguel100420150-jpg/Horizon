@@ -148,10 +148,7 @@ pub fn request_to(method: &str, url: &str) -> ureq::Request {
     crate::ha_launcher::proxy::agent(
         ureq::AgentBuilder::new()
             .timeout(std::time::Duration::from_secs(20))
-            .user_agent(&format!(
-                "horizon/{}",
-                crate::ha_launcher::backend::VERSION
-            )),
+            .user_agent(&format!("horizon/{}", crate::ha_launcher::backend::VERSION)),
         url,
     )
     .build()
