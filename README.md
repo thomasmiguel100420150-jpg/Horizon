@@ -39,6 +39,10 @@ export HORIZON_MSA_CLIENT_ID=<the Azure app's client ID>
 python3 packaging/android/build_apk.py      # target/android/horizon-0.9.0-arm64-v8a.apk
 ```
 
+The client ID goes into an APK resource as well as the library, so a new ID needs no new game
+build: `HORIZON_MSA_CLIENT_ID=<id> python3 packaging/android/build_apk.py --no-build` repackages the
+last build with it in a few minutes.
+
 The build downloads the pinned Minecraft jars from Mojang once, to compile the exporters against
 them; they are never packaged. Without `HORIZON_ANDROID_KEYSTORE` the APK is signed with a debug key
 kept in `target/android`.

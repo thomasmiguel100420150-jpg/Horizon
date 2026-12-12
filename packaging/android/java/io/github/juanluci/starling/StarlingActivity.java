@@ -204,6 +204,13 @@ public class StarlingActivity extends NativeActivity {
         loadGame();
         // Before super.onCreate starts the game's thread, which reads it first thing.
         onStorage(sharedFolder(this));
+        // The fork's own Microsoft app, put in the APK by build_apk.py, read by
+        // starling_account::client_id: a new ID needs no new native library.
+        String clientId = getString(R.string.msa_client_id).trim();
+        if (!clientId.isEmpty()) {
+            try { android.system.Os.setenv("HORIZON_MSA_CLIENT_ID", clientId, true); }
+            catch (android.system.ErrnoException e) { android.util.Log.w("starling", "No Microsoft app ID", e); }
+        }
         super.onCreate(savedInstanceState);
         displayPreferences = new DisplayPreferences(this);
         // Made here, on the UI thread: the game reads and writes it from its own.

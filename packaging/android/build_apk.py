@@ -397,6 +397,16 @@ def link_resources(aapt2, android_jar, out, assets, variant, abi=ABI):
         for name in ("page", "rule", "ink", "ink_soft", "accent", "on_accent")
     )
     (res / "values/starling-colors.xml").write_text(f"<resources>\n{entries}\n</resources>\n", encoding="utf-8")
+    # The fork's own Azure app (README.md), set in the game's environment by StarlingActivity:
+    # a new ID needs only --no-build. Empty: the ID built into the library, if any.
+    client_id = os.environ.get("HORIZON_MSA_CLIENT_ID", "").strip()
+    if client_id and not re.fullmatch(r"[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}", client_id):
+        sys.exit("HORIZON_MSA_CLIENT_ID must be an Azure application (client) ID, like "
+                 "00000000-0000-0000-0000-000000000000")
+    (res / "values/horizon-msa.xml").write_text(
+        f'<resources>\n<string name="msa_client_id" translatable="false">{client_id}</string>\n</resources>\n',
+        encoding="utf-8",
+    )
     compiled = out / "compiled"
     shutil.rmtree(compiled, ignore_errors=True)
     compiled.mkdir()
