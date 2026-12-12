@@ -15,12 +15,12 @@ pub struct DeviceCode {
     pub verification_uri: String,
 }
 
-/// The Microsoft app Starling signs in with.
+/// The Microsoft app this fork signs in with: its own (`starling_account::CLIENT_ID`).
 pub fn client_id() -> Option<String> {
     starling_account::client_id()
 }
 
-/// Starling's app is its own, approved for these scopes: no app of the player's to check.
+/// The fork's app is its own, approved for these scopes: no app of the player's to check.
 pub fn legacy_client(_client_id: &str) -> bool {
     true
 }
@@ -149,7 +149,7 @@ pub fn request_to(method: &str, url: &str) -> ureq::Request {
         ureq::AgentBuilder::new()
             .timeout(std::time::Duration::from_secs(20))
             .user_agent(&format!(
-                "starling/{}",
+                "horizon/{}",
                 crate::ha_launcher::backend::VERSION
             )),
         url,

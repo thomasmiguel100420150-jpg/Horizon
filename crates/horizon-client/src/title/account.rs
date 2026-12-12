@@ -276,12 +276,16 @@ impl Screen {
         }
         match self.page {
             Page::Signing => vec![b(50.0, h - 28.0, 200.0, tr("done"), true, 69)],
-            Page::Add => vec![
-                b(50.0, 80.0, 200.0, "Microsoft".into(), true, 60),
-                b(50.0, 104.0, 200.0, "Ely.by".into(), true, 76),
-                b(50.0, 128.0, 200.0, tr("offline"), true, 77),
-                b(50.0, h - 28.0, 200.0, tr("back"), true, 70),
-            ],
+            Page::Add => {
+                // Offline and Ely.by only beside a Microsoft account that owns the game.
+                let owner = accounts::has_owner();
+                vec![
+                    b(50.0, 80.0, 200.0, "Microsoft".into(), true, 60),
+                    b(50.0, 104.0, 200.0, "Ely.by".into(), owner, 76),
+                    b(50.0, 128.0, 200.0, tr("offline"), owner, 77),
+                    b(50.0, h - 28.0, 200.0, tr("back"), true, 70),
+                ]
+            }
             Page::Offline | Page::Ely => {
                 let valid = !self.username.trim().is_empty()
                     && (self.page == Page::Offline || !self.password.is_empty());
@@ -453,7 +457,7 @@ impl Screen {
             }
             74 => self.offset = self.offset.saturating_sub(rows(h)),
             75 => self.offset += rows(h),
-            76 | 77 => {
+            76 | 77 if accounts::has_owner() => {
                 self.clear();
                 self.page = if id == 76 { Page::Ely } else { Page::Offline };
             }

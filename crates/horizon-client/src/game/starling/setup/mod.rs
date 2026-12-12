@@ -134,6 +134,10 @@ pub(super) struct Setup {
     cancelled: bool,
     offline_saved: bool,
     held: std::collections::HashSet<winit::keyboard::KeyCode>,
+    /// The game's resources loaded, but no Microsoft account that owns Minecraft: Java Edition is
+    /// saved (`accounts::has_owner`): the setup asks for one, then the game goes on with what
+    /// loaded, nothing fetched or prepared again.
+    pub(in crate::game) owner_wait: bool,
     /// Prepared once already: what it made did not load either (the failure says why), so it is
     /// not prepared again unasked.
     prepared: bool,
@@ -216,6 +220,9 @@ fn step(setup: &Setup, failure: &str) -> Step {
     }
     if setup.starting {
         return Step::Done;
+    }
+    if setup.owner_wait {
+        return account_step(setup, accounts::state());
     }
     if setup.prepared && preparer::stage() == Stage::Idle {
         return Step::Failed(format!("The prepared game files did not load: {failure}"));
@@ -375,7 +382,7 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
         #[cfg(target_os = "android")]
         Step::Horizon(false) => (
             "Coming from Horizon Android?",
-            "Horizon Android is part of Starling now: bring your worlds and resource packs over. \
+            "Bring your worlds and resource packs over from Horizon Android. \
              Close Horizon Android first, then, in the folder that opens, tap Use this folder and \
              Allow."
                 .into(),
@@ -389,7 +396,7 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
                 .into(),
             None,
         ),
-        Step::Start => ("Set up Starling", tr("setup.intro"), None),
+        Step::Start => ("Set up Horizon", tr("setup.intro"), None),
         Step::Offline => (
             "Are you sure?",
             "You will not be able to play on most servers! We highly recommend signing in with \
@@ -397,8 +404,8 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
                 .into(),
             None,
         ),
-        Step::Talking(message) => ("Set up Starling", message.clone(), None),
-        Step::AccountForm => ("Set up Starling", String::new(), None),
+        Step::Talking(message) => ("Set up Horizon", message.clone(), None),
+        Step::AccountForm => ("Set up Horizon", String::new(), None),
         Step::Code { link, .. } => (
             "Sign in with Microsoft",
             format!("On {link}, enter this code:"),
@@ -454,18 +461,18 @@ fn texts(step: &Step) -> (&'static str, String, Option<String>) {
         Step::Unpacking => ("Preparing the game", "Unpacking Java.".into(), None),
         Step::Preparing(line) => (
             "Preparing the game",
-            "This takes a few minutes. Keep Starling open.".into(),
+            "This takes a few minutes. Keep Horizon open.".into(),
             Some(line.clone()),
         ),
         #[cfg(target_os = "android")]
         Step::StartupScreen { error, .. } => (
-            "Starling is ready",
-            "Open the launcher or go straight to the game. Starling remembers your choice. Change it anytime in Settings > Launcher."
+            "Horizon is ready",
+            "Open the launcher or go straight to the game. Horizon remembers your choice. Change it anytime in Settings > Launcher."
                 .into(),
             error.clone(),
         ),
         Step::Done => (
-            "Starting Starling",
+            "Starting Horizon",
             "The game files are ready.".into(),
             None,
         ),
@@ -486,6 +493,11 @@ fn fraction(step: &Step) -> Option<f32> {
 
 /// The buttons, the main one first (drawn on the right).
 fn buttons(step: &Step) -> Vec<(String, Action)> {
+    buttons_for(step, accounts::has_owner())
+}
+/// `step`'s buttons; `owner`: whether a Microsoft account that owns the game is saved, beside
+/// which alone offline and Ely.by profiles are offered.
+fn buttons_for(step: &Step, owner: bool) -> Vec<(String, Action)> {
     let literal = |text: &str, action| (text.to_owned(), action);
     match step {
         #[cfg(target_os = "android")]
@@ -511,6 +523,10 @@ fn buttons(step: &Step) -> Vec<(String, Action)> {
             literal("Game", Action::FinishOnboarding(true)),
             literal("Launcher", Action::FinishOnboarding(false)),
         ],
+        Step::Start if !owner => vec![
+            (tr("setup.microsoft"), Action::SignIn),
+            (tr("setup.import"), Action::Pick),
+        ],
         Step::Start => vec![
             (tr("setup.microsoft"), Action::SignIn),
             (tr("setup.ely_title"), Action::Ely),
@@ -530,6 +546,11 @@ fn buttons(step: &Step) -> Vec<(String, Action)> {
         Step::Failed(_) => vec![
             literal("Try again", Action::Retry),
             (tr("setup.import"), Action::Pick),
+        ],
+        // An account without the game gets no offline play instead.
+        Step::SignInFailed(_) if !owner => vec![
+            literal("Try again", Action::Retry),
+            (tr("back"), Action::AccountBack),
         ],
         Step::SignInFailed(_) => vec![
             literal("Try again", Action::Retry),
@@ -637,6 +658,15 @@ impl Loading {
                 Ok(None) => {}
                 Err(_) => log::warn!("Horizon: the setup's skin load panicked"),
             }
+        }
+        // The owner gate: what loaded goes on once an owner is saved, nothing fetched or
+        // prepared again.
+        if self.setup.owner_wait {
+            if accounts::has_owner() {
+                self.setup.owner_wait = false;
+                self.failure = None;
+            }
+            return;
         }
         if preparer::stage() == Stage::Done {
             self.setup.prepared = true;
@@ -1007,6 +1037,10 @@ impl Loading {
         match action {
             #[cfg(target_os = "android")]
             Action::FinishOnboarding(directly) => self.finish_onboarding(directly),
+            // Offline and Ely.by only beside an owner, whatever asked for them.
+            Action::Ely | Action::Offline | Action::PlayOffline if !accounts::has_owner() => {
+                self.setup.offline_asked = false;
+            }
             Action::Ely => {
                 self.setup.provider = Some(Kind::Ely);
                 self.setup.dismiss_signin_error = true;
@@ -1143,13 +1177,22 @@ impl Loading {
 mod account_tests {
     use super::*;
     #[test]
-    fn first_start_offers_both_providers_offline_and_import_without_losing_diagnostics_slot() {
-        let actions: Vec<_> = buttons(&Step::Start).into_iter().map(|(_, a)| a).collect();
-        assert!(actions.contains(&Action::SignIn));
-        assert!(actions.contains(&Action::Ely));
-        assert!(actions.contains(&Action::Offline));
-        assert!(actions.contains(&Action::Pick));
-        assert_eq!(actions.len(), 4);
+    fn first_start_offers_microsoft_then_offline_and_ely_beside_an_owner() {
+        let actions = |owner| -> Vec<_> {
+            buttons_for(&Step::Start, owner)
+                .into_iter()
+                .map(|(_, a)| a)
+                .collect()
+        };
+        assert!(actions(false) == [Action::SignIn, Action::Pick]);
+        let owned = actions(true);
+        assert!(owned.contains(&Action::SignIn));
+        assert!(owned.contains(&Action::Ely));
+        assert!(owned.contains(&Action::Offline));
+        assert!(owned.contains(&Action::Pick));
+        assert_eq!(owned.len(), 4);
+        let refused = Step::SignInFailed("No Minecraft: Java Edition on this account.".into());
+        assert!(!buttons_for(&refused, false).iter().any(|(_, a)| *a == Action::Offline));
     }
     #[test]
     fn cancelled_setup_does_not_trap_a_saved_profile_in_talking() {

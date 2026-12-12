@@ -40,9 +40,9 @@ pub const SCHEMA: u32 = 1;
 /// (cores, clocks, VRAM, drive, screen, power, form), 2026-10-23.
 pub const CONSENT_VERSION: u32 = 2;
 
-/// The ingest server (`crates/horizon-telemetry-server`, on Railway). `HORIZON_TELEMETRY_URL`
-/// overrides it (a local server); `HORIZON_TELEMETRY_URL=off` sends nothing at all, no ping
-/// either (tests and automated runs). What is sent still depends on the player's switches.
+/// Horizon's ingest server (`crates/horizon-telemetry-server`, on Railway), which this fork does
+/// not send to: items go only where `HORIZON_TELEMETRY_URL` says (a server of your own), and
+/// nowhere without it, no ping either. What is sent still depends on the player's switches.
 pub const DEFAULT_ENDPOINT: &str = horizon_addresses::TELEMETRY;
 
 /// Where items are sent, if anywhere.
@@ -54,7 +54,7 @@ fn resolve(var: Option<&str>) -> Option<String> {
     match var.map(str::trim) {
         Some("off" | "none" | "0") => None,
         Some(url) if !url.is_empty() => Some(url.trim_end_matches('/').to_owned()),
-        _ => Some(DEFAULT_ENDPOINT.to_owned()),
+        _ => None,
     }
 }
 
@@ -118,9 +118,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_endpoint_defaults_to_the_server_and_can_be_moved_or_turned_off() {
-        assert_eq!(resolve(None).as_deref(), Some(DEFAULT_ENDPOINT));
-        assert_eq!(resolve(Some(" ")).as_deref(), Some(DEFAULT_ENDPOINT));
+    fn the_endpoint_is_off_unless_given() {
+        assert_eq!(resolve(None), None);
+        assert_eq!(resolve(Some(" ")), None);
         assert_eq!(
             resolve(Some("http://127.0.0.1:8080/")).as_deref(),
             Some("http://127.0.0.1:8080")

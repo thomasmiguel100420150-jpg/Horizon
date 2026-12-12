@@ -1,0 +1,74 @@
+name: horizon-apk
+# This fork's Android APK (Horizon, based on Starling), on request: Actions > horizon-apk > Run workflow.
+# Microsoft sign-in uses this repository's own Azure app: its Application (client) ID goes in the
+# repository variable HORIZON_MSA_CLIENT_ID (Settings > Secrets and variables > Actions > Variables).
+# Without it the APK builds and says Microsoft sign-in has no app configured.
+# Signed with the key in the secret HORIZON_ANDROID_KEYSTORE_BASE64 (its alias and passwords in
+# HORIZON_ANDROID_KEY_ALIAS, HORIZON_ANDROID_STORE_PASSWORD and HORIZON_ANDROID_KEY_PASSWORD) when
+# that is set, so each build installs over the last; else with a throwaway debug key.
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: Cargo profile (quick builds faster; fast plays a little faster)
+        type: choice
+        options: [quick, fast]
+        default: quick
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # JDK 25 compiles the original exporters; the build-tools supply d8 and apksigner.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Install the build-tools, platform and NDK build_apk.py pins
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install \
+            "build-tools;35.0.0" "platforms;android-36" "ndk;28.2.13676358" > /dev/null
+      - name: Install Rust for Android and cargo-ndk
+        run: |
+          bash tools/ci/rustup_install.sh --profile minimal --component rust-src --target aarch64-linux-android
+          cargo install cargo-ndk --version 3.5.4 --locked
+      - uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: horizon-apk-${{ inputs.profile }}
+      # The fast profile's codegen units of the game's crate need more memory than the runner has.
+      - name: Make room for the fast profile
+        if: inputs.profile == 'fast'
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 10G "$RUNNER_TEMP/build.swap"
+          sudo chmod 600 "$RUNNER_TEMP/build.swap"
+          sudo mkswap "$RUNNER_TEMP/build.swap" > /dev/null
+          sudo swapon "$RUNNER_TEMP/build.swap"
+          echo "CARGO_BUILD_JOBS=3" >> "$GITHUB_ENV"
+      - name: Unpack the signing key
+        env:
+          KEYSTORE: ${{ secrets.HORIZON_ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$KEYSTORE" || exit 0
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/horizon.jks"
+          echo "HORIZON_ANDROID_KEYSTORE=$RUNNER_TEMP/horizon.jks" >> "$GITHUB_ENV"
+      - name: Build the APK
+        env:
+          HORIZON_MSA_CLIENT_ID: ${{ vars.HORIZON_MSA_CLIENT_ID }}
+          HORIZON_ANDROID_KEY_ALIAS: ${{ secrets.HORIZON_ANDROID_KEY_ALIAS || 'horizon-debug' }}
+          HORIZON_ANDROID_STORE_PASSWORD: ${{ secrets.HORIZON_ANDROID_STORE_PASSWORD }}
+          HORIZON_ANDROID_KEY_PASSWORD: ${{ secrets.HORIZON_ANDROID_KEY_PASSWORD }}
+        run: |
+          test -n "$HORIZON_MSA_CLIENT_ID" || echo "::warning::HORIZON_MSA_CLIENT_ID is not set: this APK cannot sign in with Microsoft"
+          python packaging/android/build_apk.py --abi arm64-v8a --profile "${{ inputs.profile }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horizon-apk
+          path: target/android/horizon-*.apk
+          if-no-files-found: error

@@ -34,6 +34,9 @@ use winit::event::{Touch, TouchPhase};
 /// The mod build service (packaging/android/mod_build_server.py), while the file that says where it
 /// is now (`releases::BUILD_SERVER_URL`) has never been read.
 const BUILD_SERVER: &str = "https://191-234-193-205.sslip.io";
+/// Starling's own build service and mod store: never used by this fork (LICENSE, 3e), which
+/// compiles only on a build server the player chose (`custom_server`).
+const OWN_SERVICE: bool = false;
 /// Beside the builds: the player's own build server (StarlingActivity.askBuildServer), and the last
 /// address the project published.
 const CUSTOM_SERVER: &str = "build-server";
@@ -368,7 +371,7 @@ fn get(url: &str, version: &str) -> Result<ureq::Response, String> {
         .timeout_read(Duration::from_secs(30))
         .build()
         .get(url)
-        .set("User-Agent", &format!("Starling/{version}"))
+        .set("User-Agent", &format!("Horizon/{version}"))
         .call()
         .map_err(|e| e.to_string())
 }
@@ -1364,10 +1367,16 @@ fn compile(version: &str, github: bool, shared: &Mutex<Shared>) -> Result<String
     let for_development = std::env::var("HORIZON_BUILD_SERVER").ok();
     let custom = for_development.is_none().then(custom_server).flatten();
     // Starling's own service builds in Starling's own repository, also before its answer says so.
-    let own_service = for_development.is_none() && custom.is_none();
-    let server = for_development
+    let own_service = OWN_SERVICE && for_development.is_none() && custom.is_none();
+    let Some(server) = for_development
         .or_else(|| custom.clone())
-        .unwrap_or_else(|| published_server(version));
+        .or_else(|| OWN_SERVICE.then(|| published_server(version)))
+    else {
+        return Err(horizon_client::lang::get_or(
+            "horizon.native_builds.no_server",
+            "Horizon has no build server of its own: choose one with Build server first.",
+        ));
+    };
     let agent = ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_secs(20))
         .timeout_read(Duration::from_secs(40))
@@ -1910,19 +1919,19 @@ impl Game<'_> {
                          responsibility for it."
                     )
                 });
-                let on_github = if custom_host.is_none() {
+                let on_github = if OWN_SERVICE && custom_host.is_none() {
                     " Use GitHub compiles on GitHub's machines instead: it takes longer, and its \
                      log is public."
                 } else {
                     ""
                 };
                 let server = custom_host.map_or_else(
-                    || "Starling's build server".to_owned(),
+                    || "the build server you choose".to_owned(),
                     |host| format!("the build server at {host}"),
                 );
                 // Compile v2 (`compile`): with Starling's own service and an APK that plays a
                 // library per mod, each comes from the mod store, built once for this game.
-                let how = if custom_host.is_none() && loads_store_builds() {
+                let how = if OWN_SERVICE && custom_host.is_none() && loads_store_builds() {
                     format!(
                         "Starling downloads a library of each native mod turned on, made for \
                          this game, from its mod store; {server} compiles the ones the store \

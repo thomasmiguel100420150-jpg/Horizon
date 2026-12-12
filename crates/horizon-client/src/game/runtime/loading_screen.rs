@@ -787,8 +787,8 @@ impl Loading {
         let detail = if horizon_client::platform::registered() {
             // Android: the prepared folder, zipped, comes in through "Open with" or the picker.
             format!(
-                "{failure}\n\nStarling needs the Minecraft resources horizon-prepare makes from your \
-                 own copy of the game. Zip that folder, then open the zip with Starling from your \
+                "{failure}\n\nHorizon needs the Minecraft resources horizon-prepare makes from your \
+                 own copy of the game. Zip that folder, then open the zip with Horizon from your \
                  file manager, or tap anywhere here to pick it."
             )
         } else {
@@ -946,7 +946,8 @@ impl Loading {
     /// What the app does next (`App::about_to_wait`): nothing yet, or the game, made from the
     /// loaded resources and the world's renderer.
     fn poll_handoff(&mut self) -> Option<Result<Option<split::Split<'static>>>> {
-        if self.setup.onboarding_visible() {
+        // Horizon's owner gate: what loaded waits for a Microsoft account that owns the game.
+        if self.setup.onboarding_visible() || self.setup.owner_wait {
             return None;
         }
         // Offscreen there is no boot renderer: the world's is built at the handoff, on the main
@@ -958,6 +959,17 @@ impl Loading {
         // A window in the background has no surface for the game's renderer: the loaded
         // resources wait for it to come back.
         if self.menu.reload_packs || self.suspended || !self.ready_for_handoff() {
+            return None;
+        }
+        // This fork plays only with a Microsoft account that owns Minecraft: Java Edition saved on
+        // the phone: until there is one the setup asks for it (`Setup::owner_wait`), and what
+        // loaded waits, the world's renderer with it.
+        if horizon_client::platform::registered()
+            && matches!(self.loaded, Some(Ok(_)))
+            && !horizon_client::accounts::has_owner()
+        {
+            self.setup.owner_wait = true;
+            self.failure = Some(horizon_client::lang::get(horizon_client::accounts::OWNER_REQUIRED));
             return None;
         }
         // Keep the boot menu responsive while the world tables load. Client

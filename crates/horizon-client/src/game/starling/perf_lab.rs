@@ -326,19 +326,8 @@ fn folder() -> PathBuf {
 /// development APK, and `REPORTS` is the Azure gateway, gone since 2026-11-14. A Calibrate button
 /// that sends nothing is to take its place.
 fn test_build() -> Option<String> {
-    #[cfg(target_os = "android")]
-    {
-        if std::env::var_os("STARLING_PERF_TEST").is_none_or(|on| on != "1") {
-            return None;
-        }
-        crate::android::app_version()
-            .filter(|(name, release)| !release && name.contains("preview"))
-            .map(|(name, _)| name)
-    }
-    #[cfg(not(target_os = "android"))]
-    {
-        None
-    }
+    // This fork sends nothing to Starling's report gateway (LICENSE, 3e): never a test build.
+    None
 }
 
 /// Sends a report to the build gateway, on a thread of its own.

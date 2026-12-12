@@ -243,6 +243,8 @@ mod tests {
         let scratch = Scratch::new("refused");
         // No server: any request would fail as unreachable rather than as these.
         let (ep, seen) = serve(vec![]);
+        // Ely.by plays only beside a Microsoft account that owns the game.
+        signed_in(&scratch.0, Provider::Microsoft);
         let (store, account) = signed_in(&scratch.0, Provider::Ely);
         assert_eq!(
             upload_skin(&ep, &store, &scratch.0, &account.key(), PNG, false).unwrap_err(),

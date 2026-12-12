@@ -4,12 +4,7 @@ name: checks
 # in Horizon (a pull request that changes no Rust finishes in seconds). Horizon's vanilla parity jobs need a runner
 # holding a copy of the game and stay upstream; the Android APK is built by android.yml.
 on:
-  push:
-    # starling and integration in starling-client/starling (android: Horizon Android's, and JuanLuci/starling's);
-    # sync-horizon-7, where Starling's pull requests go now, so its runs save the Rust cache they read.
-    branches: [android, starling, integration, sync-horizon-7]
-  pull_request:
-    types: [opened, synchronize, reopened]
+  # On request only in this fork (Horizon): Starling's whole CI runs for hours.
   workflow_dispatch:
 permissions:
   contents: read

@@ -7,7 +7,7 @@
 pub use starling_account::files::Progress;
 use starling_account::files::{Pins, Sources, Wanted};
 pub use starling_account::skins::ELY_SKINS;
-pub use starling_account::{Account, Provider, SignInStage};
+pub use starling_account::{Account, OWNER_REQUIRED, Provider, SignInStage};
 use starling_account::{Endpoints, MemoryStore, SecretStore, SignIn, SignInState};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -229,6 +229,13 @@ pub fn player_name() -> Option<String> {
         return None;
     }
     profiles().player().map(|p| p.name().to_owned())
+}
+
+/// Whether a Microsoft account that owns Minecraft: Java Edition is saved on this device (its
+/// sign-in checked the ownership): what offline and Ely.by profiles, the official files and play
+/// itself need here (`starling_account::OWNER_REQUIRED`).
+pub fn has_owner() -> bool {
+    profiles().has_owner()
 }
 
 /// The playing profile, read once and kept like `profiles`.
@@ -543,7 +550,7 @@ pub fn sign_out() -> Result<(), String> {
 }
 
 /// Fetch the official files of the version Starling plays from Mojang's servers, as the
-/// official launcher does: after a sign-in, or for a player who chose to play offline, each
+/// official launcher does: after the sign-in of a Microsoft account that owns the game, each
 /// file checked against its hash, into [`files_root`]. A second call resumes what an
 /// interrupted one left.
 pub fn download_files() {
@@ -551,6 +558,15 @@ pub fn download_files() {
     {
         let mut s = shared();
         if matches!(s.files, Files::Checking | Files::Downloading(_)) {
+            return;
+        }
+        // Only for a Microsoft account that owns the game, as the official launcher.
+        let owner = s
+            .profiles
+            .get_or_insert_with(|| starling_account::Accounts::load(&dir()))
+            .has_owner();
+        if !owner {
+            s.files = Files::Failed(crate::lang::get(starling_account::OWNER_REQUIRED));
             return;
         }
         s.files = Files::Checking;

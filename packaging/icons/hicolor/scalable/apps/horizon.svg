@@ -1,10 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
-  <title>Horizon</title>
-  <clipPath id="tile"><rect width="16" height="16" rx="3.5"/></clipPath>
-  <g clip-path="url(#tile)">
-    <rect width="16" height="16" fill="#16181f"/>
-    <g fill="#ecedf3"><rect x="4" y="3" width="2" height="4"/><rect x="10" y="3" width="2" height="4"/></g>
-    <g fill="#ecedf3" opacity=".36"><rect x="4" y="8" width="2" height="4"/><rect x="10" y="8" width="2" height="4"/></g>
-    <rect y="7" width="16" height="1" fill="#9a86ff"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="14 14 80 80" width="512" height="512" shape-rendering="crispEdges">
+<defs><clipPath id="c"><rect x="14" y="14" width="80" height="80" rx="14"/></clipPath></defs>
+<g clip-path="url(#c)">
+<path fill="#1B2756" d="M0,0h108v34h-108z"/>
+<path fill="#2F3C78" d="M0,34h108v10h-108z"/>
+<path fill="#5C4E93" d="M0,44h108v8h-108z"/>
+<path fill="#B8607A" d="M0,52h108v6h-108z"/>
+<path fill="#F09A5B" d="M0,58h108v50h-108z"/>
+<path fill="#FFF4D6" d="M34,32h2v2h-2z M72,28h2v2h-2z M80,40h2v2h-2z M28,44h2v2h-2z"/>
+<path fill="#FFD27A" fill-opacity="0.25" d="M54,36a22,22 0 1,1 0,44a22,22 0 1,1 0,-44z"/>
+<path fill="#FFD166" d="M54,42a16,16 0 1,1 0,32a16,16 0 1,1 0,-32z"/>
+<path fill="#5DAA4A" d="M0,64H16V58H28V52H40V58H50V64H62V60H74V54H86V60H96V56H108V108H0Z"/>
+<path fill="#2F7D3B" d="M0,74H22V68H38V72H56V66H72V70H90V64H108V108H0Z"/>
+<path fill="#6B4426" d="M0,86H24V82H48V86H78V82H108V108H0Z"/></g></svg>

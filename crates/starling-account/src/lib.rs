@@ -3,7 +3,8 @@
 //! and the profile. It follows Horizon's launcher (`launcher/src/account.rs`), which signs in
 //! for the desktop game and hands it a session file; here the game keeps the session itself.
 //!
-//! The Azure app is Starling's, approved by Mojang for these scopes only: `XboxLive.signin` and
+//! The Azure app is this fork's own ([`CLIENT_ID`], given when it is built; never Starling's),
+//! approved by Mojang for these scopes only: `XboxLive.signin` and
 //! `offline_access`, personal accounts (the `consumers` endpoint). Secrets (the Microsoft refresh
 //! token, the Minecraft access token) go to a [`SecretStore`] the game provides: on Android, one
 //! sealed by the Android Keystore. `accounts.json` keeps only names and UUIDs. Tokens never reach
@@ -31,21 +32,31 @@ fn account_lock() -> std::sync::MutexGuard<'static, ()> {
         .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
-/// Starling's Azure app (a public client: its ID is no secret).
-pub const CLIENT_ID: &str = "f2719b6f-5617-4631-b2d7-a21defa191fc";
+/// This fork's own Azure app (a public client: its ID is no secret), given when the game is built
+/// (`HORIZON_MSA_CLIENT_ID`). A fork never signs in with Starling's app or any other's (LICENSE,
+/// 3e): without its own, Microsoft sign-in says it has no app configured.
+pub const CLIENT_ID: Option<&str> = option_env!("HORIZON_MSA_CLIENT_ID");
 /// The only scopes the app was approved for.
 const SCOPE: &str = "XboxLive.signin offline_access";
 const SIGN_IN_AGAIN: &str = "Your Microsoft sign-in expired. Sign in again.";
+/// Why a profile, the official files or play itself was refused without a Microsoft account (a
+/// key of the game's language files). Horizon's rule, stricter than Starling's: offline and
+/// Ely.by profiles, the official files and play only beside a Microsoft account that owns
+/// Minecraft: Java Edition ([`Accounts::has_owner`]).
+pub const OWNER_REQUIRED: &str = "starling.account.error.owner_required";
 /// The Minecraft token is renewed when it has less than this left.
 const RENEW_BEFORE: u64 = 3600;
 
-/// The Azure app: `STARLING_MSA_CLIENT_ID` overrides Starling's own (a test app); empty means
-/// none.
+/// The Azure app: `HORIZON_MSA_CLIENT_ID` where the game runs overrides the one it was built with
+/// (a test app); empty means none.
 pub fn client_id() -> Option<String> {
-    match std::env::var("STARLING_MSA_CLIENT_ID") {
-        Ok(id) => Some(id.trim().to_owned()).filter(|id| !id.is_empty()),
-        Err(_) => Some(CLIENT_ID.to_owned()),
-    }
+    std::env::var("HORIZON_MSA_CLIENT_ID")
+        .ok()
+        .or_else(|| CLIENT_ID.map(str::to_owned))
+        // Tests talk to mock servers: any app ID does there.
+        .or_else(|| cfg!(test).then(|| "00000000-0000-0000-0000-000000000000".to_owned()))
+        .map(|id| id.trim().to_owned())
+        .filter(|id| !id.is_empty())
 }
 
 /// Where the requests go: the real services, or a mock in tests.
@@ -73,7 +84,7 @@ impl Endpoints {
 fn agent() -> ureq::Agent {
     ureq::AgentBuilder::new()
         .timeout(Duration::from_secs(20))
-        .user_agent(&format!("starling/{}", env!("CARGO_PKG_VERSION")))
+        .user_agent(&format!("horizon/{}", env!("CARGO_PKG_VERSION")))
         .build()
 }
 
@@ -686,6 +697,14 @@ impl Accounts {
         std::fs::write(&part, text + "\n").map_err(|e| e.to_string())?;
         std::fs::rename(part, Self::path(dir)).map_err(|e| e.to_string())
     }
+    /// Whether a Microsoft account is saved: one that owned Minecraft: Java Edition when it
+    /// signed in, as `finish_sign_in` keeps no other. Offline and Ely.by profiles play only
+    /// beside one ([`OWNER_REQUIRED`]).
+    pub fn has_owner(&self) -> bool {
+        self.accounts
+            .iter()
+            .any(|a| a.provider == Provider::Microsoft)
+    }
     pub fn selected(&self) -> Option<&Account> {
         let uuid = self.selected.as_ref()?;
         self.accounts.iter().find(|a| &a.key() == uuid)
@@ -742,6 +761,10 @@ pub fn session(
     let Some(account) = accounts.selected().cloned() else {
         return Ok(None);
     };
+    // An Ely.by account plays only beside an owner: none, no session.
+    if !accounts.has_owner() {
+        return Ok(None);
+    }
     let secrets: Secrets = store
         .get(&account.key())?
         .and_then(|s| serde_json::from_str(&s).ok())

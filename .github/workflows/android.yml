@@ -12,11 +12,7 @@ name: android
 # installed beside the release and signed with the repository's own test key in STARLING_DEBUG_KEYSTORE_BASE64 (alias
 # horizon-debug, password android); a tag elsewhere publishes nothing.
 on:
-  push:
-    branches: [android, starling, integration]
-    tags: ['v*']
-  pull_request:
-    types: [opened, synchronize, reopened]
+  # Starling's own APK build, on request only in this fork (Horizon), which builds with horizon-apk.yml.
   workflow_dispatch:
     inputs:
       keep_symbols:

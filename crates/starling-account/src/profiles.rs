@@ -16,6 +16,9 @@ pub fn activate_profile(
         return Err("starling.account.error.cancelled".into());
     }
     let mut list = Accounts::load(dir);
+    if !list.has_owner() {
+        return Err(OWNER_REQUIRED.into());
+    }
     let player = list
         .players()
         .into_iter()
@@ -75,6 +78,10 @@ impl Accounts {
             .collect()
     }
     pub fn player(&self) -> Option<Player> {
+        // Without an owner nothing plays, whatever stays selected (`has_owner`).
+        if !self.has_owner() {
+            return None;
+        }
         self.selected().cloned().map(Player::Account).or_else(|| {
             self.offline_selected
                 .as_ref()
@@ -100,6 +107,9 @@ pub fn add_offline_if(dir: &Path, name: &str, cancelled: &dyn Fn() -> bool) -> R
         return Err("starling.account.error.cancelled".into());
     }
     let mut list = Accounts::load(dir);
+    if !list.has_owner() {
+        return Err(OWNER_REQUIRED.into());
+    }
     if !list.offline.iter().any(|n| n == name) {
         list.offline.push(name.into());
     }
@@ -120,6 +130,9 @@ pub fn select_profile_if(
         return Err("starling.account.error.cancelled".into());
     }
     let mut list = Accounts::load(dir);
+    if !list.has_owner() {
+        return Err(OWNER_REQUIRED.into());
+    }
     let player = list
         .players()
         .into_iter()
@@ -169,12 +182,19 @@ pub fn keep_ely(
     otp: &str,
     cancelled: &dyn Fn() -> bool,
 ) -> Result<Account, String> {
+    // Asked before the password leaves the phone, and again once Ely.by answered.
+    if !Accounts::load(dir).has_owner() {
+        return Err(OWNER_REQUIRED.into());
+    }
     let (account, secrets) = ely::authenticate(username, password, otp)?;
     let _lock = account_lock();
     if cancelled() {
         return Err("starling.account.error.sign_in_cancelled".into());
     }
     let mut list = Accounts::load(dir);
+    if !list.has_owner() {
+        return Err(OWNER_REQUIRED.into());
+    }
     list.add(store, account.clone(), &secrets)?;
     list.save(dir)?;
     Ok(account)
@@ -218,6 +238,38 @@ mod tests {
                 xuid: None,
             },
         )
+    }
+    /// A Microsoft account saved first: offline and Ely.by profiles come only beside one.
+    fn owner(dir: &Path) {
+        let (a, s) = entry(Provider::Microsoft);
+        let mut list = Accounts::load(dir);
+        list.add(&MemoryStore::default(), a, &s).unwrap();
+        list.save(dir).unwrap();
+    }
+    #[test]
+    fn offline_and_ely_profiles_need_a_microsoft_account_beside_them() {
+        let dir = Scratch::new();
+        let store = MemoryStore::default();
+        let refused = Err(OWNER_REQUIRED.to_owned());
+        assert_eq!(add_offline(&dir.0, "LocalPlayer"), refused);
+        // Refused before the password goes anywhere: no server answers here.
+        let ely = keep_ely(&store, &dir.0, "player", "password", "", &|| false);
+        assert_eq!(ely.map(|a| a.name), Err(OWNER_REQUIRED.to_owned()));
+        // Profiles left after the owner went stay listed, but none plays or can be chosen.
+        let mut list = Accounts::default();
+        let (ely, secrets) = entry(Provider::Ely);
+        list.add(&store, ely, &secrets).unwrap();
+        list.offline.push("LocalPlayer".into());
+        list.save(&dir.0).unwrap();
+        assert_eq!(Accounts::load(&dir.0).player(), None);
+        assert!(session(&Endpoints::live(), &store, &dir.0).unwrap().is_none());
+        assert_eq!(select_profile(&dir.0, "offline:LocalPlayer"), refused);
+        owner(&dir.0);
+        select_profile(&dir.0, "offline:LocalPlayer").unwrap();
+        assert_eq!(
+            Accounts::load(&dir.0).player(),
+            Some(Player::Offline("LocalPlayer".into()))
+        );
     }
     #[test]
     fn legacy_microsoft_accounts_and_secrets_survive_offline_switch_and_restart() {
@@ -283,6 +335,7 @@ mod tests {
     #[test]
     fn a_cancelled_selection_waiting_for_storage_cannot_overwrite_a_later_choice() {
         let dir = Scratch::new();
+        owner(&dir.0);
         add_offline(&dir.0, "First").unwrap();
         add_offline(&dir.0, "Second").unwrap();
         let lock = account_lock();
@@ -302,6 +355,7 @@ mod tests {
     #[test]
     fn invalid_names_and_unknown_profile_keys_leave_selection_unchanged() {
         let dir = Scratch::new();
+        owner(&dir.0);
         add_offline(&dir.0, "Valid_Name").unwrap();
         for n in ["", "../bad", "two words", "очень", "12345678901234567"] {
             assert!(add_offline(&dir.0, n).is_err());
@@ -316,6 +370,7 @@ mod tests {
     fn an_unsigned_target_does_not_replace_the_active_offline_profile() {
         let dir = Scratch::new();
         let store = MemoryStore::default();
+        owner(&dir.0);
         add_offline(&dir.0, "LocalPlayer").unwrap();
         let (a, _) = entry(Provider::Ely);
         let mut list = Accounts::load(&dir.0);

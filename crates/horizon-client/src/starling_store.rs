@@ -17,7 +17,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::time::Duration;
 
 /// The repository Starling's own service builds in, when its answer doesn't name one.
-pub const STORE_REPO: &str = "starling-client/mod-builds";
+/// This fork's own repository: it reads nothing of Starling's mod store (LICENSE, 3e).
+pub const STORE_REPO: &str = "thomasmiguel100420150-jpg/Horizon";
 /// The store's own release, and its list of builds.
 pub const STORE_TAG: &str = "store";
 pub const BUILDS: &str = "builds.json";
