@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Horizon: strings of this fork, beside Zalith Launcher 2's own -->
+<resources>
+    <string name="horizon_owner_required_title">Conta Microsoft necessária</string>
+    <string name="horizon_owner_required">Inicie sessão primeiro com uma conta Microsoft que tenha o Minecraft: Java Edition. Depois disso, pode adicionar contas offline e contas de outros servidores de autenticação.</string>
+    <string name="horizon_oauth_missing">O início de sessão da Microsoft não está configurado nesta versão: ainda não tem o ID da aplicação do Azure.</string>
+    <string name="horizon_unofficial">Versão modificada não oficial do Zalith Launcher 2</string>
+    <string name="horizon_based_on">O Horizon é uma versão modificada não oficial do Zalith Launcher 2, de MovTery, sob a licença GPL-3.0.</string>
+</resources>

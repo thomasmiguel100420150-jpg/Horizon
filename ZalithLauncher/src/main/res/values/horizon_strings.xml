@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Horizon: strings of this fork, beside Zalith Launcher 2's own -->
+<resources>
+    <string name="horizon_owner_required_title">Microsoft account needed</string>
+    <string name="horizon_owner_required">Sign in first with a Microsoft account that owns Minecraft: Java Edition. After that you can add offline accounts and accounts from other login servers.</string>
+    <string name="horizon_oauth_missing">Microsoft sign-in is not set up in this build: it has no Azure app ID yet.</string>
+    <string name="horizon_unofficial">Unofficial modified version of Zalith Launcher 2</string>
+    <string name="horizon_based_on">Horizon is an unofficial modified version of Zalith Launcher 2 by MovTery, under the GPL-3.0 license.</string>
+</resources>

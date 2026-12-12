@@ -28,7 +28,9 @@ import com.movtery.zalithlauncher.context.copyLocalFile
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.coroutine.TaskSystem
 import com.movtery.zalithlauncher.game.account.Account
+import com.movtery.zalithlauncher.game.account.AccountLoginException
 import com.movtery.zalithlauncher.game.account.AccountsManager
+import com.movtery.zalithlauncher.game.account.LoginError
 import com.movtery.zalithlauncher.game.account.accountErrorText
 import com.movtery.zalithlauncher.game.account.addOtherServer
 import com.movtery.zalithlauncher.game.account.auth_server.AuthServerHelper
@@ -725,6 +727,12 @@ class AccountManageViewModel @AssistedInject constructor(
 
     /** 第三方 Yggdrasil 服务器登录 */
     private fun loginWithOtherServer(intent: AccountManageIntent.LoginWithOtherServer) {
+        //Horizon: auth-server accounts, like offline ones, need a Microsoft account that owns the game
+        if (!AccountsManager.hasMicrosoftOwner()) {
+            val error = AccountLoginException(LoginError.MicrosoftOwnerRequired())
+            onIntent(AccountManageIntent.UpdateOtherLoginOp(OtherLoginOperation.OnFailed(error)))
+            return
+        }
         AuthServerHelper(intent.server, intent.email, intent.pass, onSuccess = { account, task ->
             task.updateMessage(androidText(R.string.account_logging_in_saving))
             account.downloadYggdrasil()

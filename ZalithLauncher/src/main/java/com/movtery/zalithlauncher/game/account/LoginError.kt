@@ -95,6 +95,19 @@ sealed interface LoginError {
     data class Unexpected(
         override val stage: LoginStage = LoginStage.UNKNOWN
     ) : LoginError
+
+    /**
+     * Horizon: offline and auth-server accounts are added only beside a Microsoft account that
+     * owns Minecraft: Java Edition ([AccountsManager.hasMicrosoftOwner]).
+     */
+    data class MicrosoftOwnerRequired(
+        override val stage: LoginStage = LoginStage.UNKNOWN
+    ) : LoginError
+
+    /** Horizon: this build has no Azure app ID (`oauth_client_id`) for Microsoft sign-in. */
+    data class OAuthNotConfigured(
+        override val stage: LoginStage = LoginStage.MICROSOFT_DEVICE_CODE
+    ) : LoginError
 }
 
 enum class LoginStage {

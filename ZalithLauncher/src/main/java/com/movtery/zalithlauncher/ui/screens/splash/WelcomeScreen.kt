@@ -617,15 +617,22 @@ private fun ProductBanner(
             contentDescription = null
         )
 
-        Text(
-            text = BuildKeys.LAUNCHER_NAME,
-            style = if (compact) {
-                MaterialTheme.typography.titleSmall
-            } else {
-                MaterialTheme.typography.headlineSmall
-            },
-            fontWeight = FontWeight.Bold
-        )
+        Column {
+            Text(
+                text = BuildKeys.LAUNCHER_NAME,
+                style = if (compact) {
+                    MaterialTheme.typography.titleSmall
+                } else {
+                    MaterialTheme.typography.headlineSmall
+                },
+                fontWeight = FontWeight.Bold
+            )
+            //Horizon: Zalith Launcher 2's licence asks modified versions to say so on the startup screen
+            Text(
+                text = stringResource(R.string.horizon_unofficial),
+                style = MaterialTheme.typography.labelSmall
+            )
+        }
     }
 }
 

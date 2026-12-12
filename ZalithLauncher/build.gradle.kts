@@ -218,23 +218,24 @@ android {
     }
 
     signingConfigs {
+        //Horizon: signed with the fork's own key (gradle.properties), never with Zalith Launcher's
         create("releaseBuild") {
-            storeFile = file("zalith_launcher.jks")
-            storePassword = getKeyFromLocal("STORE_PASSWORD", ".store_password.txt")
-            keyAlias = "movtery_zalith"
-            keyPassword = getKeyFromLocal("KEY_PASSWORD", ".key_password.txt")
+            storeFile = file(getKeyFromLocal("HORIZON_KEYSTORE", default = "horizon.jks"))
+            storePassword = getKeyFromLocal("STORE_PASSWORD", ".store_password.txt", defaultStorePassword)
+            keyAlias = getKeyFromLocal("KEY_ALIAS", default = "horizon")
+            keyPassword = getKeyFromLocal("KEY_PASSWORD", ".key_password.txt", defaultKeyPassword)
         }
         create("debugBuild") {
-            storeFile = file("zalith_launcher_debug.jks")
+            storeFile = file("horizon.jks")
             storePassword = defaultStorePassword
-            keyAlias = "movtery_zalith_debug"
+            keyAlias = "horizon"
             keyPassword = defaultKeyPassword
         }
     }
 
     defaultConfig {
-        applicationId = zalithPackageName
-        applicationIdSuffix = ".v2"
+        //Horizon: an app of its own, installed beside Zalith Launcher 2 and the other Horizon apps
+        applicationId = "app.horizon.launcher2"
         minSdk = 26
         targetSdk = 34
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

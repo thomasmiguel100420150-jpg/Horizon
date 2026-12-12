@@ -177,6 +177,10 @@ class LauncherUpgradeViewModel: ViewModel() {
      * 从远端获取最新的启动器信息
      */
     private suspend fun fetchRemoteData(): RemoteData? {
+        //Horizon: Zalith Launcher's update info offers Zalith Launcher's own APK, another app;
+        //Horizon has no update service of its own
+        @Suppress("ConstantConditionIf")
+        if (true) return null
         return withContext(Dispatchers.IO) {
             runCatching {
                 fetchJsonFromSources(

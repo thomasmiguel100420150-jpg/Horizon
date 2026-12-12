@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Horizon: strings of this fork, beside Zalith Launcher 2's own -->
+<resources>
+    <string name="horizon_owner_required_title">需要微軟帳號</string>
+    <string name="horizon_owner_required">請先登入擁有 Minecraft: Java Edition 的微軟帳號。之後才能新增離線帳號和其他驗證伺服器的帳號。</string>
+    <string name="horizon_oauth_missing">此版本未設定微軟登入：尚未設定 Azure 應用程式 ID。</string>
+    <string name="horizon_unofficial">Zalith Launcher 2 非官方修改版</string>
+    <string name="horizon_based_on">Horizon 是 MovTery 的 Zalith Launcher 2 的非官方修改版，依據 GPL-3.0 授權。</string>
+</resources>

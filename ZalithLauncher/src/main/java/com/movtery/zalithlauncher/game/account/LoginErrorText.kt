@@ -77,6 +77,8 @@ fun loginErrorText(error: LoginError): AndroidStringText = when (error) {
     )
     is LoginError.Local -> androidText(error.message)
     is LoginError.Unexpected -> androidText(R.string.account_login_unexpected_error)
+    is LoginError.MicrosoftOwnerRequired -> androidText(R.string.horizon_owner_required)
+    is LoginError.OAuthNotConfigured -> androidText(R.string.horizon_oauth_missing)
 }
 
 private fun apiErrorText(error: LoginError.Api): AndroidStringText = buildAppendedText {

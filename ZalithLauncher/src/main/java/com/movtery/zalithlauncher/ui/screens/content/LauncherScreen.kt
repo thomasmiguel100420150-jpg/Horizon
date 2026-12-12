@@ -65,6 +65,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -594,6 +595,16 @@ private fun ActionMenuContent(
         ) {
             val accShape = rememberSettingsCardShape(CardPosition.Top)
             val bottomShape = rememberSettingsCardShape(CardPosition.Bottom)
+
+            //Horizon: Zalith Launcher 2's licence (GPLv3 section 7 terms) asks modified versions to say so here
+            Text(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .alpha(0.8f),
+                text = stringResource(R.string.horizon_unofficial),
+                style = MaterialTheme.typography.labelSmall,
+                textAlign = TextAlign.Center
+            )
 
             BackgroundCard(
                 modifier = Modifier

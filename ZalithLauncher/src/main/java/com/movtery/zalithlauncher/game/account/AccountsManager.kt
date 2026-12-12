@@ -208,6 +208,13 @@ object AccountsManager {
     }
 
     /**
+     * Horizon: offline and auth-server accounts are added and played only beside a Microsoft
+     * account that owns Minecraft: Java Edition. A Microsoft account is saved only after its
+     * game ownership and profile were checked ([microsoftAuthAsync]), so any saved one owns it.
+     */
+    fun hasMicrosoftOwner(): Boolean = _accounts.any { it.isMicrosoftAccount() }
+
+    /**
      * 获取当前已登录的账号
      */
     private fun getCurrentAccount(): Account? {

@@ -290,6 +290,11 @@ fun Throwable.isReloginRequired(): Boolean {
  * 离线账号登陆
  */
 fun localLogin(userName: String, userUUID: String?) {
+    //Horizon: no offline account without a Microsoft account that owns the game
+    if (!AccountsManager.hasMicrosoftOwner()) {
+        Logger.warning(TAG, "Refused an offline account: no saved Microsoft account owns the game")
+        return
+    }
     val account = if (userUUID != null) {
         Account(
             username = userName,

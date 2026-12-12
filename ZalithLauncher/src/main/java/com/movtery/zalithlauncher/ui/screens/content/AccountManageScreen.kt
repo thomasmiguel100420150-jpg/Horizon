@@ -250,7 +250,12 @@ private fun AccountManageContent(
         )
     }
 
-    LoginMenuOperation(loginUiState.menuOp, actions, profileUiState.authServers)
+    LoginMenuOperation(
+        loginUiState.menuOp,
+        actions,
+        profileUiState.authServers,
+        hasMicrosoftOwner = profileUiState.accounts.any { it.isMicrosoftAccount() }
+    )
     MicrosoftLoginOperation(loginUiState.microsoftOp, actions)
     LocalLoginOperation(loginUiState.localOp, actions)
     OtherLoginOperation(loginUiState.otherOp, actions)
@@ -320,7 +325,8 @@ private fun ActionsLayout(
 private fun LoginMenuOperation(
     operation: LoginMenuOperation,
     actions: AccountActions,
-    authServers: List<AuthServer>
+    authServers: List<AuthServer>,
+    hasMicrosoftOwner: Boolean
 ) {
     when (operation) {
         LoginMenuOperation.None -> {}
@@ -332,6 +338,7 @@ private fun LoginMenuOperation(
                     )
                 },
                 authServers = authServers,
+                hasMicrosoftOwner = hasMicrosoftOwner,
                 onMicrosoftLogin = {
                     if (!isMicrosoftLogging()) {
                         actions.onIntent(

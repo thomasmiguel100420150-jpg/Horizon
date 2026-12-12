@@ -116,12 +116,24 @@ fun AboutInfoScreen(
                                     Text(text = stringResource(R.string.upgrade_title))
                                 }
                                 Button(
-                                    onClick = { openLink(URL_PROJECT) }
+                                    //Horizon: this modified version's own source (GPL-3.0)
+                                    onClick = { openLink(BuildKeys.URL_HOME) }
                                 ) {
                                     Text(text = stringResource(R.string.about_launcher_project_link))
                                 }
                             }
                         )
+
+                        //Horizon: what it is, beside Zalith Launcher 2's own credits below
+                        Text(
+                            text = stringResource(R.string.horizon_based_on),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Button(
+                            onClick = { openLink(URL_PROJECT) }
+                        ) {
+                            Text(text = launcherName)
+                        }
 
                         ButtonIconItem(
                             icon = painterResource(R.drawable.img_avatar_movtery),

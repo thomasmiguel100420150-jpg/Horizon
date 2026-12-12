@@ -446,6 +446,7 @@ fun LoginMenuDialog(
     onAuthServerLogin: (server: AuthServer) -> Unit,
     onAddAuthServer: () -> Unit,
     onDeleteAuthServer: (server: AuthServer) -> Unit,
+    hasMicrosoftOwner: Boolean = true,
 ) {
     AppDialog(
         onDismissRequest = onDismissRequest,
@@ -495,17 +496,30 @@ fun LoginMenuDialog(
                                 }
                             )
                             //离线登录
-                            LoginItem(
-                                modifier = Modifier.fillMaxWidth(),
-                                title = stringResource(R.string.account_type_local),
-                                onClick = {
-                                    onLocalLogin()
-                                    onDismissRequest()
-                                }
-                            )
+                            //Horizon: offline accounts only beside a Microsoft account that owns the game
+                            if (hasMicrosoftOwner) {
+                                LoginItem(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    title = stringResource(R.string.account_type_local),
+                                    onClick = {
+                                        onLocalLogin()
+                                        onDismissRequest()
+                                    }
+                                )
+                            }
                         }
 
-                        LazyColumn(
+                        //Horizon: auth servers too; until then, say why they are missing
+                        if (!hasMicrosoftOwner) {
+                            Text(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(vertical = 12.dp)
+                                    .padding(start = 6.dp, end = 12.dp),
+                                text = stringResource(R.string.horizon_owner_required),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        } else LazyColumn(
                             modifier = Modifier.weight(1f),
                             contentPadding = PaddingValues(
                                 start = 6.dp,

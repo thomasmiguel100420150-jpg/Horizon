@@ -115,6 +115,16 @@ class GameLaunchFlow(scope: CoroutineScope) {
         }
 
         val account = AccountsManager.currentAccountFlow.value ?: return
+        //Horizon: the game starts only while a Microsoft account that owns it is saved
+        if (!AccountsManager.hasMicrosoftOwner()) {
+            onError(
+                ErrorViewModel.ThrowableMessage(
+                    title = androidText(R.string.horizon_owner_required_title),
+                    message = androidText(R.string.horizon_owner_required)
+                )
+            )
+            return
+        }
         var errorReported = false
         val handleError: (ErrorViewModel.ThrowableMessage) -> Unit = { message ->
             if (!errorReported) {
