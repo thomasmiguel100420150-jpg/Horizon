@@ -1,0 +1,6 @@
+server/target/
+server/gambix-data.json
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

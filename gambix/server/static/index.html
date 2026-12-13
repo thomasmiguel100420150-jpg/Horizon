@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1a13">
+<title>Gambix</title>
+<link rel="icon" href="/icon.svg">
+<style>
+  :root {
+    --bg: #0f1a13; --panel: #142218; --panel2: #1b2d20; --line: #26412e;
+    --text: #e8f6ec; --muted: #8fb89a; --green: #2ecc71; --green2: #15803d;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* Entrada */
+  #login { height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card { width: 100%; max-width: 360px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 20px; padding: 28px 24px; text-align: center; }
+  .card img { width: 84px; height: 84px; }
+  .card h1 { margin: 12px 0 4px; font-size: 28px; letter-spacing: .5px; }
+  .card p { margin: 0 0 20px; color: var(--muted); }
+  .field { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--bg); outline: none; margin-bottom: 12px; }
+  .field:focus { border-color: var(--green); }
+  .colors { display: flex; gap: 10px; justify-content: center; margin: 4px 0 18px; }
+  .colors button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; }
+  .colors button.on { border-color: var(--text); }
+  .btn { width: 100%; padding: 14px; border: 0; border-radius: 12px; font-weight: 700; color: #06210f;
+    background: linear-gradient(135deg, var(--green), var(--green2)); }
+
+  /* Estrutura */
+  #app { height: 100%; display: flex; }
+  #rail { flex: none; width: 64px; background: #0b140e; border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 0;
+    padding-top: max(12px, env(safe-area-inset-top)); overflow-y: auto; scrollbar-width: none; }
+  #rail::-webkit-scrollbar { display: none; }
+  .space { position: relative; flex: none; width: 46px; height: 46px; border-radius: 16px; border: 0;
+    background: var(--panel2); font-weight: 800; font-size: 18px; transition: border-radius .15s, background .15s; }
+  .space.on { background: var(--green); color: #06210f; border-radius: 12px; }
+  .space .badge { position: absolute; right: -4px; bottom: -4px; }
+  .space.add { color: var(--green); background: transparent; border: 2px dashed var(--line); }
+  .sep { width: 30px; height: 2px; background: var(--line); border-radius: 2px; flex: none; }
+  #main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    padding-top: max(10px, env(safe-area-inset-top)); background: var(--panel); border-bottom: 1px solid var(--line); }
+  header .title { flex: 1; min-width: 0; }
+  header .title b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .title small { color: var(--muted); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #666; display: inline-block; margin-right: 5px; }
+  .dot.on { background: var(--green); }
+  .iconbtn { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
+  #tabs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; background: var(--panel);
+    border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  #tabs::-webkit-scrollbar { display: none; }
+  .chip { flex: none; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel2); white-space: nowrap; }
+  .chip.on { background: var(--green); border-color: var(--green); color: #06210f; font-weight: 700; }
+  .chip.add { color: var(--muted); }
+  .badge { background: #e5484d; color: #fff; border-radius: 999px; padding: 0 6px; font-size: 12px;
+    margin-left: 6px; font-weight: 700; min-width: 18px; display: inline-block; text-align: center; }
+
+  /* Mensagens */
+  #msgs { flex: 1; overflow-y: auto; padding: 12px 8px; display: flex; flex-direction: column; }
+  .msg { display: flex; gap: 10px; padding: 6px 6px; border-radius: 10px; }
+  .msg.sel { background: var(--panel); }
+  .msg.flash { animation: flash 1.2s; }
+  @keyframes flash { from { background: #2ecc7144; } to { background: transparent; } }
+  .avatar { flex: none; width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center;
+    justify-content: center; font-weight: 800; color: #0b140e; }
+  .msg .body { min-width: 0; flex: 1; }
+  .msg .meta b { margin-right: 8px; }
+  .msg .meta time { color: var(--muted); font-size: 12px; }
+  .msg .text { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.cont { padding-top: 0; }
+  .msg.cont .avatar { visibility: hidden; height: 0; }
+  .msg.cont .meta { display: none; }
+  .quote { font-size: 13px; color: var(--muted); border-left: 3px solid var(--green2); padding: 2px 8px;
+    margin: 2px 0 4px; border-radius: 4px; background: #ffffff08; overflow: hidden; white-space: nowrap;
+    text-overflow: ellipsis; }
+  .quote b { color: var(--text); }
+  .reacts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .react { border: 1px solid var(--line); background: var(--panel2); border-radius: 999px; padding: 1px 8px; font-size: 14px; }
+  .react.mine { border-color: var(--green); background: #2ecc7126; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .actions button { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 4px 8px; }
+  .empty { margin: auto; text-align: center; color: var(--muted); padding: 20px; }
+  #typing { min-height: 20px; padding: 0 16px; font-size: 13px; color: var(--muted); }
+  #replybar { display: flex; align-items: center; gap: 8px; padding: 6px 14px; background: var(--panel2);
+    border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  #replybar span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #replybar b { color: var(--text); }
+  #replybar button { background: none; border: 0; font-size: 18px; color: var(--muted); }
+  form#composer { display: flex; gap: 8px; padding: 8px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom));
+    background: var(--panel); border-top: 1px solid var(--line); }
+  #text { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); outline: none; }
+  #text:focus { border-color: var(--green); }
+  #send { flex: none; width: 46px; border-radius: 50%; border: 0; background: var(--green); color: #06210f; font-size: 18px; }
+
+  .tabsw { display: flex; background: var(--bg); border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+  .tabsw button { flex: 1; border: 0; background: none; padding: 9px; border-radius: 9px; color: var(--muted); }
+  .tabsw button.on { background: var(--panel2); color: var(--text); font-weight: 700; }
+  #authErr { color: #ff8a80; min-height: 20px; font-size: 14px; margin: -4px 0 8px; }
+  .small { font-size: 12px; color: var(--muted); margin-top: 14px; }
+  .tag { font-size: 12px; margin-right: 6px; }
+  .sheet h4 { margin: 18px 0 6px; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .5px; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row button, .danger { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 5px 9px; font-size: 14px; }
+  .danger { width: 100%; margin-top: 8px; padding: 10px; color: #ff8a80; border-color: #5c2a2a; text-align: left; }
+  .overlay { position: fixed; inset: 0; background: #0008; display: flex; justify-content: flex-end; z-index: 5; }
+  .overlay .sheet { width: min(320px, 88%); height: 100%; background: var(--panel); padding: 20px; overflow-y: auto; }
+  .overlay h3 { margin-top: 0; }
+  .overlay p { color: var(--muted); font-size: 13px; margin-top: -6px; }
+  #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #b42318;
+    padding: 10px 16px; border-radius: 12px; z-index: 6; }
+</style>
+</head>
+<body>
+
+<section id="login">
+  <div class="card">
+    <img src="/icon.svg" alt="">
+    <h1>Gambix</h1>
+    <p>Chat rápido, feito em Rust 🟢</p>
+    <div class="tabsw"><button id="tabLogin" class="on">Entrar</button><button id="tabReg">Criar conta</button></div>
+    <input id="name" class="field" maxlength="24" placeholder="Apelido" autocomplete="username" autocapitalize="off">
+    <input id="pass" class="field" type="password" maxlength="128" placeholder="Senha" autocomplete="current-password">
+    <div class="colors hidden" id="colors"></div>
+    <div id="authErr"></div>
+    <button class="btn" id="enter">Entrar</button>
+    <div class="small" id="authHint">A primeira conta criada vira admin do Gambix.</div>
+  </div>
+</section>
+
+<section id="app" class="hidden">
+  <nav id="rail"></nav>
+  <div id="main">
+    <header>
+      <div class="title">
+        <b id="title">Gambix</b>
+        <small><span class="dot" id="dot"></span><span id="status">conectando…</span></small>
+      </div>
+      <button class="iconbtn" id="peopleBtn" aria-label="Pessoas online">👥 <span id="count">0</span></button>
+      <button class="iconbtn" id="settingsBtn" aria-label="Configurações">⚙️</button>
+    </header>
+    <nav id="tabs"></nav>
+    <main id="msgs"></main>
+    <div id="typing"></div>
+    <div id="replybar" class="hidden"><span id="replyText"></span><button id="replyCancel" aria-label="Cancelar">✕</button></div>
+    <form id="composer" autocomplete="off">
+      <input id="text" maxlength="2000" placeholder="Mensagem">
+      <button id="send" aria-label="Enviar">➤</button>
+    </form>
+  </div>
+</section>
+
+<div id="people" class="overlay hidden"><div class="sheet">
+  <h3>Online agora</h3>
+  <p>💬 manda mensagem direta. 🛡️ deixa a pessoa moderadora do servidor aberto (só o dono).</p>
+  <div id="peopleList"></div>
+</div></div>
+<div id="settings" class="overlay hidden"><div class="sheet" id="settingsBody"></div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  const COLORS = ["#2ecc71", "#22d3ee", "#facc15", "#fb923c", "#a78bfa", "#f472b6"];
+  const QUICK = ["👍", "❤️", "😂", "🔥", "😮", "😢"];
+  const DM = "@dm";
+
+  let color = localStorage.getItem("gx_color") || COLORS[0];
+  if (!COLORS.includes(color)) color = COLORS[0];
+  let me = localStorage.getItem("gx_name") || "";
+  let myKey = me.toLowerCase(), admin = null, mode = "login", pendingAuth = null;
+  let token = localStorage.getItem("gx_token") || "";
+  let view = localStorage.getItem("gx_view") || "gambix";   // id do servidor ou DM
+  let room = localStorage.getItem("gx_room") || "";
+  let ws = null, retry = 0, needJoin = false, pendingDm = null;
+  let spaces = [], dms = [], online = [];
+  let unread = {}, lastTyping = 0, typingTimers = {};
+  let msgs = new Map(), lastMsg = null, selected = null, replyTo = null;
+
+  // ---------- entrada ----------
+  for (const c of COLORS) {
+    const b = el("button");
+    b.style.background = c;
+    b.setAttribute("aria-label", "cor " + c);
+    if (c === color) b.classList.add("on");
+    b.onclick = () => {
+      color = c;
+      document.querySelectorAll("#colors button").forEach(x => x.classList.toggle("on", x === b));
+    };
+    $("colors").appendChild(b);
+  }
+  $("name").value = me;
+
+  function toast(t) {
+    $("toast").textContent = t;
+    $("toast").classList.remove("hidden");
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => $("toast").classList.add("hidden"), 2500);
+  }
+
+  function setMode(m) {
+    mode = m;
+    $("tabLogin").classList.toggle("on", m === "login");
+    $("tabReg").classList.toggle("on", m === "register");
+    $("colors").classList.toggle("hidden", m !== "register");
+    $("enter").textContent = m === "login" ? "Entrar" : "Criar conta";
+    $("pass").autocomplete = m === "login" ? "current-password" : "new-password";
+    $("authHint").textContent = m === "login" ? "Ainda não tem conta? Toque em Criar conta." :
+      "Apelido: 3 a 24 letras/números. Senha: pelo menos 6 caracteres. A primeira conta vira admin.";
+    $("authErr").textContent = "";
+  }
+  $("tabLogin").onclick = () => setMode("login");
+  $("tabReg").onclick = () => setMode("register");
+
+  function showLogin(errText) {
+    $("app").classList.add("hidden");
+    $("login").classList.remove("hidden");
+    $("authErr").textContent = errText || "";
+    $("enter").disabled = false;
+  }
+
+  function submitAuth() {
+    const name = $("name").value.trim(), password = $("pass").value;
+    if (!name) { $("name").focus(); return; }
+    if (!password) { $("pass").focus(); return; }
+    pendingAuth = mode === "login" ? { type: "login", name, password } : { type: "register", name, password, color };
+    $("authErr").textContent = "";
+    $("enter").disabled = true;
+    if (ws && ws.readyState === 1) { send(pendingAuth); pendingAuth = null; }
+  }
+  $("enter").onclick = submitAuth;
+  $("name").onkeydown = (e) => { if (e.key === "Enter") $("pass").focus(); };
+  $("pass").onkeydown = (e) => { if (e.key === "Enter") submitAuth(); };
+
+  function logout() {
+    send({ type: "logout", token });
+    token = ""; localStorage.removeItem("gx_token");
+    closeSheets();
+    $("pass").value = "";
+    showLogin("");
+  }
+
+  // ---------- conexão ----------
+  function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+
+  function setStatus(on) {
+    $("dot").classList.toggle("on", on);
+    $("status").textContent = on ? "conectado como " + me : "reconectando…";
+  }
+
+  function connect() {
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    ws = new WebSocket(proto + "//" + location.host + "/ws");
+    ws.onopen = () => {
+      retry = 0; needJoin = true;
+      if (token) send({ type: "resume", token });
+      else if (pendingAuth) { send(pendingAuth); pendingAuth = null; }
+    };
+    ws.onclose = () => { setStatus(false); $("enter").disabled = false; setTimeout(connect, Math.min(1000 * 2 ** retry++, 15000)); };
+    ws.onmessage = (e) => handle(JSON.parse(e.data));
+  }
+
+  const isMine = (name) => name.toLowerCase() === myKey;
+  // 3 = admin, 2 = dono, 1 = moderador, 0 = membro
+  function roleIn(spaceId, key) {
+    if (admin && key === admin) return 3;
+    const sp = spaces.find(x => x.id === spaceId);
+    if (!sp) return 0;
+    if (sp.owner === key) return 2;
+    return sp.mods.includes(key) ? 1 : 0;
+  }
+  const myRole = () => view === DM ? 0 : roleIn(view, myKey);
+  const ROLE_TAG = ["", "🛡️", "👑", "⭐"];
+  const ROLE_NAME = ["membro", "moderador", "dono", "admin"];
+  const roomValid = (r) => r && (r.startsWith("dm:") || spaces.some(x => x.id === spaceOf(r) && x.channels.includes(channelOf(r))));
+  const spaceOf = (r) => r.startsWith("s:") ? r.slice(2).split("/")[0] : DM;
+  const channelOf = (r) => r.startsWith("s:") ? r.slice(2).split("/")[1] : "";
+
+  function handle(ev) {
+    switch (ev.type) {
+      case "auth_ok":
+        me = ev.name; myKey = ev.key; admin = ev.admin; color = ev.color;
+        token = ev.token;
+        localStorage.setItem("gx_token", token);
+        localStorage.setItem("gx_name", me);
+        $("pass").value = "";
+        $("login").classList.add("hidden");
+        $("app").classList.remove("hidden");
+        setStatus(true);
+        break;
+      case "auth_error":
+        if (ev.forget_token) { token = ""; localStorage.removeItem("gx_token"); }
+        showLogin(ev.text);
+        break;
+      case "logged_out":
+        break;
+      case "spaces": {
+        spaces = ev.list; admin = ev.admin;
+        if (view !== DM && !spaces.some(x => x.id === view)) view = spaces[0] ? spaces[0].id : DM;
+        if (needJoin) {
+          needJoin = false;
+          if (roomValid(room)) join(room); else openSpace(view);
+        } else if (room && !roomValid(room)) {
+          toast("Esse canal foi apagado");
+          openSpace(view);
+        }
+        render(); renderPeople(); renderSettings();
+        break;
+      }
+      case "deleted": {
+        const entry = msgs.get(ev.id);
+        if (ev.room === room && entry) {
+          entry.row.remove(); msgs.delete(ev.id);
+          if (selected === ev.id) selected = null;
+          if (replyTo && replyTo.id === ev.id) cancelReply();
+          // a próxima mensagem do mesmo autor volta a mostrar o nome
+          const next = [...msgs.values()].find(e => e.data.id > ev.id);
+          if (next) next.row.classList.remove("cont");
+        }
+        break;
+      }
+      case "dms":
+        dms = ev.list;
+        render();
+        break;
+      case "history":
+        if (pendingDm && ev.room.startsWith("dm:")) {
+          if (!dms.some(d => d.room === ev.room)) dms.unshift({ room: ev.room, with: pendingDm, last: Date.now() });
+          pendingDm = null;
+          view = DM; setRoom(ev.room); render();
+        }
+        if (ev.room === room) renderHistory(ev.messages);
+        break;
+      case "message": {
+        const m = ev.message;
+        if (m.room.startsWith("dm:")) {
+          const d = dms.find(x => x.room === m.room);
+          if (d) { d.last = m.ts; dms.sort((a, b) => b.last - a.last); }
+        }
+        if (m.room === room) {
+          addMessage(m, true);
+          clearTyping(m.author);
+        } else if (!isMine(m.author)) {
+          unread[m.room] = (unread[m.room] || 0) + 1;
+        }
+        render();
+        break;
+      }
+      case "reaction": {
+        const entry = msgs.get(ev.id);
+        if (ev.room === room && entry) { entry.data.reactions = ev.reactions; renderReactions(entry); }
+        break;
+      }
+      case "presence":
+        online = ev.users;
+        $("count").textContent = online.length;
+        renderPeople();
+        break;
+      case "typing":
+        if (ev.room === room && !isMine(ev.name)) showTyping(ev.name);
+        break;
+      case "error":
+        toast(ev.text);
+        break;
+    }
+  }
+
+  // ---------- navegação ----------
+  function setRoom(r) {
+    room = r;
+    localStorage.setItem("gx_room", r);
+    localStorage.setItem("gx_view", view);
+    unread[r] = 0;
+    cancelReply();
+    typingTimers = {}; renderTyping();
+  }
+
+  function join(r) {
+    if (spaceOf(r) !== view) setTimeout(renderPeople);
+    view = spaceOf(r);
+    setRoom(r);
+    $("msgs").replaceChildren();
+    send({ type: "join", room: r });
+    render();
+  }
+
+  function openSpace(id) {
+    view = id;
+    if (id === DM) {
+      if (dms.length) join(dms[0].room);
+      else { setRoom(""); $("msgs").replaceChildren(emptyNote("Nenhuma conversa ainda. Toque em 👥 e escolha alguém.")); render(); }
+      return;
+    }
+    const sp = spaces.find(s => s.id === id);
+    if (sp) join("s:" + sp.id + "/" + (sp.channels[0] || "geral"));
+  }
+
+  function openDm(name) {
+    if (isMine(name)) return;
+    pendingDm = name;
+    closeSheets();
+    send({ type: "open_dm", with: name });
+  }
+
+  const unreadIn = (pred) => Object.entries(unread).reduce((n, [r, c]) => n + (pred(r) ? c : 0), 0);
+  const badge = (n) => el("span", "badge", n > 99 ? "99+" : String(n));
+
+  function render() {
+    // barra lateral
+    const rail = $("rail");
+    rail.replaceChildren();
+    const dmBtn = el("button", "space" + (view === DM ? " on" : ""), "💬");
+    dmBtn.title = "Mensagens diretas";
+    const dmUnread = unreadIn(r => r.startsWith("dm:"));
+    if (dmUnread) dmBtn.appendChild(badge(dmUnread));
+    dmBtn.onclick = () => openSpace(DM);
+    rail.append(dmBtn, el("div", "sep"));
+    for (const sp of spaces) {
+      const b = el("button", "space" + (view === sp.id ? " on" : ""), [...sp.name][0].toUpperCase());
+      b.title = sp.name;
+      const n = unreadIn(r => r.startsWith("s:" + sp.id + "/"));
+      if (n) b.appendChild(badge(n));
+      b.onclick = () => openSpace(sp.id);
+      rail.appendChild(b);
+    }
+    const add = el("button", "space add", "+");
+    add.title = "Criar servidor";
+    add.onclick = () => {
+      const n = prompt("Nome do novo servidor:");
+      if (n && n.trim()) send({ type: "create_space", name: n });
+    };
+    rail.appendChild(add);
+
+    // abas e título
+    const tabs = $("tabs");
+    tabs.replaceChildren();
+    if (view === DM) {
+      const d = dms.find(x => x.room === room);
+      $("title").textContent = d ? "@ " + d.with : "Mensagens diretas";
+      for (const x of dms) {
+        const b = el("button", "chip" + (x.room === room ? " on" : ""), "@ " + x.with);
+        if (unread[x.room]) b.appendChild(badge(unread[x.room]));
+        b.onclick = () => join(x.room);
+        tabs.appendChild(b);
+      }
+      const nb = el("button", "chip add", "+ conversa");
+      nb.onclick = () => $("people").classList.remove("hidden");
+      tabs.appendChild(nb);
+    } else {
+      const sp = spaces.find(s => s.id === view);
+      if (!sp) return;
+      $("title").textContent = sp.name + "  ·  # " + channelOf(room);
+      for (const ch of sp.channels) {
+        const r = "s:" + sp.id + "/" + ch;
+        const b = el("button", "chip" + (r === room ? " on" : ""), "# " + ch);
+        if (unread[r]) b.appendChild(badge(unread[r]));
+        b.onclick = () => join(r);
+        tabs.appendChild(b);
+      }
+      if (myRole() >= 1) {
+        const nb = el("button", "chip add", "+ canal");
+        nb.onclick = () => {
+          const n = prompt("Nome do novo canal em " + sp.name + ":");
+          if (n && n.trim()) send({ type: "create_channel", space: sp.id, name: n });
+        };
+        tabs.appendChild(nb);
+      }
+    }
+    $("text").disabled = !room;
+    $("text").placeholder = !room ? "Escolha uma conversa" :
+      view === DM ? "Mensagem pra " + (dms.find(x => x.room === room) || { with: "" }).with : "Mensagem em #" + channelOf(room);
+  }
+
+  function closeSheets() { $("people").classList.add("hidden"); $("settings").classList.add("hidden"); }
+
+  function renderPeople() {
+    const canManage = view !== DM && myRole() >= 2;
+    const sp = spaces.find(x => x.id === view);
+    $("peopleList").replaceChildren(...online.map(u => {
+      const key = u.toLowerCase();
+      const r = view === DM ? (admin === key ? 3 : 0) : roleIn(view, key);
+      const row = el("div", "row");
+      row.appendChild(el("span", null, "🟢 " + (ROLE_TAG[r] ? ROLE_TAG[r] + " " : "") + u + (isMine(u) ? " (você)" : "")));
+      if (!isMine(u)) {
+        const dm = el("button", null, "💬");
+        dm.title = "Mensagem direta";
+        dm.onclick = () => openDm(u);
+        row.appendChild(dm);
+        if (canManage && sp && sp.owner !== key && admin !== key) {
+          const isMod = sp.mods.includes(key);
+          const mb = el("button", null, isMod ? "🛡️ tirar" : "🛡️ dar");
+          mb.title = isMod ? "Tirar moderador" : "Tornar moderador";
+          mb.onclick = () => send({ type: "set_mod", space: sp.id, user: key, on: !isMod });
+          row.appendChild(mb);
+        }
+      }
+      return row;
+    }));
+  }
+
+  function renderSettings() {
+    const body = $("settingsBody");
+    body.replaceChildren(el("h3", null, "Configurações"));
+    const who = el("p", null, "Conectado como " + me + (admin === myKey ? " ⭐ admin do Gambix" : ""));
+    body.appendChild(who);
+    const sp = view !== DM && spaces.find(x => x.id === view);
+    if (sp) {
+      const r = myRole();
+      body.appendChild(el("h4", null, "Servidor " + sp.name));
+      body.appendChild(el("p", null, "Seu cargo aqui: " + ROLE_NAME[r]));
+      const team = [];
+      if (sp.owner) team.push([sp.owner, 2]);
+      for (const m of sp.mods) team.push([m, 1]);
+      if (!team.length) body.appendChild(el("p", null, "Sem dono: quem cuida é o admin."));
+      for (const [key, rr] of team) {
+        const row = el("div", "row");
+        row.appendChild(el("span", null, ROLE_TAG[rr] + " " + key + " · " + ROLE_NAME[rr]));
+        if (rr === 1 && r >= 2) {
+          const b = el("button", null, "remover");
+          b.onclick = () => send({ type: "set_mod", space: sp.id, user: key, on: false });
+          row.appendChild(b);
+        }
+        body.appendChild(row);
+      }
+      if (r >= 2) {
+        const ch = channelOf(room);
+        if (ch) {
+          const d = el("button", "danger", "🗑 Apagar o canal #" + ch);
+          d.onclick = () => {
+            if (confirm("Apagar #" + ch + " e todas as mensagens dele?")) send({ type: "delete_channel", space: sp.id, channel: ch });
+          };
+          body.appendChild(d);
+        }
+        if (sp.id !== "gambix") {
+          const d = el("button", "danger", "🗑 Apagar o servidor " + sp.name);
+          d.onclick = () => {
+            if (confirm("Apagar o servidor " + sp.name + " inteiro? Não tem volta.")) { send({ type: "delete_space", space: sp.id }); closeSheets(); }
+          };
+          body.appendChild(d);
+        }
+      }
+    }
+    body.appendChild(el("h4", null, "Conta"));
+    const lo = el("button", "danger", "↩ Sair da conta neste aparelho");
+    lo.onclick = logout;
+    body.appendChild(lo);
+  }
+
+  // ---------- mensagens ----------
+  function emptyNote(t) { return el("div", "empty", t); }
+
+  function renderHistory(list) {
+    msgs = new Map(); lastMsg = null; selected = null;
+    $("msgs").replaceChildren();
+    if (!list.length) $("msgs").appendChild(emptyNote("Nada por aqui ainda. Manda a primeira! 🟢"));
+    list.forEach(m => addMessage(m, false));
+    scrollDown();
+  }
+
+  function fmtTime(ts) {
+    return new Date(ts).toLocaleString("pt-BR", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+  }
+
+  function addMessage(m, live) {
+    const box = $("msgs");
+    const empty = box.querySelector(".empty");
+    if (empty) empty.remove();
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+    const cont = lastMsg && lastMsg.author === m.author && !m.reply_to && m.ts - lastMsg.ts < 5 * 60 * 1000;
+
+    const row = el("div", "msg" + (cont ? " cont" : ""));
+    row.id = "m" + m.id;
+    const av = el("div", "avatar", ([...m.author][0] || "?").toUpperCase());
+    av.style.background = m.color;
+    const body = el("div", "body");
+    const meta = el("div", "meta");
+    const who = el("b", null, m.author); who.style.color = m.color;
+    const r = room.startsWith("s:") ? roleIn(spaceOf(room), m.author.toLowerCase()) : 0;
+    if (r) { const t = el("span", "tag", ROLE_TAG[r]); t.title = ROLE_NAME[r]; meta.append(t); }
+    meta.prepend(who);
+    meta.append(el("time", null, fmtTime(m.ts)));
+    body.appendChild(meta);
+    if (m.reply_to) {
+      const q = el("div", "quote");
+      q.append("↪ ", el("b", null, m.reply_to.author), " " + m.reply_to.text);
+      q.onclick = (e) => { e.stopPropagation(); jumpTo(m.reply_to.id); };
+      body.appendChild(q);
+    }
+    body.appendChild(el("div", "text", m.text));
+    const reacts = el("div", "reacts");
+    body.appendChild(reacts);
+    row.append(av, body);
+    row.onclick = () => toggleActions(m.id);
+    box.appendChild(row);
+
+    const entry = { data: m, row, body, reacts };
+    msgs.set(m.id, entry);
+    renderReactions(entry);
+    lastMsg = m;
+    if (!live || nearBottom || isMine(m.author)) scrollDown();
+  }
+
+  function renderReactions(entry) {
+    const r = entry.data.reactions || {};
+    entry.reacts.replaceChildren(...Object.entries(r).map(([emoji, people]) => {
+      const b = el("button", "react" + (people.some(isMine) ? " mine" : ""), emoji + " " + people.length);
+      b.title = people.join(", ");
+      b.onclick = (e) => { e.stopPropagation(); react(entry.data.id, emoji); };
+      return b;
+    }));
+  }
+
+  function react(id, emoji) { send({ type: "react", room, id, emoji }); }
+
+  function toggleActions(id) {
+    const prev = selected && msgs.get(selected);
+    if (prev) { prev.row.classList.remove("sel"); prev.body.querySelector(".actions")?.remove(); }
+    if (selected === id) { selected = null; return; }
+    selected = id;
+    const entry = msgs.get(id);
+    entry.row.classList.add("sel");
+    const bar = el("div", "actions");
+    for (const e of QUICK) {
+      const b = el("button", null, e);
+      b.onclick = (ev) => { ev.stopPropagation(); react(id, e); toggleActions(id); };
+      bar.appendChild(b);
+    }
+    const rb = el("button", null, "↩ Responder");
+    rb.onclick = (ev) => { ev.stopPropagation(); startReply(entry.data); toggleActions(id); };
+    bar.appendChild(rb);
+    if (isMine(entry.data.author) || myRole() >= 1) {
+      const db = el("button", null, "🗑 Apagar");
+      db.onclick = (ev) => {
+        ev.stopPropagation();
+        toggleActions(id);
+        if (confirm("Apagar essa mensagem?")) send({ type: "delete_message", room, id });
+      };
+      bar.appendChild(db);
+    }
+    entry.body.appendChild(bar);
+  }
+
+  function startReply(m) {
+    replyTo = m;
+    const t = $("replyText");
+    t.replaceChildren("Respondendo a ", el("b", null, m.author), ": " + m.text);
+    $("replybar").classList.remove("hidden");
+    $("text").focus();
+  }
+  function cancelReply() { replyTo = null; $("replybar").classList.add("hidden"); }
+  $("replyCancel").onclick = cancelReply;
+
+  function jumpTo(id) {
+    const e = msgs.get(id);
+    if (!e) { toast("Essa mensagem é antiga demais"); return; }
+    e.row.scrollIntoView({ behavior: "smooth", block: "center" });
+    e.row.classList.remove("flash"); void e.row.offsetWidth; e.row.classList.add("flash");
+  }
+
+  function scrollDown() { const b = $("msgs"); b.scrollTop = b.scrollHeight; }
+
+  // ---------- digitando ----------
+  function showTyping(name) {
+    clearTimeout(typingTimers[name]);
+    typingTimers[name] = setTimeout(() => clearTyping(name), 3000);
+    renderTyping();
+  }
+  function clearTyping(name) { clearTimeout(typingTimers[name]); delete typingTimers[name]; renderTyping(); }
+  function renderTyping() {
+    const names = Object.keys(typingTimers);
+    $("typing").textContent = !names.length ? "" :
+      names.length === 1 ? names[0] + " está digitando…" : names.join(", ") + " estão digitando…";
+  }
+
+  // ---------- enviar ----------
+  $("composer").onsubmit = (e) => {
+    e.preventDefault();
+    const v = $("text").value.trim();
+    if (!v || !room) return;
+    if (!ws || ws.readyState !== 1) { toast("Sem conexão, tentando de novo…"); return; }
+    send({ type: "send", room, text: v, reply_to: replyTo ? replyTo.id : null });
+    $("text").value = "";
+    cancelReply();
+  };
+  $("text").oninput = () => {
+    const now = Date.now();
+    if (room && now - lastTyping > 2000) { lastTyping = now; send({ type: "typing", room }); }
+  };
+  $("peopleBtn").onclick = () => { renderPeople(); $("people").classList.remove("hidden"); };
+  $("settingsBtn").onclick = () => { renderSettings(); $("settings").classList.remove("hidden"); };
+  for (const id of ["people", "settings"]) $(id).onclick = (e) => { if (e.target.id === id) closeSheets(); };
+
+  setMode(token ? "login" : (me ? "login" : "register"));
+  if (token) { $("login").classList.add("hidden"); $("app").classList.remove("hidden"); }
+  connect();
+})();
+</script>
+</body>
+</html>

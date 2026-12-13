@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="gx_bg">#0F1A13</color>
+    <color name="gx_panel">#142218</color>
+    <color name="gx_text">#E8F6EC</color>
+    <color name="gx_muted">#8FB89A</color>
+    <color name="gx_accent">#2ECC71</color>
+    <color name="gx_accent_dark">#0F7A3A</color>
+</resources>
