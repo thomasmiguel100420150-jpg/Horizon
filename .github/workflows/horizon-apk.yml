@@ -7,6 +7,13 @@ name: horizon-apk
 # HORIZON_ANDROID_KEY_ALIAS, HORIZON_ANDROID_STORE_PASSWORD and HORIZON_ANDROID_KEY_PASSWORD) when
 # that is set, so each build installs over the last; else with a throwaway debug key.
 on:
+  # GitHub offers Run workflow only for workflows on the default branch; on this branch a push that
+  # changes the native mods (or this file) builds the APK with them.
+  push:
+    branches: [starling]
+    paths:
+      - 'native-mods/**'
+      - '.github/workflows/horizon-apk.yml'
   workflow_dispatch:
     inputs:
       profile:
@@ -44,7 +51,7 @@ jobs:
           cargo install cargo-ndk --version 3.5.4 --locked
       - uses: Swatinem/rust-cache@v2
         with:
-          shared-key: horizon-apk-${{ inputs.profile }}
+          shared-key: horizon-apk-${{ inputs.profile || 'quick' }}
       # The fast profile's codegen units of the game's crate need more memory than the runner has.
       - name: Make room for the fast profile
         if: inputs.profile == 'fast'
@@ -64,7 +71,7 @@ jobs:
           echo "HORIZON_ANDROID_KEYSTORE=$RUNNER_TEMP/horizon.jks" >> "$GITHUB_ENV"
       - name: Build the APK
         env:
-          MODS: ${{ inputs.native_mods }}
+          MODS: ${{ github.event_name == 'push' && 'controle_universal' || inputs.native_mods }}
           HORIZON_MSA_CLIENT_ID: ${{ vars.HORIZON_MSA_CLIENT_ID }}
           HORIZON_ANDROID_KEY_ALIAS: ${{ secrets.HORIZON_ANDROID_KEY_ALIAS || 'horizon-debug' }}
           HORIZON_ANDROID_STORE_PASSWORD: ${{ secrets.HORIZON_ANDROID_STORE_PASSWORD }}
@@ -72,7 +79,7 @@ jobs:
         run: |
           test -n "$HORIZON_MSA_CLIENT_ID" || echo "::warning::HORIZON_MSA_CLIENT_ID is not set: this APK cannot sign in with Microsoft"
           if [ -z "$MODS" ]; then
-            python packaging/android/build_apk.py --abi arm64-v8a --profile "${{ inputs.profile }}"
+            python packaging/android/build_apk.py --abi arm64-v8a --profile "${{ inputs.profile || 'quick' }}"
             exit 0
           fi
           # The native mods are compiled into the game itself (packaging/android/native_build.sh):
@@ -83,7 +90,7 @@ jobs:
               { echo "$id is not a mod of native-mods/"; exit 1; }
             bundles+=("native-mods/$id/mixins/$id")
           done
-          NATIVE_CACHE="$RUNNER_TEMP/native-cache" PROFILE="${{ inputs.profile }}" ABI=arm64-v8a \
+          NATIVE_CACHE="$RUNNER_TEMP/native-cache" PROFILE="${{ inputs.profile || 'quick' }}" ABI=arm64-v8a \
             bash packaging/android/native_build.sh . "$RUNNER_TEMP/native" "${bundles[@]}"
           mkdir -p target/android
           cp "$RUNNER_TEMP"/native/horizon-*.apk target/android/
