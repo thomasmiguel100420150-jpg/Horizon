@@ -262,6 +262,8 @@ end
 
 ------------------------------------------------------------------ no espaço
 
+local depoisDaVolta -- planeta escolhido no espaço profundo: o piloto automático segue para ele na volta
+
 local function noEspaco(dt, pos, mov, sobe, desce)
 	Universo.pilotou()
 	if Universo.longe() then
@@ -270,7 +272,10 @@ local function noEspaco(dt, pos, mov, sobe, desce)
 		local dir = cam.RightVector * mov.X - cam.LookVector * mov.Z + CIMA * ((if sobe then 1 else 0) - (if desce then 1 else 0))
 		dir = if dir.Magnitude > 0.1 then dir.Unit else nil
 		if Voo.rota then
+			-- tocou num planeta da lista do sistema solar: primeiro volta para casa
+			depoisDaVolta = Voo.rota
 			Voo.irPara(nil)
+			Universo.irPara(Universo.achar("sol"))
 		end
 		local volta = Universo.voar(dt, dir, pos)
 		vel = seguir(vel, ZERO, 3, dt)
@@ -279,6 +284,11 @@ local function noEspaco(dt, pos, mov, sobe, desce)
 			foguete:PivotTo(foguete:GetPivot() + volta)
 			local d = Universo.direcao() or nariz
 			vel = d * 300
+			if depoisDaVolta then
+				local m = depoisDaVolta
+				depoisDaVolta = nil
+				Voo.irPara(m)
+			end
 		end
 		local rumo = Universo.direcao()
 		if rumo then
@@ -417,7 +427,10 @@ local function acender(dt)
 		if x then
 			local v = x.nucleo.AssemblyLinearVelocity
 			local alvo
-			if f == foguete and piloto then
+			if Universo.escondido(f) then
+				-- foguete que está em outro lugar do universo: some daqui, e o fogo também
+				alvo = 0
+			elseif f == foguete and piloto then
 				alvo = Voo.potencia
 			elseif x.nucleo.Anchored then
 				alvo = 0
@@ -514,7 +527,7 @@ local function painel(dt)
 	end
 	if agora > tLento then
 		tLento = agora + 0.2
-		PainelDeVoo.distancias(pos + Universo.desvio(), m, m == nil)
+		PainelDeVoo.distancias(pos + Universo.desvio(), m, m == nil and not Universo.longe())
 		local p = m == Mundos.terra and not foguete and workspace.Mapa.Lancamento.OndeNasce.Position
 		local d = p and (p - pos).Magnitude
 		PainelDeVoo.foguete(if d and d > 26 then d else nil)

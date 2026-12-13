@@ -97,6 +97,8 @@ Uso.iniciar()
 Viagem.iniciar()
 Voo.iniciar()
 BuracoNegro.iniciar()
+Universo.aoChegar = PainelDeVoo.titulo
+Universo.aoClarao = PainelDeVoo.clarao
 Universo.iniciar()
 task.spawn(Espaco.construir, 0.006)
 
@@ -166,6 +168,12 @@ aoApertar("Terra", function()
 end)
 aoApertar("Admin", function()
 	acionar("admin")
+end)
+task.spawn(function()
+	-- U: mapa do universo
+	if jogo:WaitForChild("Universo", 10) then
+		aoApertar("Universo", Universo.alternarPainel)
+	end
 end)
 aoApertar("Subir", function()
 	Voo.sobe = true
