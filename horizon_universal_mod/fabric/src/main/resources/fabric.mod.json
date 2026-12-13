@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "horizon_universal",
+  "version": "${version}",
+  "name": "Horizon Universal",
+  "description": "Controle Universal: buracos negros, tsunamis, vulcões, tornados, meteoros, tempestades, terremotos e a Quarta Dimensão. Física escrita em Rust.",
+  "authors": ["Horizon"],
+  "license": "LGPL-3.0-only",
+  "icon": "assets/horizon_universal/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["app.horizon.universal.HorizonUniversal"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

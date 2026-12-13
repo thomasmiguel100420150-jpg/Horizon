@@ -1,0 +1,62 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    // Fabric API is bundled inside the mod jar (jar-in-jar) so the mod runs on a plain
+    // Fabric profile without installing anything else. If a newer Fabric API is already in the
+    // mods folder, Fabric Loader picks that one instead.
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    include "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 21
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+jar {
+    from('../../LICENSE') {
+        rename { "LICENSE_${project.archives_base_name}" }
+    }
+}
+
+// The Rust libraries are built by ../native/build_natives.sh into src/main/resources/natives.
+tasks.register('checkNatives') {
+    doLast {
+        def dir = file('src/main/resources/natives')
+        def libs = dir.exists() ? fileTree(dir).matching { include '**/*.so', '**/*.dll', '**/*.dylib' }.files : []
+        if (libs.isEmpty()) {
+            throw new GradleException('No Rust natives found. Run ../native/build_natives.sh first.')
+        }
+        logger.lifecycle("Bundling ${libs.size()} native libraries: " + libs.collect { dir.toPath().relativize(it.toPath()) }.join(', '))
+    }
+}
+processResources.dependsOn checkNatives

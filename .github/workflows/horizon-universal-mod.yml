@@ -1,0 +1,62 @@
+name: Horizon Universal mod
+
+# Builds the standalone mod jar with the Rust core for PC (Windows, macOS, Linux) and Android,
+# for players who use another launcher. The APK workflow (android.yml) bundles it in Horizon.
+on:
+  push:
+    paths:
+      - 'horizon_universal_mod/**'
+      - '.github/workflows/horizon-universal-mod.yml'
+  workflow_dispatch:
+
+jobs:
+  natives:
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            what: all
+          - os: windows-latest
+            what: host
+          - os: macos-latest
+            what: host
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'ubuntu-22.04' && 'aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android' || '' }}
+      - name: Test
+        working-directory: horizon_universal_mod/native
+        run: cargo test --release
+      - name: Build natives
+        shell: bash
+        run: |
+          [ -n "${ANDROID_NDK_LATEST_HOME:-}" ] && export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          horizon_universal_mod/native/build_natives.sh ${{ matrix.what }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: natives-${{ matrix.os }}
+          path: horizon_universal_mod/fabric/src/main/resources/natives
+
+  jar:
+    needs: natives
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: natives-*
+          path: horizon_universal_mod/fabric/src/main/resources/natives
+          merge-multiple: true
+      - name: Build jar
+        working-directory: horizon_universal_mod/fabric
+        run: ./gradlew build --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: horizon-universal-jar
+          path: horizon_universal_mod/fabric/build/libs/*.jar

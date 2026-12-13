@@ -78,6 +78,30 @@ jobs:
           ./scripts/languagelist_updater.sh
           mkdir out
 
+      - name: Set up Rust (Horizon Universal mod)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi,x86_64-linux-android,i686-linux-android
+
+      - name: Build Horizon Universal mod and bundle it
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME"
+          # Rust core for PC (linux) and every Android ABI; Android copies also go into the APK.
+          OUT_JNILIBS="$PWD/app_pojavlauncher/src/main/jniLibs" horizon_universal_mod/native/build_natives.sh all
+          (cd horizon_universal_mod/native && cargo test --release)
+          (cd horizon_universal_mod/fabric && ./gradlew build --no-daemon)
+          C=app_pojavlauncher/src/main/assets/components/horizon_universal
+          mkdir -p "$C"
+          cp "$(ls horizon_universal_mod/fabric/build/libs/*.jar | grep -v -- '-sources' | head -n1)" "$C/horizon-universal.jar"
+          git rev-parse HEAD > "$C/version"
+          cp "$C/horizon-universal.jar" out/
+
+      - name: Upload Horizon Universal mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizon-universal-mod
+          path: out/horizon-universal.jar
+
       - name: Build Release .apk
         run: |
           # Build the launcher

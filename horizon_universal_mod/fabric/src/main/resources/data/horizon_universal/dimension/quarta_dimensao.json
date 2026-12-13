@@ -1,0 +1,18 @@
+{
+  "type": "horizon_universal:quarta_dimensao",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:floating_islands",
+    "biome_source": {
+      "type": "minecraft:checkerboard",
+      "scale": 3,
+      "biomes": [
+        "minecraft:cherry_grove",
+        "minecraft:end_highlands",
+        "minecraft:mushroom_fields",
+        "minecraft:ice_spikes",
+        "minecraft:lush_caves"
+      ]
+    }
+  }
+}

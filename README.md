@@ -19,6 +19,9 @@ Horizon is not affiliated with Mojang, Microsoft, Angel Aura MC or the PojavLaun
 - Java 8 is not bundled: versions that use the legacy runtime (1.16.5 and older) now download
   Java 8 from the AngelAuraMC openjdk-build GitHub releases on first launch, like newer Java versions.
 - The debug variant (recommended upstream) is the shipped variant and uses the main application id.
+- Bundles the **Horizon Universal** mod (`horizon_universal_mod/`, Fabric 1.21.1, physics core in Rust):
+  launching a Fabric 1.21.1 profile copies it into that profile's `mods` folder. See
+  `horizon_universal_mod/README.md`.
 
 ## Build
 

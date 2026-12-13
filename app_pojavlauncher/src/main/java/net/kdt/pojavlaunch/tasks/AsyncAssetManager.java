@@ -15,6 +15,7 @@ import com.kdt.mcgui.ProgressLayout;
 
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
+import net.kdt.pojavlaunch.horizon.HorizonUniversalMod;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 
@@ -106,6 +107,12 @@ public class AsyncAssetManager {
                 unpackComponent(ctx, "forge_installer", true);
             } catch (IOException e) {
                 Log.e("AsyncAssetManager", "Failed to unpack components !",e );
+            }
+            try {
+                // Optional: only present when the APK was built with the Horizon Universal mod.
+                unpackComponent(ctx, HorizonUniversalMod.COMPONENT, true);
+            } catch (IOException e) {
+                Log.w("AsyncAssetManager", "Horizon Universal mod not bundled in this build");
             }
             ProgressLayout.clearProgress(ProgressLayout.EXTRACT_COMPONENTS);
         });
