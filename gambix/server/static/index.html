@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1a0f10">
+<title>Gambix</title>
+<link rel="icon" href="/icon.svg">
+<style>
+  :root {
+    --bg: #1a0f10; --panel: #241415; --panel2: #2e1a1b; --line: #3d2426;
+    --text: #f6e9e8; --muted: #b8958f; --red: #ff4d3d; --red2: #c4161f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input { font: inherit; color: inherit; }
+  .hidden { display: none !important; }
+
+  /* Entrada */
+  #login { height: 100%; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .card { width: 100%; max-width: 360px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 20px; padding: 28px 24px; text-align: center; }
+  .card img { width: 84px; height: 84px; }
+  .card h1 { margin: 12px 0 4px; font-size: 28px; letter-spacing: .5px; }
+  .card p { margin: 0 0 20px; color: var(--muted); }
+  .field { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--bg); outline: none; margin-bottom: 12px; }
+  .field:focus { border-color: var(--red); }
+  .colors { display: flex; gap: 10px; justify-content: center; margin: 4px 0 18px; }
+  .colors button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
+  .colors button.on { border-color: var(--text); }
+  .btn { width: 100%; padding: 14px; border: 0; border-radius: 12px; cursor: pointer; font-weight: 700;
+    background: linear-gradient(135deg, var(--red), var(--red2)); }
+
+  /* App */
+  #app { height: 100%; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+    padding-top: max(10px, env(safe-area-inset-top)); background: var(--panel); border-bottom: 1px solid var(--line); }
+  header img { width: 32px; height: 32px; }
+  header .title { flex: 1; min-width: 0; }
+  header .title b { display: block; font-size: 17px; }
+  header .title small { color: var(--muted); }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #666; display: inline-block; margin-right: 5px; }
+  .dot.on { background: #4ade80; }
+  #tabs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; background: var(--panel);
+    border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  #tabs::-webkit-scrollbar { display: none; }
+  .chip { flex: none; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--panel2); cursor: pointer; white-space: nowrap; }
+  .chip.on { background: var(--red); border-color: var(--red); font-weight: 700; }
+  .chip.add { color: var(--muted); }
+  .chip .badge { background: var(--red); border-radius: 999px; padding: 0 6px; font-size: 12px; margin-left: 6px; }
+  #msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .msg { display: flex; gap: 10px; padding: 6px 4px; }
+  .avatar { flex: none; width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center;
+    justify-content: center; font-weight: 800; color: #1a0f10; }
+  .msg .body { min-width: 0; }
+  .msg .meta b { margin-right: 8px; }
+  .msg .meta time { color: var(--muted); font-size: 12px; }
+  .msg .text { white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere; }
+  .msg.cont { padding-top: 0; }
+  .msg.cont .avatar, .msg.cont .meta { visibility: hidden; height: 0; }
+  .msg.cont .avatar { height: 0; }
+  .empty { margin: auto; text-align: center; color: var(--muted); }
+  #typing { min-height: 20px; padding: 0 16px; font-size: 13px; color: var(--muted); }
+  form#composer { display: flex; gap: 8px; padding: 8px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom));
+    background: var(--panel); border-top: 1px solid var(--line); }
+  #text { flex: 1; padding: 12px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); outline: none; }
+  #text:focus { border-color: var(--red); }
+  #send { width: 46px; border-radius: 50%; border: 0; cursor: pointer; background: var(--red); font-size: 18px; }
+  #people { position: fixed; inset: 0; background: #0008; display: flex; justify-content: flex-end; }
+  #people .sheet { width: min(300px, 85%); height: 100%; background: var(--panel); padding: 20px; overflow-y: auto; }
+  #people h3 { margin-top: 0; }
+  #people li { list-style: none; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  #people ul { padding: 0; }
+  .iconbtn { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; cursor: pointer; }
+  #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--red2);
+    padding: 10px 16px; border-radius: 12px; }
+</style>
+</head>
+<body>
+
+<section id="login">
+  <div class="card">
+    <img src="/icon.svg" alt="">
+    <h1>Gambix</h1>
+    <p>Chat rápido, feito em Rust 🔥</p>
+    <input id="name" class="field" maxlength="24" placeholder="Seu apelido" autocomplete="nickname">
+    <div class="colors" id="colors"></div>
+    <button class="btn" id="enter">Entrar</button>
+  </div>
+</section>
+
+<section id="app" class="hidden">
+  <header>
+    <img src="/icon.svg" alt="">
+    <div class="title">
+      <b id="chanTitle"># geral</b>
+      <small><span class="dot" id="dot"></span><span id="status">conectando…</span></small>
+    </div>
+    <button class="iconbtn" id="peopleBtn">👥 <span id="count">0</span></button>
+  </header>
+  <nav id="tabs"></nav>
+  <main id="msgs"></main>
+  <div id="typing"></div>
+  <form id="composer" autocomplete="off">
+    <input id="text" maxlength="2000" placeholder="Mensagem">
+    <button id="send" aria-label="Enviar">➤</button>
+  </form>
+</section>
+
+<div id="people" class="hidden"><div class="sheet"><h3>Online agora</h3><ul id="peopleList"></ul></div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const COLORS = ["#ff5a4e", "#ffb020", "#4ade80", "#38bdf8", "#a78bfa", "#f472b6"];
+  let color = localStorage.getItem("gx_color") || COLORS[0];
+  let me = localStorage.getItem("gx_name") || "";
+  let ws = null, current = localStorage.getItem("gx_channel") || "geral";
+  let channels = [], unread = {}, lastTyping = 0, typingTimers = {}, retry = 0;
+
+  // escolha de cor
+  for (const c of COLORS) {
+    const b = document.createElement("button");
+    b.style.background = c;
+    if (c === color) b.classList.add("on");
+    b.onclick = () => {
+      color = c;
+      document.querySelectorAll("#colors button").forEach(x => x.classList.toggle("on", x === b));
+    };
+    $("colors").appendChild(b);
+  }
+  $("name").value = me;
+
+  function toast(t) {
+    $("toast").textContent = t;
+    $("toast").classList.remove("hidden");
+    clearTimeout(toast.t);
+    toast.t = setTimeout(() => $("toast").classList.add("hidden"), 2500);
+  }
+
+  function enter() {
+    const n = $("name").value.trim();
+    if (!n) { $("name").focus(); return; }
+    me = n;
+    localStorage.setItem("gx_name", me);
+    localStorage.setItem("gx_color", color);
+    $("login").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    connect();
+  }
+  $("enter").onclick = enter;
+  $("name").onkeydown = (e) => { if (e.key === "Enter") enter(); };
+
+  function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
+
+  function setStatus(on) {
+    $("dot").classList.toggle("on", on);
+    $("status").textContent = on ? "conectado como " + me : "reconectando…";
+  }
+
+  function connect() {
+    const proto = location.protocol === "https:" ? "wss:" : "ws:";
+    ws = new WebSocket(proto + "//" + location.host + "/ws");
+    ws.onopen = () => {
+      retry = 0;
+      setStatus(true);
+      send({ type: "hello", name: me, color });
+    };
+    ws.onclose = () => {
+      setStatus(false);
+      setTimeout(connect, Math.min(1000 * 2 ** retry++, 15000));
+    };
+    ws.onmessage = (e) => handle(JSON.parse(e.data));
+  }
+
+  function handle(ev) {
+    switch (ev.type) {
+      case "channels":
+        channels = ev.list;
+        if (!channels.includes(current)) current = channels[0] || "geral";
+        renderTabs();
+        if (!handle.joined) { handle.joined = true; join(current); }
+        break;
+      case "history":
+        if (ev.channel === current) renderHistory(ev.messages);
+        break;
+      case "message":
+        if (ev.message.channel === current) {
+          addMessage(ev.message, true);
+          clearTyping(ev.message.author);
+        } else {
+          unread[ev.message.channel] = (unread[ev.message.channel] || 0) + 1;
+          renderTabs();
+        }
+        break;
+      case "presence":
+        $("count").textContent = ev.users.length;
+        const ul = $("peopleList");
+        ul.replaceChildren(...ev.users.map(u => { const li = document.createElement("li"); li.textContent = "🟢 " + u; return li; }));
+        break;
+      case "typing":
+        if (ev.channel === current && ev.name !== me) showTyping(ev.name);
+        break;
+      case "error":
+        toast(ev.text);
+        break;
+    }
+  }
+
+  function join(ch) {
+    current = ch;
+    localStorage.setItem("gx_channel", ch);
+    unread[ch] = 0;
+    $("chanTitle").textContent = "# " + ch;
+    $("msgs").replaceChildren();
+    typingTimers = {}; renderTyping();
+    renderTabs();
+    send({ type: "join", channel: ch });
+  }
+
+  function renderTabs() {
+    const tabs = $("tabs");
+    tabs.replaceChildren();
+    for (const ch of channels) {
+      const b = document.createElement("button");
+      b.className = "chip" + (ch === current ? " on" : "");
+      b.textContent = "# " + ch;
+      if (unread[ch]) {
+        const s = document.createElement("span");
+        s.className = "badge"; s.textContent = unread[ch];
+        b.appendChild(s);
+      }
+      b.onclick = () => join(ch);
+      tabs.appendChild(b);
+    }
+    const add = document.createElement("button");
+    add.className = "chip add"; add.textContent = "+ canal";
+    add.onclick = () => {
+      const n = prompt("Nome do novo canal:");
+      if (n && n.trim()) send({ type: "create_channel", name: n });
+    };
+    tabs.appendChild(add);
+  }
+
+  let last = null;
+  function renderHistory(list) {
+    $("msgs").replaceChildren();
+    last = null;
+    if (!list.length) {
+      const d = document.createElement("div");
+      d.className = "empty";
+      d.textContent = "Nenhuma mensagem em #" + current + " ainda. Manda a primeira! 🔥";
+      $("msgs").appendChild(d);
+    }
+    list.forEach(m => addMessage(m, false));
+    scrollDown(true);
+  }
+
+  function addMessage(m, live) {
+    const box = $("msgs");
+    const empty = box.querySelector(".empty");
+    if (empty) empty.remove();
+    const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
+    const cont = last && last.author === m.author && m.ts - last.ts < 5 * 60 * 1000;
+    const row = document.createElement("div");
+    row.className = "msg" + (cont ? " cont" : "");
+    const av = document.createElement("div");
+    av.className = "avatar"; av.style.background = m.color;
+    av.textContent = (m.author[0] || "?").toUpperCase();
+    const body = document.createElement("div"); body.className = "body";
+    const meta = document.createElement("div"); meta.className = "meta";
+    const b = document.createElement("b"); b.style.color = m.color; b.textContent = m.author;
+    const t = document.createElement("time");
+    t.textContent = new Date(m.ts).toLocaleString("pt-BR", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+    meta.append(b, t);
+    const text = document.createElement("div"); text.className = "text"; text.textContent = m.text;
+    body.append(meta, text);
+    row.append(av, body);
+    box.appendChild(row);
+    last = m;
+    if (!live || nearBottom || m.author === me) scrollDown();
+  }
+
+  function scrollDown() { const b = $("msgs"); b.scrollTop = b.scrollHeight; }
+
+  function showTyping(name) {
+    clearTimeout(typingTimers[name]);
+    typingTimers[name] = setTimeout(() => clearTyping(name), 3000);
+    renderTyping();
+  }
+  function clearTyping(name) { clearTimeout(typingTimers[name]); delete typingTimers[name]; renderTyping(); }
+  function renderTyping() {
+    const names = Object.keys(typingTimers);
+    $("typing").textContent = !names.length ? "" :
+      names.length === 1 ? names[0] + " está digitando…" : names.join(", ") + " estão digitando…";
+  }
+
+  $("composer").onsubmit = (e) => {
+    e.preventDefault();
+    const v = $("text").value.trim();
+    if (!v) return;
+    if (!ws || ws.readyState !== 1) { toast("Sem conexão, tentando de novo…"); return; }
+    send({ type: "send", channel: current, text: v });
+    $("text").value = "";
+  };
+  $("text").oninput = () => {
+    const now = Date.now();
+    if (now - lastTyping > 2000) { lastTyping = now; send({ type: "typing", channel: current }); }
+  };
+  $("peopleBtn").onclick = () => $("people").classList.remove("hidden");
+  $("people").onclick = (e) => { if (e.target.id === "people") $("people").classList.add("hidden"); };
+
+  if (me) enter();
+})();
+</script>
+</body>
+</html>

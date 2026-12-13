@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Gambix" parent="android:Theme.Material.NoActionBar">
+        <item name="android:colorPrimary">@color/gx_red</item>
+        <item name="android:colorAccent">@color/gx_red</item>
+        <item name="android:windowBackground">@color/gx_bg</item>
+        <item name="android:statusBarColor">@color/gx_panel</item>
+        <item name="android:navigationBarColor">@color/gx_panel</item>
+    </style>
+</resources>
