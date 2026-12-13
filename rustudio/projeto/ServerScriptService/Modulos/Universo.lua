@@ -1,8 +1,9 @@
 --[[
 	UNIVERSO (servidor): onde cada jogador está no espaço profundo e o que ele já descobriu.
 
-	- O cliente de quem pilota manda ("pos", x, y, z, vx, vy, vz) umas 4 vezes por segundo.
-	  Isso vira atributos do jogador (UniX, UniY, UniZ, UniVX, UniVY, UniVZ, UniT) que todo mundo lê:
+	- O cliente de quem pilota manda ("pos", x, y, z, vx, vy, vz [, cx, cy, cz, fim]) umas 4 vezes por
+	  segundo (cx..fim = para onde o piloto automático está indo). Isso vira atributos do jogador
+	  (UniX, UniY, UniZ, UniVX, UniVY, UniVZ, UniT, UniCX, UniCY, UniCZ, UniFim) que todo mundo lê:
 	  os passageiros viajam junto e os outros veem um pontinho com o nome dele.
 	- ("saiu") apaga os atributos. Morrer ou trocar de personagem também apaga.
 	- ("chegou", id) conta uma descoberta, se o lugar existe e o jogador está mesmo perto dele.
@@ -19,7 +20,7 @@ local Efeito = Remotes.Efeito
 
 local Universo = {}
 
-local ATRIBUTOS = { "UniX", "UniY", "UniZ", "UniVX", "UniVY", "UniVZ", "UniT" }
+local ATRIBUTOS = { "UniX", "UniY", "UniZ", "UniVX", "UniVY", "UniVZ", "UniT", "UniCX", "UniCY", "UniCZ", "UniFim" }
 -- lugares que, descobertos, viram aviso para todo mundo
 local FAMOSOS = { sgra = true, m87bn = true, quasar = true, andromeda = true, uyscuti = true, coma = true, pilares = true, vialactea = true }
 
@@ -41,7 +42,7 @@ local function bancoDe(plr)
 	return hum and hum.SeatPart, char
 end
 
-local function pos(plr, x, y, z, vx, vy, vz)
+local function pos(plr, x, y, z, vx, vy, vz, cx, cy, cz, fim)
 	if not (numero(x) and numero(y) and numero(z) and numero(vx) and numero(vy) and numero(vz)) then
 		return
 	end
@@ -62,6 +63,11 @@ local function pos(plr, x, y, z, vx, vy, vz)
 	plr:SetAttribute("UniVY", vy)
 	plr:SetAttribute("UniVZ", vz)
 	plr:SetAttribute("UniT", workspace:GetServerTimeNow())
+	local indo = numero(cx) and numero(cy) and numero(cz) and numero(fim) and fim > 0
+	plr:SetAttribute("UniCX", if indo then cx else nil)
+	plr:SetAttribute("UniCY", if indo then cy else nil)
+	plr:SetAttribute("UniCZ", if indo then cz else nil)
+	plr:SetAttribute("UniFim", if indo then fim else nil)
 end
 
 -- onde o jogador está no universo agora (ele mesmo ou o piloto do foguete em que está)

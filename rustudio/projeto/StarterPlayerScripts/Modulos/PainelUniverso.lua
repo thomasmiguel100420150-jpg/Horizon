@@ -512,7 +512,7 @@ function PainelUniverso.cartao(o)
 end
 
 local tHud = 0
--- d = { fora, onde, doSol, velocidade, destino, falta, progresso, carona }
+-- d = { fora, onde, doSol, velocidade, destino, falta, progresso, segundos, carona }
 function PainelUniverso.hud(d)
 	if not hud then
 		return
@@ -531,7 +531,10 @@ function PainelUniverso.hud(d)
 	if d.carona then
 		hudRumo.Text = "De carona com " .. d.carona
 	elseif d.destino then
-		hudRumo.Text = "Piloto automático: " .. d.destino .. (if d.falta then "  ·  faltam " .. d.falta else "")
+		hudRumo.Text = "Piloto automático: "
+			.. d.destino
+			.. (if d.falta then "  ·  faltam " .. d.falta else "")
+			.. (if d.segundos and d.segundos > 0.5 then "  ·  chegada em " .. math.ceil(d.segundos - 0.5) .. " s" else "")
 	else
 		hudRumo.Text = "Segure para frente para acelerar  ·  U abre o mapa"
 	end

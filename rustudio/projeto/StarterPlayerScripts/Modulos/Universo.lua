@@ -45,6 +45,7 @@ local LIMITE = Mundos.LIMITE
 local SOL = Mundos.sol.casa
 local SETOR = 8 * AL
 local VMAX = 2e17 -- studs/s (uns 4 bilhões de anos-luz por segundo)
+local TURBO_MAX = 5000 -- segurando para frente a velocidade cresce até isso vezes a "de passeio"
 
 -- desenho: até PERTO studs fica no lugar de verdade; mais longe vai sendo puxado até LONGE.
 -- A Roblox no gráfico mais baixo só desenha uns 500 studs em volta da câmera
@@ -74,6 +75,7 @@ local carona = nil -- piloto com quem viajo (sou passageiro)
 local saiuDoSistema = false
 local turbo = 1
 local destino, distanciaInicial = nil, 1
+local viagem = nil -- plano do piloto automático: { o, t, T, d0, fim, rx, ry, rz }
 local soltouAuto = false
 local tPiloto = -1
 local maisPerto, maisPertoDist = nil, math.huge
@@ -131,7 +133,7 @@ local function sair()
 	if fora and not carona then
 		avisarServidor("saiu")
 	end
-	fora, saiuDoSistema, destino, carona = false, false, nil, nil
+	fora, saiuDoSistema, destino, carona, viagem = false, false, nil, nil, nil
 	ox, oy, oz, vx, vy, vz = 0, 0, 0, 0, 0, 0
 	turbo = 1
 end
@@ -274,11 +276,16 @@ local function distancia(o, x, y, z)
 	return sqrt(dx * dx + dy * dy + dz * dz)
 end
 
--- quanto falta para bater em algo (decide a velocidade) e em quê
-local function medirPerto(x, y, z)
-	local melhor, coisa = math.huge, nil
+--[[
+	Quanto falta para bater em algo e em quê. "adiante" decide a velocidade de quem pilota:
+	o que fica para trás (dir = para onde vai) conta como mais longe, senão sair de perto de uma
+	estrela seria sempre devagar.
+]]
+local function medirPerto(x, y, z, dir)
+	local melhor, coisa, adiante = math.huge, nil, math.huge
 	local function ver(o)
-		local d = distancia(o, x, y, z)
+		local dx, dy, dz = o.x - x, o.y - y, o.z - z
+		local d = sqrt(dx * dx + dy * dy + dz * dz)
 		local s
 		if o.tipo == "galaxia" or o.tipo == "quasar" then
 			s = if d < o.raio then math.huge else d - o.raio
@@ -290,6 +297,12 @@ local function medirPerto(x, y, z)
 		if s < melhor then
 			melhor, coisa = s, o
 		end
+		if dir and d > 0 then
+			s /= max(0.5 + 0.5 * (dx * dir.X + dy * dir.Y + dz * dir.Z) / d, 0.2)
+		end
+		if s < adiante then
+			adiante = s
+		end
 	end
 	ver(SOL_ITEM)
 	for _, o in CATALOGO do
@@ -300,7 +313,7 @@ local function medirPerto(x, y, z)
 			ver(o)
 		end
 	end
-	return max(melhor, 0), coisa
+	return max(melhor, 0), coisa, max(adiante, 0)
 end
 
 ------------------------------------------------------------------ descobertas e chegadas
@@ -347,10 +360,28 @@ local function seguir(x, alvo, rapidez, dt)
 	return x + (alvo - x) * (1 - exp(-rapidez * dt))
 end
 
+--[[
+	Piloto automático: cada viagem é planejada. A distância até o alvo encolhe "em vezes" (como um zoom),
+	com começo e fim suaves: o alvo cresce na tela num ritmo gostoso e a chegada é macia.
+	Leva de 4 a 9 segundos, seja até a estrela do lado ou até um quasar a bilhões de anos-luz.
+]]
+local function duracaoDaViagem(falta)
+	return clamp(4 + 0.5 * log10(1 + falta / AL), 4, 9)
+end
+
+-- quanto da viagem já foi (0 a 1, em "vezes") e quantos segundos faltam
+local function andamento()
+	if not viagem then
+		return nil, nil
+	end
+	local u = min(viagem.t / viagem.T, 1)
+	return u * u * (3 - 2 * u), viagem.T - viagem.t
+end
+
 local planetasAtuais = {} -- { x, y, z, raio } dos planetas desenhados agora (para não atravessar)
 
 local function chegou(o)
-	destino = nil
+	destino, viagem = nil, nil
 	vx, vy, vz = 0, 0, 0
 	if o.sol then
 		saiuDoSistema = true -- volta para dentro no mesmo passo
@@ -374,41 +405,69 @@ function Universo.voar(dt, dir, pos)
 		return nil
 	end
 	local rx, ry, rz = pos.X - SOL.X + ox, pos.Y - SOL.Y + oy, pos.Z - SOL.Z + oz
-	local perto, coisa = medirPerto(rx, ry, rz)
+	local perto, coisa, adiante = medirPerto(rx, ry, rz, dir)
 	maisPerto, maisPertoDist = coisa, perto
 
-	local ax, ay, az = 0, 0, 0 -- velocidade que se quer
 	if destino then
 		soltouAuto = soltouAuto or not dir
 		if dir and soltouAuto then
-			destino = nil
+			destino, viagem = nil, nil
 			Interface.avisar("Piloto automático desligado.")
 		end
 	end
 	if destino then
-		local dx, dy, dz = destino.x - rx, destino.y - ry, destino.z - rz
-		local d = sqrt(dx * dx + dy * dy + dz * dz)
-		local falta = d - chegadaDe(destino)
-		if falta < max(chegadaDe(destino) * 0.02, 300) then
-			chegou(destino)
-		else
-			local atual = sqrt(vx * vx + vy * vy + vz * vz)
-			local v = min(max(falta * 1.8, 3000), atual * exp(2.5 * dt) + 6000, VMAX)
-			ax, ay, az = dx / d * v, dy / d * v, dz / d * v
+		turbo = 1
+		local fim = chegadaDe(destino)
+		local px, py, pz = rx - destino.x, ry - destino.y, rz - destino.z
+		local d = sqrt(px * px + py * py + pz * pz)
+		if not viagem or viagem.o ~= destino then
+			-- começa: guarda o embalo de antes para fazer uma curva suave em vez de virar de uma vez
+			viagem = { o = destino, t = 0, T = duracaoDaViagem(max(d - fim, 0)), d0 = d, fim = fim, rx = vx, ry = vy, rz = vz }
 		end
-		turbo = 1
-	elseif dir then
-		turbo = min(turbo * (1 + 1.8 * dt), 1e6)
-		local v = min(max(perto * 0.8, 2500) * turbo, VMAX)
-		ax, ay, az = dir.X * v, dir.Y * v, dir.Z * v
+		if d <= fim * 1.02 + 300 and viagem.t == 0 then
+			chegou(destino) -- já estava lá
+		else
+			viagem.t += dt
+			local s = andamento()
+			local quer = exp(log(viagem.d0) + (log(viagem.fim) - log(viagem.d0)) * s)
+			local r = sqrt(viagem.rx * viagem.rx + viagem.ry * viagem.ry + viagem.rz * viagem.rz) * dt
+			if r > 0 then
+				local f = min(r, quer * 0.03) / r * dt
+				px += viagem.rx * f
+				py += viagem.ry * f
+				pz += viagem.rz * f
+				local amortece = exp(-3 * dt)
+				viagem.rx *= amortece
+				viagem.ry *= amortece
+				viagem.rz *= amortece
+			end
+			local m = max(sqrt(px * px + py * py + pz * pz), 1e-9)
+			local nx, ny, nz = destino.x + px / m * quer - rx, destino.y + py / m * quer - ry, destino.z + pz / m * quer - rz
+			ox += nx
+			oy += ny
+			oz += nz
+			vx, vy, vz = nx / dt, ny / dt, nz / dt
+			if viagem.t >= viagem.T then
+				chegou(destino)
+			end
+		end
 	else
-		turbo = 1
+		-- pilotando na mão: a velocidade "de passeio" depende do que está por perto à frente
+		-- (nunca atravessa nada de uma vez) e cresce enquanto segura para frente
+		local ax, ay, az = 0, 0, 0
+		if dir then
+			turbo = min(turbo * exp(0.7 * dt), TURBO_MAX)
+			local v = min(max(adiante * 0.3, 2500) * turbo, VMAX)
+			ax, ay, az = dir.X * v, dir.Y * v, dir.Z * v
+		else
+			turbo = 1
+		end
+		local k = if dir then 2.4 else 3
+		vx, vy, vz = seguir(vx, ax, k, dt), seguir(vy, ay, k, dt), seguir(vz, az, k, dt)
+		ox += vx * dt
+		oy += vy * dt
+		oz += vz * dt
 	end
-	local k = if destino then 6 elseif dir then 2.4 else 3
-	vx, vy, vz = seguir(vx, ax, k, dt), seguir(vy, ay, k, dt), seguir(vz, az, k, dt)
-	ox += vx * dt
-	oy += vy * dt
-	oz += vz * dt
 
 	-- não deixa entrar numa estrela, num buraco negro ou num planeta
 	local function empurrar(cx, cy, cz, minimo)
@@ -486,7 +545,7 @@ function Universo.irPara(o)
 		Universo.entrar(ZERO) -- salto: entra no espaço profundo daqui mesmo
 	end
 	local cam = workspace.CurrentCamera.CFrame.Position
-	destino, soltouAuto, turbo = o, false, 1
+	destino, soltouAuto, turbo, viagem = o, false, 1, nil
 	distanciaInicial = max(distancia(o, cam.X - SOL.X + ox, cam.Y - SOL.Y + oy, cam.Z - SOL.Z + oz) - chegadaDe(o), 1)
 	Efeitos.tocar("clique")
 	Interface.avisar("Piloto automático: " .. o.nome)
@@ -1086,13 +1145,33 @@ function Universo.escondido(f)
 end
 
 -- onde um jogador está no universo (adivinhando pelo último aviso e a velocidade)
-local function offsetDe(p)
+--[[
+	O desvio de outro jogador agora: o último que ele mandou, adiantado pelo tempo que passou.
+	No piloto automático a distância até o alvo encolhe "em vezes", então adianta assim: fica
+	certinho e nunca passa do ponto. (bx, by, bz) = onde o foguete dele está, em relação ao Sol.
+]]
+local function offsetDe(p, bx, by, bz)
 	local x = p:GetAttribute("UniX")
 	if type(x) ~= "number" then
 		return nil
 	end
+	local y, z = p:GetAttribute("UniY") or 0, p:GetAttribute("UniZ") or 0
+	local wx, wy, wz = p:GetAttribute("UniVX") or 0, p:GetAttribute("UniVY") or 0, p:GetAttribute("UniVZ") or 0
 	local t = clamp(workspace:GetServerTimeNow() - (p:GetAttribute("UniT") or 0), 0, 1)
-	return x + (p:GetAttribute("UniVX") or 0) * t, (p:GetAttribute("UniY") or 0) + (p:GetAttribute("UniVY") or 0) * t, (p:GetAttribute("UniZ") or 0) + (p:GetAttribute("UniVZ") or 0) * t
+	local fim = p:GetAttribute("UniFim")
+	if bx and type(fim) == "number" and fim > 0 then
+		local px = bx + x - (p:GetAttribute("UniCX") or 0)
+		local py = by + y - (p:GetAttribute("UniCY") or 0)
+		local pz = bz + z - (p:GetAttribute("UniCZ") or 0)
+		local d = sqrt(px * px + py * py + pz * pz)
+		local chega = -(wx * px + wy * py + wz * pz) / max(d, 1e-9) -- quanto se aproxima por segundo
+		if d > fim * 1.0001 and chega > 0 then
+			local g = log(d / fim)
+			local f = fim * exp(g * exp(-chega / d / g * t)) / d - 1
+			return x + px * f, y + py * f, z + pz * f
+		end
+	end
+	return x + wx * t, y + wy * t, z + wz * t
 end
 
 local tOutros = 0
@@ -1112,12 +1191,13 @@ local function outros(meuFoguete)
 				foguete = nil
 			end
 			local juntos = foguete ~= nil and foguete == meuFoguete
-			local x, y, z = offsetDe(p)
+			local base = raiz and raiz.Position - SOL
+			local x, y, z = offsetDe(p, base and base.X, base and base.Y, base and base.Z)
 			if not x and foguete then
 				-- passageiro de alguém: está onde o piloto está
 				local piloto = Players:GetPlayerByUserId(foguete:GetAttribute("Piloto") or 0)
 				if piloto and piloto ~= eu then
-					x, y, z = offsetDe(piloto)
+					x, y, z = offsetDe(piloto, base and base.X, base and base.Y, base and base.Z)
 				end
 			end
 			local esconder = raiz ~= nil and not juntos and (fora or x ~= nil)
@@ -1307,7 +1387,11 @@ local function sincronizar(pilotoAgora)
 	local agora = os.clock()
 	if agora > tEnviar then
 		tEnviar = agora + 0.25
-		remoto:FireServer("pos", ox, oy, oz, vx, vy, vz)
+		if destino then
+			remoto:FireServer("pos", ox, oy, oz, vx, vy, vz, destino.x, destino.y, destino.z, chegadaDe(destino))
+		else
+			remoto:FireServer("pos", ox, oy, oz, vx, vy, vz)
+		end
 	end
 end
 
@@ -1324,11 +1408,12 @@ local function verCarona(hum)
 	local piloto = Players:GetPlayerByUserId(f:GetAttribute("Piloto") or 0)
 	local x, y, z
 	if piloto and piloto ~= eu then
-		x, y, z = offsetDe(piloto)
+		local q = banco.Position - SOL
+		x, y, z = offsetDe(piloto, q.X, q.Y, q.Z)
 	end
 	if x then
 		if not carona then
-			fora, carona, saiuDoSistema, destino = true, piloto, true, nil
+			fora, carona, saiuDoSistema, destino, viagem = true, piloto, true, nil, nil
 			Efeitos.tocar("portal")
 			Universo.aoChegar("Espaço profundo", "De carona com " .. piloto.DisplayName)
 		end
@@ -1548,7 +1633,7 @@ local function quadro(dt)
 	if fora and relogio > tDescobrir then
 		tDescobrir = relogio + 0.5
 		for _, o in CATALOGO do
-			if not descobertas[o.id] and distancia(o, ux, uy, uz) < Galaxia.chegada(o) * 1.05 and (not o.casa or foraVia > 0.6) then
+			if not descobertas[o.id] and o ~= destino and distancia(o, ux, uy, uz) < Galaxia.chegada(o) * 1.05 and (not o.casa or foraVia > 0.6) then
 				descobrir(o)
 				break
 			end
@@ -1566,11 +1651,12 @@ local function quadro(dt)
 	else
 		onde = "Espaço profundo"
 	end
-	local falta, progresso
+	local falta, progresso, segundos
 	if destino then
 		local f = max(distancia(destino, ux, uy, uz) - chegadaDe(destino), 0)
 		falta = Galaxia.distancia(f)
-		progresso = 1 - log(1 + f) / log(1 + max(distanciaInicial, f))
+		progresso, segundos = andamento()
+		progresso = progresso or 1 - log(1 + f) / log(1 + max(distanciaInicial, f))
 	end
 	PainelUniverso.hud({
 		fora = fora,
@@ -1580,6 +1666,7 @@ local function quadro(dt)
 		destino = destino and destino.nome,
 		falta = falta,
 		progresso = progresso,
+		segundos = segundos,
 		carona = carona and carona.DisplayName,
 	})
 	PainelUniverso.posicao(ux, uy, uz, false, destino)
@@ -1630,7 +1717,7 @@ local function comandoDeTeste()
 			fora, saiuDoSistema, ox, oy, oz = true, false, 0, 0, 0
 		end
 		local q = workspace.CurrentCamera.CFrame.Position
-		destino, soltouAuto, turbo = o, false, 1
+		destino, soltouAuto, turbo, viagem = o, false, 1, nil
 		distanciaInicial = max(distancia(o, q.X - SOL.X + ox, q.Y - SOL.Y + oy, q.Z - SOL.Z + oz) - chegadaDe(o), 1)
 		teste.auto = true
 	end

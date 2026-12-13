@@ -66,6 +66,12 @@ local POEIRA = rgb(64, 44, 34)
 
 local T1, T2, T3, T4 = Vector3.new(1, 1, 1), Vector3.new(1, -1, -1), Vector3.new(-1, 1, -1), Vector3.new(-1, -1, 1)
 
+-- nada passa da caixa: a peça tem que sair do tamanho dela, senão encolhe e sai do centro
+local BEIRA = Vector3.one * (CAIXA - 0.5)
+local function dentro(p)
+	return p:Max(-BEIRA):Min(BEIRA)
+end
+
 local Montador = {}
 Montador.__index = Montador
 
@@ -83,7 +89,7 @@ function Montador:estrela(p, t, cor, alfa)
 		return
 	end
 	local m = self.malha
-	local a, b, c, d = m:AddVertex(p + T1 * t), m:AddVertex(p + T2 * t), m:AddVertex(p + T3 * t), m:AddVertex(p + T4 * t)
+	local a, b, c, d = m:AddVertex(dentro(p + T1 * t)), m:AddVertex(dentro(p + T2 * t)), m:AddVertex(dentro(p + T3 * t)), m:AddVertex(dentro(p + T4 * t))
 	local k = m:AddColor(cor, alfa or 1)
 	local cores = { k, k, k }
 	m:SetFaceColors(m:AddTriangle(a, b, c), cores)
@@ -100,12 +106,12 @@ function Montador:brilho(centro, u, v, cor, alfa, lados)
 		return
 	end
 	local m = self.malha
-	local meio = m:AddVertex(centro)
+	local meio = m:AddVertex(dentro(centro))
 	local cm, cb = m:AddColor(cor, alfa), m:AddColor(cor, 0)
 	local anel = table.create(lados)
 	for i = 1, lados do
 		local g = i / lados * 2 * PI
-		anel[i] = m:AddVertex(centro + u * cos(g) + v * sin(g))
+		anel[i] = m:AddVertex(dentro(centro + u * cos(g) + v * sin(g)))
 	end
 	local cores = { cm, cb, cb }
 	for i = 1, lados do
