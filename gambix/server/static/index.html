@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1a0f10">
+<meta name="theme-color" content="#0f1a13">
 <title>Gambix</title>
 <link rel="icon" href="/icon.svg">
 <style>
   :root {
-    --bg: #1a0f10; --panel: #241415; --panel2: #2e1a1b; --line: #3d2426;
-    --text: #f6e9e8; --muted: #b8958f; --red: #ff4d3d; --red2: #c4161f;
+    --bg: #0f1a13; --panel: #142218; --panel2: #1b2d20; --line: #26412e;
+    --text: #e8f6ec; --muted: #8fb89a; --green: #2ecc71; --green2: #15803d;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
     font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
   button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
   .hidden { display: none !important; }
 
   /* Entrada */
@@ -26,57 +27,92 @@
   .card p { margin: 0 0 20px; color: var(--muted); }
   .field { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid var(--line);
     background: var(--bg); outline: none; margin-bottom: 12px; }
-  .field:focus { border-color: var(--red); }
+  .field:focus { border-color: var(--green); }
   .colors { display: flex; gap: 10px; justify-content: center; margin: 4px 0 18px; }
-  .colors button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; }
+  .colors button { width: 30px; height: 30px; border-radius: 50%; border: 3px solid transparent; }
   .colors button.on { border-color: var(--text); }
-  .btn { width: 100%; padding: 14px; border: 0; border-radius: 12px; cursor: pointer; font-weight: 700;
-    background: linear-gradient(135deg, var(--red), var(--red2)); }
+  .btn { width: 100%; padding: 14px; border: 0; border-radius: 12px; font-weight: 700; color: #06210f;
+    background: linear-gradient(135deg, var(--green), var(--green2)); }
 
-  /* App */
-  #app { height: 100%; display: flex; flex-direction: column; }
+  /* Estrutura */
+  #app { height: 100%; display: flex; }
+  #rail { flex: none; width: 64px; background: #0b140e; border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 12px 0;
+    padding-top: max(12px, env(safe-area-inset-top)); overflow-y: auto; scrollbar-width: none; }
+  #rail::-webkit-scrollbar { display: none; }
+  .space { position: relative; flex: none; width: 46px; height: 46px; border-radius: 16px; border: 0;
+    background: var(--panel2); font-weight: 800; font-size: 18px; transition: border-radius .15s, background .15s; }
+  .space.on { background: var(--green); color: #06210f; border-radius: 12px; }
+  .space .badge { position: absolute; right: -4px; bottom: -4px; }
+  .space.add { color: var(--green); background: transparent; border: 2px dashed var(--line); }
+  .sep { width: 30px; height: 2px; background: var(--line); border-radius: 2px; flex: none; }
+  #main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   header { display: flex; align-items: center; gap: 10px; padding: 10px 12px;
     padding-top: max(10px, env(safe-area-inset-top)); background: var(--panel); border-bottom: 1px solid var(--line); }
-  header img { width: 32px; height: 32px; }
   header .title { flex: 1; min-width: 0; }
-  header .title b { display: block; font-size: 17px; }
+  header .title b { display: block; font-size: 17px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   header .title small { color: var(--muted); }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: #666; display: inline-block; margin-right: 5px; }
-  .dot.on { background: #4ade80; }
+  .dot.on { background: var(--green); }
+  .iconbtn { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; }
   #tabs { display: flex; gap: 8px; overflow-x: auto; padding: 10px 12px; background: var(--panel);
     border-bottom: 1px solid var(--line); scrollbar-width: none; }
   #tabs::-webkit-scrollbar { display: none; }
   .chip { flex: none; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line);
-    background: var(--panel2); cursor: pointer; white-space: nowrap; }
-  .chip.on { background: var(--red); border-color: var(--red); font-weight: 700; }
+    background: var(--panel2); white-space: nowrap; }
+  .chip.on { background: var(--green); border-color: var(--green); color: #06210f; font-weight: 700; }
   .chip.add { color: var(--muted); }
-  .chip .badge { background: var(--red); border-radius: 999px; padding: 0 6px; font-size: 12px; margin-left: 6px; }
-  #msgs { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 4px; }
-  .msg { display: flex; gap: 10px; padding: 6px 4px; }
+  .badge { background: #e5484d; color: #fff; border-radius: 999px; padding: 0 6px; font-size: 12px;
+    margin-left: 6px; font-weight: 700; min-width: 18px; display: inline-block; text-align: center; }
+
+  /* Mensagens */
+  #msgs { flex: 1; overflow-y: auto; padding: 12px 8px; display: flex; flex-direction: column; }
+  .msg { display: flex; gap: 10px; padding: 6px 6px; border-radius: 10px; }
+  .msg.sel { background: var(--panel); }
+  .msg.flash { animation: flash 1.2s; }
+  @keyframes flash { from { background: #2ecc7144; } to { background: transparent; } }
   .avatar { flex: none; width: 36px; height: 36px; border-radius: 12px; display: flex; align-items: center;
-    justify-content: center; font-weight: 800; color: #1a0f10; }
-  .msg .body { min-width: 0; }
+    justify-content: center; font-weight: 800; color: #0b140e; }
+  .msg .body { min-width: 0; flex: 1; }
   .msg .meta b { margin-right: 8px; }
   .msg .meta time { color: var(--muted); font-size: 12px; }
-  .msg .text { white-space: pre-wrap; word-wrap: break-word; overflow-wrap: anywhere; }
+  .msg .text { white-space: pre-wrap; overflow-wrap: anywhere; }
   .msg.cont { padding-top: 0; }
-  .msg.cont .avatar, .msg.cont .meta { visibility: hidden; height: 0; }
-  .msg.cont .avatar { height: 0; }
-  .empty { margin: auto; text-align: center; color: var(--muted); }
+  .msg.cont .avatar { visibility: hidden; height: 0; }
+  .msg.cont .meta { display: none; }
+  .quote { font-size: 13px; color: var(--muted); border-left: 3px solid var(--green2); padding: 2px 8px;
+    margin: 2px 0 4px; border-radius: 4px; background: #ffffff08; overflow: hidden; white-space: nowrap;
+    text-overflow: ellipsis; }
+  .quote b { color: var(--text); }
+  .reacts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .react { border: 1px solid var(--line); background: var(--panel2); border-radius: 999px; padding: 1px 8px; font-size: 14px; }
+  .react.mine { border-color: var(--green); background: #2ecc7126; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .actions button { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 4px 8px; }
+  .empty { margin: auto; text-align: center; color: var(--muted); padding: 20px; }
   #typing { min-height: 20px; padding: 0 16px; font-size: 13px; color: var(--muted); }
+  #replybar { display: flex; align-items: center; gap: 8px; padding: 6px 14px; background: var(--panel2);
+    border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  #replybar span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  #replybar b { color: var(--text); }
+  #replybar button { background: none; border: 0; font-size: 18px; color: var(--muted); }
   form#composer { display: flex; gap: 8px; padding: 8px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom));
     background: var(--panel); border-top: 1px solid var(--line); }
-  #text { flex: 1; padding: 12px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); outline: none; }
-  #text:focus { border-color: var(--red); }
-  #send { width: 46px; border-radius: 50%; border: 0; cursor: pointer; background: var(--red); font-size: 18px; }
-  #people { position: fixed; inset: 0; background: #0008; display: flex; justify-content: flex-end; }
+  #text { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); outline: none; }
+  #text:focus { border-color: var(--green); }
+  #send { flex: none; width: 46px; border-radius: 50%; border: 0; background: var(--green); color: #06210f; font-size: 18px; }
+
+  /* Pessoas */
+  #people { position: fixed; inset: 0; background: #0008; display: flex; justify-content: flex-end; z-index: 5; }
   #people .sheet { width: min(300px, 85%); height: 100%; background: var(--panel); padding: 20px; overflow-y: auto; }
   #people h3 { margin-top: 0; }
-  #people li { list-style: none; padding: 8px 0; border-bottom: 1px solid var(--line); }
-  #people ul { padding: 0; }
-  .iconbtn { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 6px 10px; cursor: pointer; }
-  #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: var(--red2);
-    padding: 10px 16px; border-radius: 12px; }
+  #people p { color: var(--muted); font-size: 13px; margin-top: -6px; }
+  #people ul { padding: 0; margin: 0; }
+  #people li { list-style: none; }
+  #people li button { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 10px 0; }
+  #people li button:disabled { color: var(--muted); cursor: default; }
+  #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #b42318;
+    padding: 10px 16px; border-radius: 12px; z-index: 6; }
 </style>
 </head>
 <body>
@@ -85,7 +121,7 @@
   <div class="card">
     <img src="/icon.svg" alt="">
     <h1>Gambix</h1>
-    <p>Chat rápido, feito em Rust 🔥</p>
+    <p>Chat rápido, feito em Rust 🟢</p>
     <input id="name" class="field" maxlength="24" placeholder="Seu apelido" autocomplete="nickname">
     <div class="colors" id="colors"></div>
     <button class="btn" id="enter">Entrar</button>
@@ -93,39 +129,61 @@
 </section>
 
 <section id="app" class="hidden">
-  <header>
-    <img src="/icon.svg" alt="">
-    <div class="title">
-      <b id="chanTitle"># geral</b>
-      <small><span class="dot" id="dot"></span><span id="status">conectando…</span></small>
-    </div>
-    <button class="iconbtn" id="peopleBtn">👥 <span id="count">0</span></button>
-  </header>
-  <nav id="tabs"></nav>
-  <main id="msgs"></main>
-  <div id="typing"></div>
-  <form id="composer" autocomplete="off">
-    <input id="text" maxlength="2000" placeholder="Mensagem">
-    <button id="send" aria-label="Enviar">➤</button>
-  </form>
+  <nav id="rail"></nav>
+  <div id="main">
+    <header>
+      <div class="title">
+        <b id="title">Gambix</b>
+        <small><span class="dot" id="dot"></span><span id="status">conectando…</span></small>
+      </div>
+      <button class="iconbtn" id="peopleBtn" aria-label="Pessoas online">👥 <span id="count">0</span></button>
+    </header>
+    <nav id="tabs"></nav>
+    <main id="msgs"></main>
+    <div id="typing"></div>
+    <div id="replybar" class="hidden"><span id="replyText"></span><button id="replyCancel" aria-label="Cancelar">✕</button></div>
+    <form id="composer" autocomplete="off">
+      <input id="text" maxlength="2000" placeholder="Mensagem">
+      <button id="send" aria-label="Enviar">➤</button>
+    </form>
+  </div>
 </section>
 
-<div id="people" class="hidden"><div class="sheet"><h3>Online agora</h3><ul id="peopleList"></ul></div></div>
+<div id="people" class="hidden"><div class="sheet">
+  <h3>Online agora</h3>
+  <p>Toque em alguém pra mandar mensagem direta.</p>
+  <ul id="peopleList"></ul>
+</div></div>
 <div id="toast" class="hidden"></div>
 
 <script>
 (() => {
   const $ = (id) => document.getElementById(id);
-  const COLORS = ["#ff5a4e", "#ffb020", "#4ade80", "#38bdf8", "#a78bfa", "#f472b6"];
-  let color = localStorage.getItem("gx_color") || COLORS[0];
-  let me = localStorage.getItem("gx_name") || "";
-  let ws = null, current = localStorage.getItem("gx_channel") || "geral";
-  let channels = [], unread = {}, lastTyping = 0, typingTimers = {}, retry = 0;
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  const COLORS = ["#2ecc71", "#22d3ee", "#facc15", "#fb923c", "#a78bfa", "#f472b6"];
+  const QUICK = ["👍", "❤️", "😂", "🔥", "😮", "😢"];
+  const DM = "@dm";
 
-  // escolha de cor
+  let color = localStorage.getItem("gx_color") || COLORS[0];
+  if (!COLORS.includes(color)) color = COLORS[0];
+  let me = localStorage.getItem("gx_name") || "";
+  let view = localStorage.getItem("gx_view") || "gambix";   // id do servidor ou DM
+  let room = localStorage.getItem("gx_room") || "";
+  let ws = null, retry = 0, needJoin = false, pendingDm = null;
+  let spaces = [], dms = [], online = [];
+  let unread = {}, lastTyping = 0, typingTimers = {};
+  let msgs = new Map(), lastMsg = null, selected = null, replyTo = null;
+
+  // ---------- entrada ----------
   for (const c of COLORS) {
-    const b = document.createElement("button");
+    const b = el("button");
     b.style.background = c;
+    b.setAttribute("aria-label", "cor " + c);
     if (c === color) b.classList.add("on");
     b.onclick = () => {
       color = c;
@@ -155,6 +213,7 @@
   $("enter").onclick = enter;
   $("name").onkeydown = (e) => { if (e.key === "Enter") enter(); };
 
+  // ---------- conexão ----------
   function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
 
   function setStatus(on) {
@@ -165,45 +224,66 @@
   function connect() {
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
     ws = new WebSocket(proto + "//" + location.host + "/ws");
-    ws.onopen = () => {
-      retry = 0;
-      setStatus(true);
-      send({ type: "hello", name: me, color });
-    };
-    ws.onclose = () => {
-      setStatus(false);
-      setTimeout(connect, Math.min(1000 * 2 ** retry++, 15000));
-    };
+    ws.onopen = () => { retry = 0; needJoin = true; setStatus(true); send({ type: "hello", name: me, color }); };
+    ws.onclose = () => { setStatus(false); setTimeout(connect, Math.min(1000 * 2 ** retry++, 15000)); };
     ws.onmessage = (e) => handle(JSON.parse(e.data));
   }
 
+  const isMine = (name) => name.toLowerCase() === me.toLowerCase();
+  const spaceOf = (r) => r.startsWith("s:") ? r.slice(2).split("/")[0] : DM;
+  const channelOf = (r) => r.startsWith("s:") ? r.slice(2).split("/")[1] : "";
+
   function handle(ev) {
     switch (ev.type) {
-      case "channels":
-        channels = ev.list;
-        if (!channels.includes(current)) current = channels[0] || "geral";
-        renderTabs();
-        if (!handle.joined) { handle.joined = true; join(current); }
+      case "spaces":
+        spaces = ev.list;
+        if (view !== DM && !spaces.some(s => s.id === view)) view = spaces[0] ? spaces[0].id : DM;
+        if (needJoin) {
+          needJoin = false;
+          const valid = room && (room.startsWith("dm:") || spaces.some(s => s.id === spaceOf(room) && s.channels.includes(channelOf(room))));
+          if (valid) join(room); else openSpace(view);
+        }
+        render();
+        break;
+      case "dms":
+        dms = ev.list;
+        render();
         break;
       case "history":
-        if (ev.channel === current) renderHistory(ev.messages);
-        break;
-      case "message":
-        if (ev.message.channel === current) {
-          addMessage(ev.message, true);
-          clearTyping(ev.message.author);
-        } else {
-          unread[ev.message.channel] = (unread[ev.message.channel] || 0) + 1;
-          renderTabs();
+        if (pendingDm && ev.room.startsWith("dm:")) {
+          if (!dms.some(d => d.room === ev.room)) dms.unshift({ room: ev.room, with: pendingDm, last: Date.now() });
+          pendingDm = null;
+          view = DM; setRoom(ev.room); render();
         }
+        if (ev.room === room) renderHistory(ev.messages);
         break;
+      case "message": {
+        const m = ev.message;
+        if (m.room.startsWith("dm:")) {
+          const d = dms.find(x => x.room === m.room);
+          if (d) { d.last = m.ts; dms.sort((a, b) => b.last - a.last); }
+        }
+        if (m.room === room) {
+          addMessage(m, true);
+          clearTyping(m.author);
+        } else if (!isMine(m.author)) {
+          unread[m.room] = (unread[m.room] || 0) + 1;
+        }
+        render();
+        break;
+      }
+      case "reaction": {
+        const entry = msgs.get(ev.id);
+        if (ev.room === room && entry) { entry.data.reactions = ev.reactions; renderReactions(entry); }
+        break;
+      }
       case "presence":
-        $("count").textContent = ev.users.length;
-        const ul = $("peopleList");
-        ul.replaceChildren(...ev.users.map(u => { const li = document.createElement("li"); li.textContent = "🟢 " + u; return li; }));
+        online = ev.users;
+        $("count").textContent = online.length;
+        renderPeople();
         break;
       case "typing":
-        if (ev.channel === current && ev.name !== me) showTyping(ev.name);
+        if (ev.room === room && !isMine(ev.name)) showTyping(ev.name);
         break;
       case "error":
         toast(ev.text);
@@ -211,53 +291,133 @@
     }
   }
 
-  function join(ch) {
-    current = ch;
-    localStorage.setItem("gx_channel", ch);
-    unread[ch] = 0;
-    $("chanTitle").textContent = "# " + ch;
-    $("msgs").replaceChildren();
+  // ---------- navegação ----------
+  function setRoom(r) {
+    room = r;
+    localStorage.setItem("gx_room", r);
+    localStorage.setItem("gx_view", view);
+    unread[r] = 0;
+    cancelReply();
     typingTimers = {}; renderTyping();
-    renderTabs();
-    send({ type: "join", channel: ch });
   }
 
-  function renderTabs() {
+  function join(r) {
+    view = spaceOf(r);
+    setRoom(r);
+    $("msgs").replaceChildren();
+    send({ type: "join", room: r });
+    render();
+  }
+
+  function openSpace(id) {
+    view = id;
+    if (id === DM) {
+      if (dms.length) join(dms[0].room);
+      else { setRoom(""); $("msgs").replaceChildren(emptyNote("Nenhuma conversa ainda. Toque em 👥 e escolha alguém.")); render(); }
+      return;
+    }
+    const sp = spaces.find(s => s.id === id);
+    if (sp) join("s:" + sp.id + "/" + (sp.channels[0] || "geral"));
+  }
+
+  function openDm(name) {
+    if (isMine(name)) return;
+    pendingDm = name;
+    $("people").classList.add("hidden");
+    send({ type: "open_dm", with: name });
+  }
+
+  const unreadIn = (pred) => Object.entries(unread).reduce((n, [r, c]) => n + (pred(r) ? c : 0), 0);
+  const badge = (n) => el("span", "badge", n > 99 ? "99+" : String(n));
+
+  function render() {
+    // barra lateral
+    const rail = $("rail");
+    rail.replaceChildren();
+    const dmBtn = el("button", "space" + (view === DM ? " on" : ""), "💬");
+    dmBtn.title = "Mensagens diretas";
+    const dmUnread = unreadIn(r => r.startsWith("dm:"));
+    if (dmUnread) dmBtn.appendChild(badge(dmUnread));
+    dmBtn.onclick = () => openSpace(DM);
+    rail.append(dmBtn, el("div", "sep"));
+    for (const sp of spaces) {
+      const b = el("button", "space" + (view === sp.id ? " on" : ""), [...sp.name][0].toUpperCase());
+      b.title = sp.name;
+      const n = unreadIn(r => r.startsWith("s:" + sp.id + "/"));
+      if (n) b.appendChild(badge(n));
+      b.onclick = () => openSpace(sp.id);
+      rail.appendChild(b);
+    }
+    const add = el("button", "space add", "+");
+    add.title = "Criar servidor";
+    add.onclick = () => {
+      const n = prompt("Nome do novo servidor:");
+      if (n && n.trim()) send({ type: "create_space", name: n });
+    };
+    rail.appendChild(add);
+
+    // abas e título
     const tabs = $("tabs");
     tabs.replaceChildren();
-    for (const ch of channels) {
-      const b = document.createElement("button");
-      b.className = "chip" + (ch === current ? " on" : "");
-      b.textContent = "# " + ch;
-      if (unread[ch]) {
-        const s = document.createElement("span");
-        s.className = "badge"; s.textContent = unread[ch];
-        b.appendChild(s);
+    if (view === DM) {
+      const d = dms.find(x => x.room === room);
+      $("title").textContent = d ? "@ " + d.with : "Mensagens diretas";
+      for (const x of dms) {
+        const b = el("button", "chip" + (x.room === room ? " on" : ""), "@ " + x.with);
+        if (unread[x.room]) b.appendChild(badge(unread[x.room]));
+        b.onclick = () => join(x.room);
+        tabs.appendChild(b);
       }
-      b.onclick = () => join(ch);
-      tabs.appendChild(b);
+      const nb = el("button", "chip add", "+ conversa");
+      nb.onclick = () => $("people").classList.remove("hidden");
+      tabs.appendChild(nb);
+    } else {
+      const sp = spaces.find(s => s.id === view);
+      if (!sp) return;
+      $("title").textContent = sp.name + "  ·  # " + channelOf(room);
+      for (const ch of sp.channels) {
+        const r = "s:" + sp.id + "/" + ch;
+        const b = el("button", "chip" + (r === room ? " on" : ""), "# " + ch);
+        if (unread[r]) b.appendChild(badge(unread[r]));
+        b.onclick = () => join(r);
+        tabs.appendChild(b);
+      }
+      const nb = el("button", "chip add", "+ canal");
+      nb.onclick = () => {
+        const n = prompt("Nome do novo canal em " + sp.name + ":");
+        if (n && n.trim()) send({ type: "create_channel", space: sp.id, name: n });
+      };
+      tabs.appendChild(nb);
     }
-    const add = document.createElement("button");
-    add.className = "chip add"; add.textContent = "+ canal";
-    add.onclick = () => {
-      const n = prompt("Nome do novo canal:");
-      if (n && n.trim()) send({ type: "create_channel", name: n });
-    };
-    tabs.appendChild(add);
+    $("text").disabled = !room;
+    $("text").placeholder = !room ? "Escolha uma conversa" :
+      view === DM ? "Mensagem pra " + (dms.find(x => x.room === room) || { with: "" }).with : "Mensagem em #" + channelOf(room);
   }
 
-  let last = null;
+  function renderPeople() {
+    $("peopleList").replaceChildren(...online.map(u => {
+      const li = el("li");
+      const b = el("button", null, "🟢 " + u + (isMine(u) ? " (você)" : ""));
+      b.disabled = isMine(u);
+      b.onclick = () => openDm(u);
+      li.appendChild(b);
+      return li;
+    }));
+  }
+
+  // ---------- mensagens ----------
+  function emptyNote(t) { return el("div", "empty", t); }
+
   function renderHistory(list) {
+    msgs = new Map(); lastMsg = null; selected = null;
     $("msgs").replaceChildren();
-    last = null;
-    if (!list.length) {
-      const d = document.createElement("div");
-      d.className = "empty";
-      d.textContent = "Nenhuma mensagem em #" + current + " ainda. Manda a primeira! 🔥";
-      $("msgs").appendChild(d);
-    }
+    if (!list.length) $("msgs").appendChild(emptyNote("Nada por aqui ainda. Manda a primeira! 🟢"));
     list.forEach(m => addMessage(m, false));
-    scrollDown(true);
+    scrollDown();
+  }
+
+  function fmtTime(ts) {
+    return new Date(ts).toLocaleString("pt-BR", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
   }
 
   function addMessage(m, live) {
@@ -265,28 +425,88 @@
     const empty = box.querySelector(".empty");
     if (empty) empty.remove();
     const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 120;
-    const cont = last && last.author === m.author && m.ts - last.ts < 5 * 60 * 1000;
-    const row = document.createElement("div");
-    row.className = "msg" + (cont ? " cont" : "");
-    const av = document.createElement("div");
-    av.className = "avatar"; av.style.background = m.color;
-    av.textContent = (m.author[0] || "?").toUpperCase();
-    const body = document.createElement("div"); body.className = "body";
-    const meta = document.createElement("div"); meta.className = "meta";
-    const b = document.createElement("b"); b.style.color = m.color; b.textContent = m.author;
-    const t = document.createElement("time");
-    t.textContent = new Date(m.ts).toLocaleString("pt-BR", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
-    meta.append(b, t);
-    const text = document.createElement("div"); text.className = "text"; text.textContent = m.text;
-    body.append(meta, text);
+    const cont = lastMsg && lastMsg.author === m.author && !m.reply_to && m.ts - lastMsg.ts < 5 * 60 * 1000;
+
+    const row = el("div", "msg" + (cont ? " cont" : ""));
+    row.id = "m" + m.id;
+    const av = el("div", "avatar", ([...m.author][0] || "?").toUpperCase());
+    av.style.background = m.color;
+    const body = el("div", "body");
+    const meta = el("div", "meta");
+    const who = el("b", null, m.author); who.style.color = m.color;
+    meta.append(who, el("time", null, fmtTime(m.ts)));
+    body.appendChild(meta);
+    if (m.reply_to) {
+      const q = el("div", "quote");
+      q.append("↪ ", el("b", null, m.reply_to.author), " " + m.reply_to.text);
+      q.onclick = (e) => { e.stopPropagation(); jumpTo(m.reply_to.id); };
+      body.appendChild(q);
+    }
+    body.appendChild(el("div", "text", m.text));
+    const reacts = el("div", "reacts");
+    body.appendChild(reacts);
     row.append(av, body);
+    row.onclick = () => toggleActions(m.id);
     box.appendChild(row);
-    last = m;
-    if (!live || nearBottom || m.author === me) scrollDown();
+
+    const entry = { data: m, row, body, reacts };
+    msgs.set(m.id, entry);
+    renderReactions(entry);
+    lastMsg = m;
+    if (!live || nearBottom || isMine(m.author)) scrollDown();
+  }
+
+  function renderReactions(entry) {
+    const r = entry.data.reactions || {};
+    entry.reacts.replaceChildren(...Object.entries(r).map(([emoji, people]) => {
+      const b = el("button", "react" + (people.some(isMine) ? " mine" : ""), emoji + " " + people.length);
+      b.title = people.join(", ");
+      b.onclick = (e) => { e.stopPropagation(); react(entry.data.id, emoji); };
+      return b;
+    }));
+  }
+
+  function react(id, emoji) { send({ type: "react", room, id, emoji }); }
+
+  function toggleActions(id) {
+    const prev = selected && msgs.get(selected);
+    if (prev) { prev.row.classList.remove("sel"); prev.body.querySelector(".actions")?.remove(); }
+    if (selected === id) { selected = null; return; }
+    selected = id;
+    const entry = msgs.get(id);
+    entry.row.classList.add("sel");
+    const bar = el("div", "actions");
+    for (const e of QUICK) {
+      const b = el("button", null, e);
+      b.onclick = (ev) => { ev.stopPropagation(); react(id, e); toggleActions(id); };
+      bar.appendChild(b);
+    }
+    const rb = el("button", null, "↩ Responder");
+    rb.onclick = (ev) => { ev.stopPropagation(); startReply(entry.data); toggleActions(id); };
+    bar.appendChild(rb);
+    entry.body.appendChild(bar);
+  }
+
+  function startReply(m) {
+    replyTo = m;
+    const t = $("replyText");
+    t.replaceChildren("Respondendo a ", el("b", null, m.author), ": " + m.text);
+    $("replybar").classList.remove("hidden");
+    $("text").focus();
+  }
+  function cancelReply() { replyTo = null; $("replybar").classList.add("hidden"); }
+  $("replyCancel").onclick = cancelReply;
+
+  function jumpTo(id) {
+    const e = msgs.get(id);
+    if (!e) { toast("Essa mensagem é antiga demais"); return; }
+    e.row.scrollIntoView({ behavior: "smooth", block: "center" });
+    e.row.classList.remove("flash"); void e.row.offsetWidth; e.row.classList.add("flash");
   }
 
   function scrollDown() { const b = $("msgs"); b.scrollTop = b.scrollHeight; }
 
+  // ---------- digitando ----------
   function showTyping(name) {
     clearTimeout(typingTimers[name]);
     typingTimers[name] = setTimeout(() => clearTyping(name), 3000);
@@ -299,17 +519,19 @@
       names.length === 1 ? names[0] + " está digitando…" : names.join(", ") + " estão digitando…";
   }
 
+  // ---------- enviar ----------
   $("composer").onsubmit = (e) => {
     e.preventDefault();
     const v = $("text").value.trim();
-    if (!v) return;
+    if (!v || !room) return;
     if (!ws || ws.readyState !== 1) { toast("Sem conexão, tentando de novo…"); return; }
-    send({ type: "send", channel: current, text: v });
+    send({ type: "send", room, text: v, reply_to: replyTo ? replyTo.id : null });
     $("text").value = "";
+    cancelReply();
   };
   $("text").oninput = () => {
     const now = Date.now();
-    if (now - lastTyping > 2000) { lastTyping = now; send({ type: "typing", channel: current }); }
+    if (room && now - lastTyping > 2000) { lastTyping = now; send({ type: "typing", room }); }
   };
   $("peopleBtn").onclick = () => $("people").classList.remove("hidden");
   $("people").onclick = (e) => { if (e.target.id === "people") $("people").classList.add("hidden"); };

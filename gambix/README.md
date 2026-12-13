@@ -1,12 +1,18 @@
-# Gambix 🔥
+# Gambix 🟢
 
-Chat em tempo real com servidor em **Rust** e app pra **Android** de ícone vermelho.
+Chat em tempo real com servidor em **Rust** e app pra **Android** de ícone verde.
 É um projeto próprio: não é o Discord e não conecta no Discord.
 
-- **Canais** (`#geral`, `#jogos`, `#memes` e os que você criar com "+ canal")
-- Mensagens em tempo real por WebSocket, histórico salvo (últimas 300 por canal)
-- Quem tá online, "fulano está digitando…", cor do apelido
+- **Vários servidores**, cada um com seus canais (botão `+` na barra lateral cria servidor,
+  "+ canal" cria canal)
+- **Mensagem direta** (💬): toque em 👥 e escolha alguém online. Só as duas pessoas veem.
+- **Reações** com emoji e **responder mensagem**: toque numa mensagem pra abrir as opções.
+  Tocar na citação leva até a mensagem original.
+- Mensagens em tempo real por WebSocket, histórico salvo (últimas 300 por sala)
+- Quem tá online, "fulano está digitando…", contador de não lidas, cor do apelido
 - O app reconecta sozinho se a conexão cair
+- Arquivos `gambix-data.json` da versão 0.1 são convertidos sozinhos (os canais antigos viram o
+  servidor "Gambix")
 
 ## Como usar
 
@@ -26,7 +32,8 @@ Configurações por variável de ambiente: `GAMBIX_PORT` (padrão `8787`) e
 `GAMBIX_DATA` (padrão `gambix-data.json`).
 
 Pra amigos de fora da tua rede, rode o servidor numa VPS ou use um túnel (ex: Tailscale).
-Não tem senha nem criptografia: qualquer um com o endereço consegue entrar.
+Não tem senha nem criptografia: qualquer um com o endereço consegue entrar, e quem entrar com
+o mesmo apelido de outra pessoa vê as mensagens diretas dela. Use só com gente de confiança.
 
 ## Compilar
 

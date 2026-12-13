@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Gambix</string>
-    <string name="tagline">Chat rápido, feito em Rust 🔥</string>
+    <string name="tagline">Chat rápido, feito em Rust 🟢</string>
     <string name="server_hint">Endereço do servidor (ex: 192.168.0.10:8787)</string>
     <string name="connect">Conectar</string>
     <string name="help">Rode o gambix-server no PC (ou no Termux) e use o IP dele aqui. Celular e PC precisam estar na mesma rede.</string>
