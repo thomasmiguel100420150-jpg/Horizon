@@ -102,15 +102,21 @@
   #text:focus { border-color: var(--green); }
   #send { flex: none; width: 46px; border-radius: 50%; border: 0; background: var(--green); color: #06210f; font-size: 18px; }
 
-  /* Pessoas */
-  #people { position: fixed; inset: 0; background: #0008; display: flex; justify-content: flex-end; z-index: 5; }
-  #people .sheet { width: min(300px, 85%); height: 100%; background: var(--panel); padding: 20px; overflow-y: auto; }
-  #people h3 { margin-top: 0; }
-  #people p { color: var(--muted); font-size: 13px; margin-top: -6px; }
-  #people ul { padding: 0; margin: 0; }
-  #people li { list-style: none; }
-  #people li button { width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 10px 0; }
-  #people li button:disabled { color: var(--muted); cursor: default; }
+  .tabsw { display: flex; background: var(--bg); border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+  .tabsw button { flex: 1; border: 0; background: none; padding: 9px; border-radius: 9px; color: var(--muted); }
+  .tabsw button.on { background: var(--panel2); color: var(--text); font-weight: 700; }
+  #authErr { color: #ff8a80; min-height: 20px; font-size: 14px; margin: -4px 0 8px; }
+  .small { font-size: 12px; color: var(--muted); margin-top: 14px; }
+  .tag { font-size: 12px; margin-right: 6px; }
+  .sheet h4 { margin: 18px 0 6px; color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: .5px; }
+  .row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row button, .danger { border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 5px 9px; font-size: 14px; }
+  .danger { width: 100%; margin-top: 8px; padding: 10px; color: #ff8a80; border-color: #5c2a2a; text-align: left; }
+  .overlay { position: fixed; inset: 0; background: #0008; display: flex; justify-content: flex-end; z-index: 5; }
+  .overlay .sheet { width: min(320px, 88%); height: 100%; background: var(--panel); padding: 20px; overflow-y: auto; }
+  .overlay h3 { margin-top: 0; }
+  .overlay p { color: var(--muted); font-size: 13px; margin-top: -6px; }
   #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #b42318;
     padding: 10px 16px; border-radius: 12px; z-index: 6; }
 </style>
@@ -122,9 +128,13 @@
     <img src="/icon.svg" alt="">
     <h1>Gambix</h1>
     <p>Chat rápido, feito em Rust 🟢</p>
-    <input id="name" class="field" maxlength="24" placeholder="Seu apelido" autocomplete="nickname">
-    <div class="colors" id="colors"></div>
+    <div class="tabsw"><button id="tabLogin" class="on">Entrar</button><button id="tabReg">Criar conta</button></div>
+    <input id="name" class="field" maxlength="24" placeholder="Apelido" autocomplete="username" autocapitalize="off">
+    <input id="pass" class="field" type="password" maxlength="128" placeholder="Senha" autocomplete="current-password">
+    <div class="colors hidden" id="colors"></div>
+    <div id="authErr"></div>
     <button class="btn" id="enter">Entrar</button>
+    <div class="small" id="authHint">A primeira conta criada vira admin do Gambix.</div>
   </div>
 </section>
 
@@ -137,6 +147,7 @@
         <small><span class="dot" id="dot"></span><span id="status">conectando…</span></small>
       </div>
       <button class="iconbtn" id="peopleBtn" aria-label="Pessoas online">👥 <span id="count">0</span></button>
+      <button class="iconbtn" id="settingsBtn" aria-label="Configurações">⚙️</button>
     </header>
     <nav id="tabs"></nav>
     <main id="msgs"></main>
@@ -149,11 +160,12 @@
   </div>
 </section>
 
-<div id="people" class="hidden"><div class="sheet">
+<div id="people" class="overlay hidden"><div class="sheet">
   <h3>Online agora</h3>
-  <p>Toque em alguém pra mandar mensagem direta.</p>
-  <ul id="peopleList"></ul>
+  <p>💬 manda mensagem direta. 🛡️ deixa a pessoa moderadora do servidor aberto (só o dono).</p>
+  <div id="peopleList"></div>
 </div></div>
+<div id="settings" class="overlay hidden"><div class="sheet" id="settingsBody"></div></div>
 <div id="toast" class="hidden"></div>
 
 <script>
@@ -172,6 +184,8 @@
   let color = localStorage.getItem("gx_color") || COLORS[0];
   if (!COLORS.includes(color)) color = COLORS[0];
   let me = localStorage.getItem("gx_name") || "";
+  let myKey = me.toLowerCase(), admin = null, mode = "login", pendingAuth = null;
+  let token = localStorage.getItem("gx_token") || "";
   let view = localStorage.getItem("gx_view") || "gambix";   // id do servidor ou DM
   let room = localStorage.getItem("gx_room") || "";
   let ws = null, retry = 0, needJoin = false, pendingDm = null;
@@ -200,18 +214,47 @@
     toast.t = setTimeout(() => $("toast").classList.add("hidden"), 2500);
   }
 
-  function enter() {
-    const n = $("name").value.trim();
-    if (!n) { $("name").focus(); return; }
-    me = n;
-    localStorage.setItem("gx_name", me);
-    localStorage.setItem("gx_color", color);
-    $("login").classList.add("hidden");
-    $("app").classList.remove("hidden");
-    connect();
+  function setMode(m) {
+    mode = m;
+    $("tabLogin").classList.toggle("on", m === "login");
+    $("tabReg").classList.toggle("on", m === "register");
+    $("colors").classList.toggle("hidden", m !== "register");
+    $("enter").textContent = m === "login" ? "Entrar" : "Criar conta";
+    $("pass").autocomplete = m === "login" ? "current-password" : "new-password";
+    $("authHint").textContent = m === "login" ? "Ainda não tem conta? Toque em Criar conta." :
+      "Apelido: 3 a 24 letras/números. Senha: pelo menos 6 caracteres. A primeira conta vira admin.";
+    $("authErr").textContent = "";
   }
-  $("enter").onclick = enter;
-  $("name").onkeydown = (e) => { if (e.key === "Enter") enter(); };
+  $("tabLogin").onclick = () => setMode("login");
+  $("tabReg").onclick = () => setMode("register");
+
+  function showLogin(errText) {
+    $("app").classList.add("hidden");
+    $("login").classList.remove("hidden");
+    $("authErr").textContent = errText || "";
+    $("enter").disabled = false;
+  }
+
+  function submitAuth() {
+    const name = $("name").value.trim(), password = $("pass").value;
+    if (!name) { $("name").focus(); return; }
+    if (!password) { $("pass").focus(); return; }
+    pendingAuth = mode === "login" ? { type: "login", name, password } : { type: "register", name, password, color };
+    $("authErr").textContent = "";
+    $("enter").disabled = true;
+    if (ws && ws.readyState === 1) { send(pendingAuth); pendingAuth = null; }
+  }
+  $("enter").onclick = submitAuth;
+  $("name").onkeydown = (e) => { if (e.key === "Enter") $("pass").focus(); };
+  $("pass").onkeydown = (e) => { if (e.key === "Enter") submitAuth(); };
+
+  function logout() {
+    send({ type: "logout", token });
+    token = ""; localStorage.removeItem("gx_token");
+    closeSheets();
+    $("pass").value = "";
+    showLogin("");
+  }
 
   // ---------- conexão ----------
   function send(obj) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); }
@@ -224,27 +267,74 @@
   function connect() {
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
     ws = new WebSocket(proto + "//" + location.host + "/ws");
-    ws.onopen = () => { retry = 0; needJoin = true; setStatus(true); send({ type: "hello", name: me, color }); };
-    ws.onclose = () => { setStatus(false); setTimeout(connect, Math.min(1000 * 2 ** retry++, 15000)); };
+    ws.onopen = () => {
+      retry = 0; needJoin = true;
+      if (token) send({ type: "resume", token });
+      else if (pendingAuth) { send(pendingAuth); pendingAuth = null; }
+    };
+    ws.onclose = () => { setStatus(false); $("enter").disabled = false; setTimeout(connect, Math.min(1000 * 2 ** retry++, 15000)); };
     ws.onmessage = (e) => handle(JSON.parse(e.data));
   }
 
-  const isMine = (name) => name.toLowerCase() === me.toLowerCase();
+  const isMine = (name) => name.toLowerCase() === myKey;
+  // 3 = admin, 2 = dono, 1 = moderador, 0 = membro
+  function roleIn(spaceId, key) {
+    if (admin && key === admin) return 3;
+    const sp = spaces.find(x => x.id === spaceId);
+    if (!sp) return 0;
+    if (sp.owner === key) return 2;
+    return sp.mods.includes(key) ? 1 : 0;
+  }
+  const myRole = () => view === DM ? 0 : roleIn(view, myKey);
+  const ROLE_TAG = ["", "🛡️", "👑", "⭐"];
+  const ROLE_NAME = ["membro", "moderador", "dono", "admin"];
+  const roomValid = (r) => r && (r.startsWith("dm:") || spaces.some(x => x.id === spaceOf(r) && x.channels.includes(channelOf(r))));
   const spaceOf = (r) => r.startsWith("s:") ? r.slice(2).split("/")[0] : DM;
   const channelOf = (r) => r.startsWith("s:") ? r.slice(2).split("/")[1] : "";
 
   function handle(ev) {
     switch (ev.type) {
-      case "spaces":
-        spaces = ev.list;
-        if (view !== DM && !spaces.some(s => s.id === view)) view = spaces[0] ? spaces[0].id : DM;
+      case "auth_ok":
+        me = ev.name; myKey = ev.key; admin = ev.admin; color = ev.color;
+        token = ev.token;
+        localStorage.setItem("gx_token", token);
+        localStorage.setItem("gx_name", me);
+        $("pass").value = "";
+        $("login").classList.add("hidden");
+        $("app").classList.remove("hidden");
+        setStatus(true);
+        break;
+      case "auth_error":
+        if (ev.forget_token) { token = ""; localStorage.removeItem("gx_token"); }
+        showLogin(ev.text);
+        break;
+      case "logged_out":
+        break;
+      case "spaces": {
+        spaces = ev.list; admin = ev.admin;
+        if (view !== DM && !spaces.some(x => x.id === view)) view = spaces[0] ? spaces[0].id : DM;
         if (needJoin) {
           needJoin = false;
-          const valid = room && (room.startsWith("dm:") || spaces.some(s => s.id === spaceOf(room) && s.channels.includes(channelOf(room))));
-          if (valid) join(room); else openSpace(view);
+          if (roomValid(room)) join(room); else openSpace(view);
+        } else if (room && !roomValid(room)) {
+          toast("Esse canal foi apagado");
+          openSpace(view);
         }
-        render();
+        render(); renderPeople(); renderSettings();
         break;
+      }
+      case "deleted": {
+        const entry = msgs.get(ev.id);
+        if (ev.room === room && entry) {
+          entry.row.remove(); msgs.delete(ev.id);
+          if (selected === ev.id) selected = null;
+          if (replyTo && replyTo.id === ev.id) cancelReply();
+          // a próxima mensagem do mesmo autor volta a mostrar o nome
+          const next = [...msgs.values()].find(e => e.data.id > ev.id);
+          if (next) next.row.classList.remove("cont");
+        }
+        break;
+      }
       case "dms":
         dms = ev.list;
         render();
@@ -302,6 +392,7 @@
   }
 
   function join(r) {
+    if (spaceOf(r) !== view) setTimeout(renderPeople);
     view = spaceOf(r);
     setRoom(r);
     $("msgs").replaceChildren();
@@ -323,7 +414,7 @@
   function openDm(name) {
     if (isMine(name)) return;
     pendingDm = name;
-    $("people").classList.add("hidden");
+    closeSheets();
     send({ type: "open_dm", with: name });
   }
 
@@ -382,27 +473,93 @@
         b.onclick = () => join(r);
         tabs.appendChild(b);
       }
-      const nb = el("button", "chip add", "+ canal");
-      nb.onclick = () => {
-        const n = prompt("Nome do novo canal em " + sp.name + ":");
-        if (n && n.trim()) send({ type: "create_channel", space: sp.id, name: n });
-      };
-      tabs.appendChild(nb);
+      if (myRole() >= 1) {
+        const nb = el("button", "chip add", "+ canal");
+        nb.onclick = () => {
+          const n = prompt("Nome do novo canal em " + sp.name + ":");
+          if (n && n.trim()) send({ type: "create_channel", space: sp.id, name: n });
+        };
+        tabs.appendChild(nb);
+      }
     }
     $("text").disabled = !room;
     $("text").placeholder = !room ? "Escolha uma conversa" :
       view === DM ? "Mensagem pra " + (dms.find(x => x.room === room) || { with: "" }).with : "Mensagem em #" + channelOf(room);
   }
 
+  function closeSheets() { $("people").classList.add("hidden"); $("settings").classList.add("hidden"); }
+
   function renderPeople() {
+    const canManage = view !== DM && myRole() >= 2;
+    const sp = spaces.find(x => x.id === view);
     $("peopleList").replaceChildren(...online.map(u => {
-      const li = el("li");
-      const b = el("button", null, "🟢 " + u + (isMine(u) ? " (você)" : ""));
-      b.disabled = isMine(u);
-      b.onclick = () => openDm(u);
-      li.appendChild(b);
-      return li;
+      const key = u.toLowerCase();
+      const r = view === DM ? (admin === key ? 3 : 0) : roleIn(view, key);
+      const row = el("div", "row");
+      row.appendChild(el("span", null, "🟢 " + (ROLE_TAG[r] ? ROLE_TAG[r] + " " : "") + u + (isMine(u) ? " (você)" : "")));
+      if (!isMine(u)) {
+        const dm = el("button", null, "💬");
+        dm.title = "Mensagem direta";
+        dm.onclick = () => openDm(u);
+        row.appendChild(dm);
+        if (canManage && sp && sp.owner !== key && admin !== key) {
+          const isMod = sp.mods.includes(key);
+          const mb = el("button", null, isMod ? "🛡️ tirar" : "🛡️ dar");
+          mb.title = isMod ? "Tirar moderador" : "Tornar moderador";
+          mb.onclick = () => send({ type: "set_mod", space: sp.id, user: key, on: !isMod });
+          row.appendChild(mb);
+        }
+      }
+      return row;
     }));
+  }
+
+  function renderSettings() {
+    const body = $("settingsBody");
+    body.replaceChildren(el("h3", null, "Configurações"));
+    const who = el("p", null, "Conectado como " + me + (admin === myKey ? " ⭐ admin do Gambix" : ""));
+    body.appendChild(who);
+    const sp = view !== DM && spaces.find(x => x.id === view);
+    if (sp) {
+      const r = myRole();
+      body.appendChild(el("h4", null, "Servidor " + sp.name));
+      body.appendChild(el("p", null, "Seu cargo aqui: " + ROLE_NAME[r]));
+      const team = [];
+      if (sp.owner) team.push([sp.owner, 2]);
+      for (const m of sp.mods) team.push([m, 1]);
+      if (!team.length) body.appendChild(el("p", null, "Sem dono: quem cuida é o admin."));
+      for (const [key, rr] of team) {
+        const row = el("div", "row");
+        row.appendChild(el("span", null, ROLE_TAG[rr] + " " + key + " · " + ROLE_NAME[rr]));
+        if (rr === 1 && r >= 2) {
+          const b = el("button", null, "remover");
+          b.onclick = () => send({ type: "set_mod", space: sp.id, user: key, on: false });
+          row.appendChild(b);
+        }
+        body.appendChild(row);
+      }
+      if (r >= 2) {
+        const ch = channelOf(room);
+        if (ch) {
+          const d = el("button", "danger", "🗑 Apagar o canal #" + ch);
+          d.onclick = () => {
+            if (confirm("Apagar #" + ch + " e todas as mensagens dele?")) send({ type: "delete_channel", space: sp.id, channel: ch });
+          };
+          body.appendChild(d);
+        }
+        if (sp.id !== "gambix") {
+          const d = el("button", "danger", "🗑 Apagar o servidor " + sp.name);
+          d.onclick = () => {
+            if (confirm("Apagar o servidor " + sp.name + " inteiro? Não tem volta.")) { send({ type: "delete_space", space: sp.id }); closeSheets(); }
+          };
+          body.appendChild(d);
+        }
+      }
+    }
+    body.appendChild(el("h4", null, "Conta"));
+    const lo = el("button", "danger", "↩ Sair da conta neste aparelho");
+    lo.onclick = logout;
+    body.appendChild(lo);
   }
 
   // ---------- mensagens ----------
@@ -434,7 +591,10 @@
     const body = el("div", "body");
     const meta = el("div", "meta");
     const who = el("b", null, m.author); who.style.color = m.color;
-    meta.append(who, el("time", null, fmtTime(m.ts)));
+    const r = room.startsWith("s:") ? roleIn(spaceOf(room), m.author.toLowerCase()) : 0;
+    if (r) { const t = el("span", "tag", ROLE_TAG[r]); t.title = ROLE_NAME[r]; meta.append(t); }
+    meta.prepend(who);
+    meta.append(el("time", null, fmtTime(m.ts)));
     body.appendChild(meta);
     if (m.reply_to) {
       const q = el("div", "quote");
@@ -484,6 +644,15 @@
     const rb = el("button", null, "↩ Responder");
     rb.onclick = (ev) => { ev.stopPropagation(); startReply(entry.data); toggleActions(id); };
     bar.appendChild(rb);
+    if (isMine(entry.data.author) || myRole() >= 1) {
+      const db = el("button", null, "🗑 Apagar");
+      db.onclick = (ev) => {
+        ev.stopPropagation();
+        toggleActions(id);
+        if (confirm("Apagar essa mensagem?")) send({ type: "delete_message", room, id });
+      };
+      bar.appendChild(db);
+    }
     entry.body.appendChild(bar);
   }
 
@@ -533,10 +702,13 @@
     const now = Date.now();
     if (room && now - lastTyping > 2000) { lastTyping = now; send({ type: "typing", room }); }
   };
-  $("peopleBtn").onclick = () => $("people").classList.remove("hidden");
-  $("people").onclick = (e) => { if (e.target.id === "people") $("people").classList.add("hidden"); };
+  $("peopleBtn").onclick = () => { renderPeople(); $("people").classList.remove("hidden"); };
+  $("settingsBtn").onclick = () => { renderSettings(); $("settings").classList.remove("hidden"); };
+  for (const id of ["people", "settings"]) $(id).onclick = (e) => { if (e.target.id === id) closeSheets(); };
 
-  if (me) enter();
+  setMode(token ? "login" : (me ? "login" : "register"));
+  if (token) { $("login").classList.add("hidden"); $("app").classList.remove("hidden"); }
+  connect();
 })();
 </script>
 </body>
