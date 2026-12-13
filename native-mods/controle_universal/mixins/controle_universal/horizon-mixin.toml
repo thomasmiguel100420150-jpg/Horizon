@@ -1,0 +1,84 @@
+[mod]
+id = "controle_universal"
+version = "1.0.0"
+# Under Wrench (210), Carry Block (250) and Mason (300), which also hook Game::use_item: same-site
+# HEAD hooks run by priority, highest first, and the first that cancels skips the rest. The remote
+# is its own item (a recovery compass unless the player picks another), so they never compete.
+priority = 200
+
+# No pin: the build sets the commit it builds on. The use hook below is not a hook point and
+# native.rs calls the game's own internals (its aim, the level's blocks, the console's command
+# runner), so a commit that renames them fails this build with the compiler's error.
+
+[[module]]
+id = "physics"
+file = "crates/horizon-client/src/game.rs"
+name = "controle_fisica"
+source = "physics.rs"
+
+[[module]]
+id = "runtime"
+file = "crates/horizon-client/src/game.rs"
+name = "controle"
+source = "runtime.rs"
+
+[[module]]
+id = "native"
+file = "crates/horizon-client/src/game.rs"
+name = "controle_native"
+source = "native.rs"
+
+# Not a hook point: the remote replaces a right click (a guest's UseItem/UseItemOn packet,
+# in-frame single player's use key).
+[[injection]]
+id = "use"
+kind = "HEAD"
+cancellable = true
+target = "horizon_client::game::Game<'_>::use_item"
+helper = "use.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+]
+
+# Hook point: after each level's tick on the server.
+[[injection]]
+id = "tick"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_level_tick_post_old"
+helper = "tick.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "dimension", ty = "&str", value = "dimension" },
+]
+
+# Hook points: the row in Options > Mods and its settings page.
+[[injection]]
+id = "list"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_mods"
+helper = "list.rs"
+bindings = [
+  { name = "mods", ty = "&mut Vec<crate::game::native_hooks::NativeMod>", value = "&mut *mods" },
+]
+
+[[injection]]
+id = "settings"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_settings"
+helper = "settings.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "mod_id", ty = "&str", value = "mod_id" },
+  { name = "buttons", ty = "&mut Vec<String>", value = "&mut *buttons" },
+]
+
+[[injection]]
+id = "click"
+kind = "HEAD"
+target = "horizon_client::game::native_hooks::Game<'_>::native_settings_click"
+helper = "click.rs"
+bindings = [
+  { name = "game", ty = "&mut crate::game::Game<'_>", value = "&mut *self" },
+  { name = "mod_id", ty = "&str", value = "mod_id" },
+  { name = "button", ty = "usize", value = "button" },
+]

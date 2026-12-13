@@ -56,6 +56,14 @@ kept in `target/android`.
 4. Ask Mojang to allow the app to use the Minecraft services: <https://aka.ms/mce-reviewappid>.
    Until they approve it, sign-in stops at "Invalid app registration".
 
+## The Controle Universal mod
+
+`horizon-apk` builds the game with the native mods named in its `native_mods` input, by default
+[`controle_universal`](native-mods/controle_universal/README.md): a remote (a recovery compass) that
+summons black holes, tsunamis, volcanoes, tornadoes, meteor showers, lightning storms and earthquakes,
+and travels to a 4th-dimension pocket with a spinning tesseract. It is compiled into the game, so the
+APK plays it from the first start. Leave the input empty for an APK without it.
+
 ## Licence
 
 Starling's licence carries over unchanged: the [PolyForm Shield License 1.0.0 with the Starling

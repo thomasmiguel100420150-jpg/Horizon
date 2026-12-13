@@ -14,6 +14,10 @@ on:
         type: choice
         options: [quick, fast]
         default: quick
+      native_mods:
+        description: Native mods of native-mods/ compiled into the game (ids, separated by spaces; empty for none)
+        required: false
+        default: controle_universal
 permissions:
   contents: read
 jobs:
@@ -60,13 +64,29 @@ jobs:
           echo "HORIZON_ANDROID_KEYSTORE=$RUNNER_TEMP/horizon.jks" >> "$GITHUB_ENV"
       - name: Build the APK
         env:
+          MODS: ${{ inputs.native_mods }}
           HORIZON_MSA_CLIENT_ID: ${{ vars.HORIZON_MSA_CLIENT_ID }}
           HORIZON_ANDROID_KEY_ALIAS: ${{ secrets.HORIZON_ANDROID_KEY_ALIAS || 'horizon-debug' }}
           HORIZON_ANDROID_STORE_PASSWORD: ${{ secrets.HORIZON_ANDROID_STORE_PASSWORD }}
           HORIZON_ANDROID_KEY_PASSWORD: ${{ secrets.HORIZON_ANDROID_KEY_PASSWORD }}
         run: |
           test -n "$HORIZON_MSA_CLIENT_ID" || echo "::warning::HORIZON_MSA_CLIENT_ID is not set: this APK cannot sign in with Microsoft"
-          python packaging/android/build_apk.py --abi arm64-v8a --profile "${{ inputs.profile }}"
+          if [ -z "$MODS" ]; then
+            python packaging/android/build_apk.py --abi arm64-v8a --profile "${{ inputs.profile }}"
+            exit 0
+          fi
+          # The native mods are compiled into the game itself (packaging/android/native_build.sh):
+          # the APK plays them from its first start, nothing to download or build on the phone.
+          bundles=()
+          for id in $MODS; do
+            [[ "$id" =~ ^[a-z0-9][a-z0-9_-]*$ && -f "native-mods/$id/mixins/$id/horizon-mixin.toml" ]] || \
+              { echo "$id is not a mod of native-mods/"; exit 1; }
+            bundles+=("native-mods/$id/mixins/$id")
+          done
+          NATIVE_CACHE="$RUNNER_TEMP/native-cache" PROFILE="${{ inputs.profile }}" ABI=arm64-v8a \
+            bash packaging/android/native_build.sh . "$RUNNER_TEMP/native" "${bundles[@]}"
+          mkdir -p target/android
+          cp "$RUNNER_TEMP"/native/horizon-*.apk target/android/
       - uses: actions/upload-artifact@v4
         with:
           name: horizon-apk
