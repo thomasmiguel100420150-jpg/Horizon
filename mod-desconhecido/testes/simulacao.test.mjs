@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { register } from "node:module";
 import { test } from "node:test";
+import { ENTRADA } from "../BP/scripts/config.js";
 
 register("./ganchos.mjs", import.meta.url);
 
@@ -82,7 +83,8 @@ test("o ícone aparece na frente do jogador, explode e ele surge, se apresenta e
   assert.ok(quando >= 50 && quando <= 120, `ícone no tick ${quando}`);
   await jogo.passa(20);
   const [icone] = jogo.corpos(ICONE);
-  assert.ok(icone.location.x < -2.5 && Math.abs(icone.location.z - 0.5) < 0.2, "ícone na frente");
+  const naFrente = ana.location.x - icone.location.x;
+  assert.ok(Math.abs(naFrente - ENTRADA.distancia) < 0.2 && Math.abs(icone.location.z - 0.5) < 0.2, "ícone na frente");
   assert.ok(Math.abs(icone.location.y + 1 - (64 + 1.62)) < 0.2, "ícone na altura dos olhos");
   assert.equal(jogo.corpos().length, 0);
   // vira a câmera: o ícone acompanha

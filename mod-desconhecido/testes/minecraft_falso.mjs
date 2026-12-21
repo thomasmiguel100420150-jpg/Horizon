@@ -203,10 +203,14 @@ export class Dimension {
     let face;
     for (let andou = 0; andou <= maximo; ) {
       const atual = new Bloco(this, ...bloco);
-      const para = this.solido(...bloco) || (opcoes.includeLiquidBlocks && atual.isLiquid);
+      // no jogo de verdade, pedir líquido não adianta se includePassableBlocks for false
+      const agua = opcoes.includeLiquidBlocks && opcoes.includePassableBlocks !== false && atual.isLiquid;
+      const para = this.solido(...bloco) || agua;
       const onde = { x: x + d.x * andou, y: y + d.y * andou, z: z + d.z * andou };
       if (para) {
-        const faceLocation = { x: onde.x - bloco[0], y: onde.y - bloco[1], z: onde.z - bloco[2] };
+        // igual ao jogo de verdade: só a parte quebrada, então o topo do bloco vem como 0 e não como 1
+        const quebrado = (valor) => (valor + 1e-9 - Math.floor(valor + 1e-9));
+        const faceLocation = { x: quebrado(onde.x), y: quebrado(onde.y), z: quebrado(onde.z) };
         return { block: atual, face: face ?? Direction.Up, faceLocation };
       }
       // anda até a próxima borda de bloco

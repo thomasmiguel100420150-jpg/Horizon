@@ -74,7 +74,7 @@ export class Entrada {
   lugarNaTela() {
     const olhos = this.jogador.getHeadLocation();
     const direcao = frente(this.jogador, 25);
-    const folga = 0.8;
+    const folga = 1;
     const maximo = ENTRADA.distancia + folga;
     const livre = tenta(() => caminhoLivre(this.jogador.dimension, olhos, direcao, maximo)) ?? maximo;
     const longe = Math.max(livre - folga, 1.2);

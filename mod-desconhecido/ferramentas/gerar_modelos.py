@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera os modelos 3D e as texturas do mod (RP/models e RP/textures).
 
-A roupa vem das fotos do avatar do Roblox (pasta recortes/); cabelo, chifres,
+A roupa e a imagem do icone vem das fotos da pasta recortes/; cabelo, chifres,
 mochila, monstro e icone sao montados aqui por codigo.
 
   pip install pillow numpy
@@ -462,12 +462,13 @@ def modelo_monstro():
 
 # ------------------------------------------------------------- icone do comeco
 def modelo_icone():
-    """Quadrado inclinado com um furo quadrado no meio, em 3D."""
-    m = Modelo("geometry.desconhecido.icone", 256, 256, (3, 4), (0, 1, 0), dens=8)
+    """Quadrado inclinado com um furo quadrado no meio e a imagem da ilha la dentro, em 3D."""
+    m = Modelo("geometry.desconhecido.icone", 512, 512, (3, 4), (0, 1, 0), dens=8)
     m.osso("root", (0, 0, 0))
     m.osso("icone", (0, 16, 0), "root")
     m.osso("inclinado", (0, 16, 0), "icone", (0, 0, 15.1))
-    lado, furo, fundo = 20.0, 5.6, 4.4
+    lado, furo, fundo, moldura = 24.0, 13.0, 5.0, 1.2
+    ilha = rgba(np.asarray(Image.open(AQUI / "recortes" / "ilha.png").convert("RGB"), float))
 
     def placa(face, w, h):
         if face in ("north", "south"):  # placa inteira de uma vez, com o furo recortado na transparencia
@@ -482,6 +483,7 @@ def modelo_icone():
         return rgba(np.full((h, w, 3), t, float) * np.array([0.98, 0.99, 1.03]))
     m.cubo("inclinado", (-lado / 2, 16 - lado / 2, -fundo / 2), (lado, lado, fundo), placa)
     m.cubo("inclinado", (-furo / 2, 16 - furo / 2, -fundo / 2), (furo, furo, fundo), parede, faces=("up", "down", "east", "west"))
+    m.cubo("inclinado", (-furo / 2, 16 - furo / 2, moldura - fundo / 2), (furo, furo, fundo - 2 * moldura), lambda *_: ilha, faces=("north", "south"))
     m.salva(GEO / "desconhecido_icone.geo.json", TEX / "icone.png")
     return m
 

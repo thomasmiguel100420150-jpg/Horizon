@@ -55,6 +55,21 @@ export function frente(jogador, maximoGraus = 90) {
 }
 
 /**
+ * O ponto do mundo onde o raio bateu. O jogo só devolve a parte quebrada da posição:
+ * em cima, no leste e no sul do bloco, onde devia vir 1, vem 0.
+ * @param {import("@minecraft/server").BlockRaycastHit} batida
+ */
+function ondeBateu({ block, face, faceLocation }) {
+  /** @type {(valor: number, lado: Direction) => number} */
+  const arruma = (valor, lado) => (face === lado && valor < 0.01 ? 1 : valor);
+  return {
+    x: block.x + arruma(faceLocation.x, Direction.East),
+    y: block.y + arruma(faceLocation.y, Direction.Up),
+    z: block.z + arruma(faceLocation.z, Direction.South),
+  };
+}
+
+/**
  * Quanto dá pra andar em linha reta antes de bater num bloco.
  * @param {Dimension} dimensao
  * @param {Vector3} de
@@ -63,12 +78,7 @@ export function frente(jogador, maximoGraus = 90) {
  */
 export function caminhoLivre(dimensao, de, direcao, maximo) {
   const batida = dimensao.getBlockFromRay(de, direcao, { maxDistance: maximo, includePassableBlocks: false });
-  if (!batida) return maximo;
-  const { block, faceLocation } = batida;
-  return Math.min(
-    maximo,
-    distancia(de, { x: block.x + faceLocation.x, y: block.y + faceLocation.y, z: block.z + faceLocation.z }),
-  );
+  return batida ? Math.min(maximo, distancia(de, ondeBateu(batida))) : maximo;
 }
 
 /**
@@ -82,13 +92,11 @@ function achaChao(dimensao, x, y, z) {
   for (const acima of [1.2, 2.2, 3.2, 4.2]) {
     const inicio = { x, y: y + acima, z };
     if (!dimensao.getBlock(inicio)?.isAir) continue;
-    const batida = dimensao.getBlockFromRay(inicio, BAIXO, {
-      maxDistance: acima + 6,
-      includePassableBlocks: false,
-      includeLiquidBlocks: true,
-    });
-    if (!batida || batida.face !== Direction.Up || batida.block.isLiquid) continue;
-    const chao = batida.block.y + batida.faceLocation.y;
+    const batida = dimensao.getBlockFromRay(inicio, BAIXO, { maxDistance: acima + 6, includePassableBlocks: false });
+    if (!batida || batida.face !== Direction.Up) continue;
+    const chao = ondeBateu(batida).y;
+    // o raio atravessa água e lava
+    if ([0.1, 1.1].some((altura) => dimensao.getBlock({ x, y: chao + altura, z })?.isLiquid)) continue;
     if (caminhoLivre(dimensao, { x, y: chao + 0.1, z }, CIMA, 1.9) === 1.9) return chao;
   }
   return undefined;

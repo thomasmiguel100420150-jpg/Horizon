@@ -26,7 +26,7 @@ export const ENTRADA = {
   esperaMaxima: 110,
   /** Tem que bater com a animação do ícone, que dura 3 segundos. */
   duracaoIcone: 60,
-  distancia: 3.4,
+  distancia: 2.8,
 };
 
 export const NPC = {
