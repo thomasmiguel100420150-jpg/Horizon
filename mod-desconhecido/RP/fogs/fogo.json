@@ -1,0 +1,28 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "desconhecido:fogo"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 28,
+        "fog_end": 105,
+        "fog_color": "#A8715A",
+        "render_distance_type": "fixed"
+      },
+      "weather": {
+        "fog_start": 28,
+        "fog_end": 105,
+        "fog_color": "#A8715A",
+        "render_distance_type": "fixed"
+      },
+      "water": {
+        "fog_start": 0,
+        "fog_end": 32,
+        "fog_color": "#1F6FC4",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}

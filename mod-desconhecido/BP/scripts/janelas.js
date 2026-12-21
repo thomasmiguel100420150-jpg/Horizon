@@ -73,16 +73,20 @@ async function escolhe(jogador, texto, opcoes) {
 }
 
 /**
- * Devolve "falar", "trolar", "feio" ou "nome".
+ * Devolve "falar", "trolar", "feio", "ilha", "volta" ou "nome".
  * @param {Player} jogador
  * @param {number} raiva
  * @param {string | undefined} nome
+ * @param {boolean} naIlha
  */
-export function menu(jogador, raiva, nome) {
+export function menu(jogador, raiva, nome, naIlha) {
   const opcoes = [
     { id: "falar", botao: "Falar com ele" },
     { id: "trolar", botao: `Trolar ele\n§4+${RAIVA.trolar}% de raiva` },
     { id: "feio", botao: `Chamar de feio\n§4+${RAIVA.feio}% de raiva` },
+    naIlha
+      ? { id: "volta", botao: "Voltar pro meu mundo" }
+      : { id: "ilha", botao: "Ir pro Natural Disaster\n§1Sobreviver aos desastres" },
   ];
   if (!nome) opcoes.push({ id: "nome", botao: "Dizer meu nome" });
   return escolhe(jogador, `${barraDeRaiva(raiva)}\n\n§r${nome ? `${nome}, o` : "O"} que você quer fazer?\n\n`, opcoes);

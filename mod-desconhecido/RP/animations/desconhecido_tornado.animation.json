@@ -1,0 +1,250 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.desconhecido_tornado.gira": {
+      "loop": true,
+      "bones": {
+        "anel0": {
+          "rotation": [
+            0,
+            "query.life_time * 430",
+            0
+          ],
+          "position": [
+            "0.0 * math.sin(query.life_time * 95 - 0)",
+            0,
+            "0.0 * math.cos(query.life_time * 80 - 0)"
+          ]
+        },
+        "anel0_dentro": {
+          "rotation": [
+            0,
+            "query.life_time * 580",
+            0
+          ],
+          "position": [
+            "0.0 * math.sin(query.life_time * 95 - 0)",
+            0,
+            "0.0 * math.cos(query.life_time * 80 - 0)"
+          ]
+        },
+        "anel1": {
+          "rotation": [
+            0,
+            "query.life_time * 406",
+            0
+          ],
+          "position": [
+            "0.9 * math.sin(query.life_time * 95 - 26)",
+            0,
+            "0.9 * math.cos(query.life_time * 80 - 26)"
+          ]
+        },
+        "anel1_dentro": {
+          "rotation": [
+            0,
+            "query.life_time * 548",
+            0
+          ],
+          "position": [
+            "0.9 * math.sin(query.life_time * 95 - 26)",
+            0,
+            "0.9 * math.cos(query.life_time * 80 - 26)"
+          ]
+        },
+        "anel2": {
+          "rotation": [
+            0,
+            "query.life_time * 382",
+            0
+          ],
+          "position": [
+            "1.8 * math.sin(query.life_time * 95 - 52)",
+            0,
+            "1.8 * math.cos(query.life_time * 80 - 52)"
+          ]
+        },
+        "anel2_dentro": {
+          "rotation": [
+            0,
+            "query.life_time * 516",
+            0
+          ],
+          "position": [
+            "1.8 * math.sin(query.life_time * 95 - 52)",
+            0,
+            "1.8 * math.cos(query.life_time * 80 - 52)"
+          ]
+        },
+        "anel3": {
+          "rotation": [
+            0,
+            "query.life_time * 358",
+            0
+          ],
+          "position": [
+            "2.7 * math.sin(query.life_time * 95 - 78)",
+            0,
+            "2.7 * math.cos(query.life_time * 80 - 78)"
+          ]
+        },
+        "anel3_dentro": {
+          "rotation": [
+            0,
+            "query.life_time * 483",
+            0
+          ],
+          "position": [
+            "2.7 * math.sin(query.life_time * 95 - 78)",
+            0,
+            "2.7 * math.cos(query.life_time * 80 - 78)"
+          ]
+        },
+        "anel4": {
+          "rotation": [
+            0,
+            "query.life_time * 334",
+            0
+          ],
+          "position": [
+            "3.6 * math.sin(query.life_time * 95 - 104)",
+            0,
+            "3.6 * math.cos(query.life_time * 80 - 104)"
+          ]
+        },
+        "anel4_dentro": {
+          "rotation": [
+            0,
+            "query.life_time * 451",
+            0
+          ],
+          "position": [
+            "3.6 * math.sin(query.life_time * 95 - 104)",
+            0,
+            "3.6 * math.cos(query.life_time * 80 - 104)"
+          ]
+        },
+        "anel5": {
+          "rotation": [
+            0,
+            "query.life_time * 310",
+            0
+          ],
+          "position": [
+            "4.5 * math.sin(query.life_time * 95 - 130)",
+            0,
+            "4.5 * math.cos(query.life_time * 80 - 130)"
+          ]
+        },
+        "anel5_dentro": {
+          "rotation": [
+            0,
+            "query.life_time * 418",
+            0
+          ],
+          "position": [
+            "4.5 * math.sin(query.life_time * 95 - 130)",
+            0,
+            "4.5 * math.cos(query.life_time * 80 - 130)"
+          ]
+        },
+        "anel6": {
+          "rotation": [
+            0,
+            "query.life_time * 286",
+            0
+          ],
+          "position": [
+            "5.4 * math.sin(query.life_time * 95 - 156)",
+            0,
+            "5.4 * math.cos(query.life_time * 80 - 156)"
+          ]
+        },
+        "anel6_dentro": {
+          "rotation": [
+            0,
+            "query.life_time * 386",
+            0
+          ],
+          "position": [
+            "5.4 * math.sin(query.life_time * 95 - 156)",
+            0,
+            "5.4 * math.cos(query.life_time * 80 - 156)"
+          ]
+        },
+        "anel7": {
+          "rotation": [
+            0,
+            "query.life_time * 262",
+            0
+          ],
+          "position": [
+            "6.3 * math.sin(query.life_time * 95 - 182)",
+            0,
+            "6.3 * math.cos(query.life_time * 80 - 182)"
+          ]
+        },
+        "anel7_dentro": {
+          "rotation": [
+            0,
+            "query.life_time * 354",
+            0
+          ],
+          "position": [
+            "6.3 * math.sin(query.life_time * 95 - 182)",
+            0,
+            "6.3 * math.cos(query.life_time * 80 - 182)"
+          ]
+        },
+        "anel8": {
+          "rotation": [
+            0,
+            "query.life_time * 238",
+            0
+          ],
+          "position": [
+            "7.2 * math.sin(query.life_time * 95 - 208)",
+            0,
+            "7.2 * math.cos(query.life_time * 80 - 208)"
+          ]
+        },
+        "anel8_dentro": {
+          "rotation": [
+            0,
+            "query.life_time * 321",
+            0
+          ],
+          "position": [
+            "7.2 * math.sin(query.life_time * 95 - 208)",
+            0,
+            "7.2 * math.cos(query.life_time * 80 - 208)"
+          ]
+        },
+        "anel9": {
+          "rotation": [
+            0,
+            "query.life_time * 214",
+            0
+          ],
+          "position": [
+            "8.1 * math.sin(query.life_time * 95 - 234)",
+            0,
+            "8.1 * math.cos(query.life_time * 80 - 234)"
+          ]
+        },
+        "anel9_dentro": {
+          "rotation": [
+            0,
+            "query.life_time * 289",
+            0
+          ],
+          "position": [
+            "8.1 * math.sin(query.life_time * 95 - 234)",
+            0,
+            "8.1 * math.cos(query.life_time * 80 - 234)"
+          ]
+        }
+      }
+    }
+  }
+}

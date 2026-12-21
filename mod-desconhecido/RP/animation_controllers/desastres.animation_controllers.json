@@ -1,0 +1,32 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.desconhecido_meteoro.fogo": {
+      "initial_state": "voando",
+      "states": {
+        "voando": {
+          "particle_effects": [
+            {
+              "effect": "rastro"
+            },
+            {
+              "effect": "fumaca"
+            }
+          ]
+        }
+      }
+    },
+    "controller.animation.desconhecido_tornado.poeira": {
+      "initial_state": "voando",
+      "states": {
+        "voando": {
+          "particle_effects": [
+            {
+              "effect": "poeira"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

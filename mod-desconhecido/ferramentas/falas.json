@@ -1,5 +1,5 @@
 {
-  "_comentario": "Roteiro do Desconhecido. O texto daqui aparece no chat e é o mesmo que a voz fala. 'voz' escolhe o jeito de falar: normal, bravo ou monstro.",
+  "_comentario": "Roteiro do Desconhecido. O texto daqui aparece no chat e é o mesmo que a voz fala. 'voz' escolhe o jeito de falar: normal, bravo ou monstro. 'leitura' é como se escreve do jeito que se fala, pra palavra em inglês sair certa.",
   "falas": {
     "ola":               { "voz": "normal",  "ritmo": 1.12, "texto": "Olá, prazer! Sou Desconhecido. Qual seu nome?" },
     "nome_lindo":        { "voz": "normal",  "texto": "Nossa! Esse nome é lindo!" },
@@ -40,6 +40,26 @@
     "conversa_elogio":   { "voz": "normal",  "texto": "Valeu! Você também é." },
     "conversa_desculpa": { "voz": "normal",  "texto": "Tá bom. Mas eu não esqueci, hein!" },
     "conversa_entendi":  { "voz": "normal",  "texto": "Ah, entendi." },
-    "conversa_serio":    { "voz": "normal",  "texto": "Sério? Que interessante!" }
+    "conversa_serio":    { "voz": "normal",  "texto": "Sério? Que interessante!" },
+
+    "ilha_vamos":        { "voz": "normal",  "ritmo": 1.1, "texto": "Bora! Eu vou com você!" },
+    "ilha_chegou":       { "voz": "normal",  "leitura": "Bem-vindo ao Néturau Dizáster! Tenta sobreviver!", "texto": "Bem-vindo ao Natural Disaster! Tenta sobreviver!" },
+    "ilha_criador":      { "voz": "normal",  "texto": "Olha só, criador! Essa ilha é toda sua!" },
+    "ilha_comeca":       { "voz": "normal",  "texto": "Se prepara! Vai começar!" },
+
+    "desastre_meteoros": { "voz": "bravo",   "ritmo": 1.15, "texto": "Chuva de meteoros! Olha pro céu!" },
+    "desastre_enchente": { "voz": "bravo",   "texto": "Enchente! Sobe pro lugar mais alto!" },
+    "desastre_terremoto":{ "voz": "bravo",   "texto": "Terremoto! Sai de perto da casa!" },
+    "desastre_tornado":  { "voz": "bravo",   "texto": "Tornado! Corre pra longe dele!" },
+    "desastre_raios":    { "voz": "bravo",   "texto": "Tempestade de raios! Entra na casa!" },
+    "desastre_acida":    { "voz": "bravo",   "texto": "Chuva ácida! Se esconde da chuva!" },
+    "desastre_nevasca":  { "voz": "bravo",   "texto": "Nevasca! Entra na casa ou você congela!" },
+    "desastre_tsunami":  { "voz": "bravo",   "texto": "Tsunami! Corre pro telhado!" },
+
+    "ilha_ganhou_1":     { "voz": "normal",  "texto": "Boa! Você sobreviveu!" },
+    "ilha_ganhou_2":     { "voz": "normal",  "texto": "Caraca! Você manda muito bem!" },
+    "ilha_perdeu_1":     { "voz": "normal",  "texto": "Ih, não foi dessa vez!" },
+    "ilha_perdeu_2":     { "voz": "normal",  "texto": "Quase! Na próxima você consegue!" },
+    "ilha_voltar":       { "voz": "normal",  "texto": "Vamos voltar pro seu mundo!" }
   }
 }

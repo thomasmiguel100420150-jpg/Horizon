@@ -3,7 +3,8 @@ import { system } from "@minecraft/server";
 import { AVISOS, MONSTRO, NPC, RAIVA } from "./config.js";
 import { Entrada } from "./entrada.js";
 import * as janelas from "./janelas.js";
-import { distancia, estaVivo, lugarPerto, particulas, som, tenta, tremeTela } from "./mundo.js";
+import { distancia, estaVivo, lugarPerto, particulas, som, tenta, titulo, tremeTela } from "./mundo.js";
+import { dentro, noMar } from "./natural_disaster/arena.js";
 import { Perseguicao } from "./perseguicao.js";
 import { assunto, ehCriador, semCores, tiraNome } from "./textos.js";
 import { Voz } from "./voz.js";
@@ -54,7 +55,8 @@ export class Desconhecido {
   raiva = 0;
   /**
    * entrada → apresentacao → livre → transformando → monstro → pegou ou derrotado → livre
-   * @type {"entrada" | "apresentacao" | "livre" | "transformando" | "monstro" | "pegou" | "derrotado"}
+   * Quem toca no ícone passa por "viajando" e a apresentação acontece na ilha.
+   * @type {"entrada" | "viajando" | "apresentacao" | "livre" | "transformando" | "monstro" | "pegou" | "derrotado"}
    */
   fase = "entrada";
   /** Muda junto com a fase: é o que cancela o que estava combinado pra depois. */
@@ -70,6 +72,8 @@ export class Desconhecido {
   ocupado = false;
   deveDesculpa = false;
   gestos = 0;
+  /** Até que tick a barrinha de raiva fica na tela do jogador. */
+  barraAte = 0;
   /** Quem vai ser caçado. @type {Player | undefined} */
   alvo = undefined;
   /** @type {Perseguicao | undefined} */
@@ -78,10 +82,12 @@ export class Desconhecido {
   /**
    * @param {Player} jogador
    * @param {Map<string, Desconhecido>} todos o Desconhecido de cada jogador, pelo id do jogador
+   * @param {import("./natural_disaster/jogo.js").NaturalDisaster} ilha
    */
-  constructor(jogador, todos) {
+  constructor(jogador, todos, ilha) {
     this.jogador = jogador;
     this.todos = todos;
+    this.ilha = ilha;
     this.entrada = new Entrada(jogador);
     // o criador continua sendo o criador mesmo se fechar a pergunta sem responder
     this.criador = ehCriador(this.nomeDeAntes() ?? "");
@@ -92,7 +98,9 @@ export class Desconhecido {
     this.ticks++;
     if (this.npc?.isValid) this.voz.passo(this.npc);
     if (this.fase === "entrada") {
-      if (this.entrada.passo()) this.aparece();
+      const fim = this.entrada.passo();
+      if (fim === "tocou") this.vaiPraIlha();
+      else if (fim === "sumiu") this.aparece();
     } else if (this.fase === "transformando") {
       this.tremeDeRaiva();
     } else if (this.fase === "monstro") {
@@ -203,7 +211,8 @@ export class Desconhecido {
       return;
     }
     this.sumido = 0;
-    if (npc.dimension.id !== jogador.dimension.id || distancia(npc.location, jogador.location) > NPC.longe) {
+    const caiu = dentro(npc) && noMar(npc.location);
+    if (caiu || npc.dimension.id !== jogador.dimension.id || distancia(npc.location, jogador.location) > NPC.longe) {
       this.vemPraPerto();
     }
   }
@@ -284,7 +293,53 @@ export class Desconhecido {
     this.solta();
     if (primeira) {
       this.jogador.sendMessage("§7Chega perto dele e toca em §fFalar§7 pra conversar, trolar ou chamar de feio.");
+      if (this.ilha.tem(this.jogador)) this.daquiA(12, () => this.boasVindas());
     }
+  }
+
+  // ---------------------------------------------------------------- o Natural Disaster
+
+  /** Se já se apresentou: antes disso ninguém é mandado pra ilha. */
+  get apresentado() {
+    return !["entrada", "viajando", "apresentacao"].includes(this.fase);
+  }
+
+  /** O jogador quer ir pro Natural Disaster, e ele vai junto. */
+  vaiPraIlha() {
+    if (this.fase === "entrada") {
+      this.entrada.tira();
+      this.muda("viajando");
+      this.ilha.entra(this);
+    } else if (this.fase === "livre") {
+      const dura = this.fala("ilha_vamos", APRESENTACAO);
+      this.daquiA(dura + 4, () => this.ilha.entra(this));
+    }
+  }
+
+  chegouNaIlha() {
+    if (this.fase === "viajando") {
+      this.aparece();
+    } else {
+      this.vemPraPerto();
+      this.daquiA(15, () => this.boasVindas());
+    }
+  }
+
+  boasVindas() {
+    this.anuncia(this.criador ? "ilha_criador" : "ilha_chegou");
+  }
+
+  /** Voltaram pra casa. Se os dois ainda não se conheciam, é a hora. */
+  voltouDaIlha() {
+    if (this.fase === "viajando") this.daquiA(30, () => this.aparece());
+  }
+
+  /**
+   * Fala só pro jogador dele: na ilha tem um Desconhecido pra cada pessoa, e não é pra virar coral.
+   * @param {Fala} id
+   */
+  anuncia(id) {
+    if (this.fase === "livre" && this.npc?.isValid) this.voz.fala(this.npc, id, APRESENTACAO, [this.jogador]);
   }
 
   // ---------------------------------------------------------------- a conversa
@@ -314,7 +369,7 @@ export class Desconhecido {
   async atende(quem) {
     const dono = quem.id === this.jogador.id;
     const nome = dono ? this.nome : quem.name;
-    const escolha = await janelas.menu(quem, this.raiva, nome);
+    const escolha = await janelas.menu(quem, this.raiva, nome, this.ilha.tem(quem));
     if (escolha === "feio") {
       this.repete(quem, "Você é feio!");
       this.provoca(quem, "feio");
@@ -324,6 +379,10 @@ export class Desconhecido {
     } else if (escolha === "falar") {
       const frase = await janelas.conversa(quem);
       if (frase) this.responde(quem, frase);
+    } else if (escolha === "ilha") {
+      this.todos.get(quem.id)?.vaiPraIlha();
+    } else if (escolha === "volta") {
+      this.ilha.querSair(quem);
     } else if (escolha === "nome") {
       const resposta = await janelas.perguntaNome(quem, this.nomeDeAntes());
       if (resposta && assunto(resposta) !== "nada" && this.fase === "livre") this.ouveNome(resposta);
@@ -489,7 +548,10 @@ export class Desconhecido {
       npc.setProperty("desconhecido:raiva", raiva);
       npc.nameTag = this.fase === "monstro" ? "" : raiva > 0 ? `Desconhecido\n§cRaiva: ${raiva}%` : "Desconhecido";
     });
-    if (quem) tenta(() => quem.onScreenDisplay.setActionBar(janelas.barraDeRaiva(raiva)));
+    if (!quem) return;
+    tenta(() => quem.onScreenDisplay.setActionBar(janelas.barraDeRaiva(raiva)));
+    const dele = this.todos.get(quem.id);
+    if (dele) dele.barraAte = system.currentTick + 40;
   }
 
   /**
@@ -563,9 +625,7 @@ export class Desconhecido {
     som(dimensao, "mob.ravager.roar", onde, 1.5, 0.7);
     som(dimensao, "mob.enderdragon.growl", onde, 1, 0.8);
     tremeTela(alvo, 1.2, 2);
-    tenta(() =>
-      alvo.onScreenDisplay.setTitle("§4§lCORRE!", { fadeInDuration: 2, stayDuration: 34, fadeOutDuration: 10 }),
-    );
+    titulo(alvo, "§4§lCORRE!", 34);
     this.daquiA(MONSTRO.vantagemInicial, () => {
       if (!alvo.isValid) {
         this.desiste();
@@ -591,9 +651,7 @@ export class Desconhecido {
     tremeTela(alvo, 1.8, 0.8);
     tenta(() => alvo.addEffect("minecraft:blindness", 50, { showParticles: false }));
     tenta(() => alvo.applyKnockback({ x: ((ate.x - de.x) / longe) * 1.6, z: ((ate.z - de.z) / longe) * 1.6 }, 0.5));
-    tenta(() =>
-      alvo.onScreenDisplay.setTitle("§4§lTE PEGUEI!", { fadeInDuration: 0, stayDuration: 30, fadeOutDuration: 10 }),
-    );
+    titulo(alvo, "§4§lTE PEGUEI!", 30);
     this.pegou();
   }
 

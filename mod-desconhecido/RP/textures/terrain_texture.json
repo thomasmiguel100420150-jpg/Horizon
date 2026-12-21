@@ -1,0 +1,26 @@
+{
+  "resource_pack_name": "desconhecido",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "desconhecido_grama": {
+      "textures": "textures/blocks/desconhecido/grama"
+    },
+    "desconhecido_terra": {
+      "textures": "textures/blocks/desconhecido/terra"
+    },
+    "desconhecido_fundo_do_mar": {
+      "textures": "textures/blocks/desconhecido/fundo_do_mar"
+    },
+    "desconhecido_parede_verde": {
+      "textures": "textures/blocks/desconhecido/parede_verde"
+    },
+    "desconhecido_parede_cinza": {
+      "textures": "textures/blocks/desconhecido/parede_cinza"
+    },
+    "desconhecido_tijolo": {
+      "textures": "textures/blocks/desconhecido/tijolo"
+    }
+  }
+}

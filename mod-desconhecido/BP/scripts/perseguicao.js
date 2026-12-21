@@ -2,6 +2,7 @@
 import { Difficulty, EntityDamageCause, GameMode, world } from "@minecraft/server";
 import { MONSTRO } from "./config.js";
 import { distancia, distanciaPlana, estaVivo, limita, lugarPerto, particulas, som, tenta } from "./mundo.js";
+import { dentro } from "./natural_disaster/arena.js";
 
 /**
  * @typedef {import("@minecraft/server").Entity} Entity
@@ -18,11 +19,11 @@ const POR_TICK = 1 / 20;
 const ALCANCE = 1.9;
 
 /**
- * No criativo e no pacífico o monstro não consegue machucar: ali ele pega no susto.
+ * No criativo, no pacífico e na ilha o monstro não consegue machucar: ali ele pega no susto.
  * @param {Player} jogador
  */
 const naoMachuca = (jogador) =>
-  jogador.getGameMode() === GameMode.Creative || world.getDifficulty() === Difficulty.Peaceful;
+  jogador.getGameMode() === GameMode.Creative || world.getDifficulty() === Difficulty.Peaceful || dentro(jogador);
 
 export class Perseguicao {
   ticks = 0;

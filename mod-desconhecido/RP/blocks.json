@@ -1,0 +1,25 @@
+{
+  "format_version": [
+    1,
+    1,
+    0
+  ],
+  "desconhecido:grama": {
+    "sound": "grass"
+  },
+  "desconhecido:terra": {
+    "sound": "stone"
+  },
+  "desconhecido:fundo_do_mar": {
+    "sound": "stone"
+  },
+  "desconhecido:parede_verde": {
+    "sound": "stone"
+  },
+  "desconhecido:parede_cinza": {
+    "sound": "stone"
+  },
+  "desconhecido:tijolo": {
+    "sound": "stone"
+  }
+}

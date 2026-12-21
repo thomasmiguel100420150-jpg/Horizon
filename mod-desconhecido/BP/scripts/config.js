@@ -24,9 +24,26 @@ export const AVISOS = [
 export const ENTRADA = {
   esperaMinima: 50,
   esperaMaxima: 110,
-  /** Tem que bater com a animação do ícone, que dura 3 segundos. */
-  duracaoIcone: 60,
+  /** O ícone espera 10 segundos alguém tocar nele. Tem que bater com a animação dele. */
+  duracaoIcone: 200,
   distancia: 2.8,
+  /** Quem anda mais que isso não quer ir: o ícone para de ir atrás. */
+  desistencia: 4,
+};
+
+/** O Natural Disaster. O que cada desastre faz está em natural_disaster/desastres.js. */
+export const ILHA = {
+  /** Quanto tempo o mapa tem pra abrir antes de desistir da viagem. */
+  paciencia: 900,
+  /** Na torre, antes de cada rodada. */
+  espera: 200,
+  /** Já na ilha, sem saber qual vai ser o desastre. */
+  suspense: 140,
+  desastre: 800,
+  /** Comemorando, antes de voltar pra torre. */
+  festa: 90,
+  /** Quanto da vida (que vai até 100) volta por segundo pra quem não está se machucando. */
+  cura: 1,
 };
 
 export const NPC = {

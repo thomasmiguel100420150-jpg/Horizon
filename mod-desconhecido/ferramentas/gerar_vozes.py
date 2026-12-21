@@ -84,7 +84,7 @@ def grava(modelo: str, falas: dict, semente: int) -> dict:
         partes = []
         jeito = dict(JEITO[fala["voz"]])
         jeito["length_scale"] *= fala.get("ritmo", 1)  # "ritmo" maior que 1 = fala mais devagar
-        for pedaco in voz.synthesize(fala["texto"], SynthesisConfig(**jeito)):
+        for pedaco in voz.synthesize(fala.get("leitura", fala["texto"]), SynthesisConfig(**jeito)):
             if partes:
                 partes.append(np.zeros(int(pedaco.sample_rate * 0.16), dtype=np.float32))
             partes.append(pedaco.audio_float_array.astype(np.float32))

@@ -1,0 +1,35 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.desconhecido.meteoro",
+        "texture_width": 256,
+        "texture_height": 256,
+        "visible_bounds_width": 5,
+        "visible_bounds_height": 5,
+        "visible_bounds_offset": [0, 1, 0]
+      },
+      "bones": [
+        {"name": "root", "pivot": [0, 0, 0]},
+        {
+          "name": "pedra",
+          "parent": "root",
+          "pivot": [0, 16, 0],
+          "cubes": [
+            {"origin": [-6, 10, -16], "size": [12, 12, 32], "uv": {"north": {"uv": [27, 167], "uv_size": [15, 15]}, "south": {"uv": [44, 167], "uv_size": [15, 15]}, "east": {"uv": [139, 107], "uv_size": [40, 15]}, "west": {"uv": [181, 107], "uv_size": [40, 15]}, "up": {"uv": [1, 1], "uv_size": [15, 40]}, "down": {"uv": [18, 1], "uv_size": [15, 40]}}},
+            {"origin": [-6, 6.5, -13.5], "size": [12, 19, 27], "uv": {"north": {"uv": [37, 107], "uv_size": [15, 24]}, "south": {"uv": [54, 107], "uv_size": [15, 24]}, "east": {"uv": [57, 79], "uv_size": [34, 24]}, "west": {"uv": [93, 79], "uv_size": [34, 24]}, "up": {"uv": [27, 43], "uv_size": [15, 34]}, "down": {"uv": [44, 43], "uv_size": [15, 34]}}},
+            {"origin": [-6, 2.5, -9.5], "size": [12, 27, 19], "uv": {"north": {"uv": [61, 43], "uv_size": [15, 34]}, "south": {"uv": [78, 43], "uv_size": [15, 34]}, "east": {"uv": [103, 1], "uv_size": [24, 34]}, "west": {"uv": [129, 1], "uv_size": [24, 34]}, "up": {"uv": [71, 107], "uv_size": [15, 24]}, "down": {"uv": [88, 107], "uv_size": [15, 24]}}},
+            {"origin": [-6, 0, -6], "size": [12, 32, 12], "uv": {"north": {"uv": [35, 1], "uv_size": [15, 40]}, "south": {"uv": [52, 1], "uv_size": [15, 40]}, "east": {"uv": [69, 1], "uv_size": [15, 40]}, "west": {"uv": [86, 1], "uv_size": [15, 40]}, "up": {"uv": [61, 167], "uv_size": [15, 15]}, "down": {"uv": [78, 167], "uv_size": [15, 15]}}},
+            {"origin": [-9.5, 10, -13.5], "size": [19, 12, 27], "uv": {"north": {"uv": [145, 150], "uv_size": [24, 15]}, "south": {"uv": [171, 150], "uv_size": [24, 15]}, "east": {"uv": [169, 133], "uv_size": [34, 15]}, "west": {"uv": [205, 133], "uv_size": [34, 15]}, "up": {"uv": [155, 1], "uv_size": [24, 34]}, "down": {"uv": [181, 1], "uv_size": [24, 34]}}},
+            {"origin": [-9.5, 2.5, -6], "size": [19, 27, 12], "uv": {"north": {"uv": [207, 1], "uv_size": [24, 34]}, "south": {"uv": [1, 43], "uv_size": [24, 34]}, "east": {"uv": [95, 43], "uv_size": [15, 34]}, "west": {"uv": [112, 43], "uv_size": [15, 34]}, "up": {"uv": [197, 150], "uv_size": [24, 15]}, "down": {"uv": [223, 150], "uv_size": [24, 15]}}},
+            {"origin": [-10.5, 5.5, -10.5], "size": [21, 21, 21], "uv": {"north": {"uv": [129, 43], "uv_size": [26, 26]}, "south": {"uv": [157, 43], "uv_size": [26, 26]}, "east": {"uv": [185, 43], "uv_size": [26, 26]}, "west": {"uv": [213, 43], "uv_size": [26, 26]}, "up": {"uv": [1, 79], "uv_size": [26, 26]}, "down": {"uv": [29, 79], "uv_size": [26, 26]}}},
+            {"origin": [-13.5, 10, -9.5], "size": [27, 12, 19], "uv": {"north": {"uv": [1, 150], "uv_size": [34, 15]}, "south": {"uv": [37, 150], "uv_size": [34, 15]}, "east": {"uv": [223, 107], "uv_size": [24, 15]}, "west": {"uv": [1, 167], "uv_size": [24, 15]}, "up": {"uv": [129, 79], "uv_size": [34, 24]}, "down": {"uv": [165, 79], "uv_size": [34, 24]}}},
+            {"origin": [-13.5, 6.5, -6], "size": [27, 19, 12], "uv": {"north": {"uv": [201, 79], "uv_size": [34, 24]}, "south": {"uv": [1, 107], "uv_size": [34, 24]}, "east": {"uv": [105, 107], "uv_size": [15, 24]}, "west": {"uv": [122, 107], "uv_size": [15, 24]}, "up": {"uv": [73, 150], "uv_size": [34, 15]}, "down": {"uv": [109, 150], "uv_size": [34, 15]}}},
+            {"origin": [-16, 10, -6], "size": [32, 12, 12], "uv": {"north": {"uv": [1, 133], "uv_size": [40, 15]}, "south": {"uv": [43, 133], "uv_size": [40, 15]}, "east": {"uv": [95, 167], "uv_size": [15, 15]}, "west": {"uv": [112, 167], "uv_size": [15, 15]}, "up": {"uv": [85, 133], "uv_size": [40, 15]}, "down": {"uv": [127, 133], "uv_size": [40, 15]}}}
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "desconhecido:tornado",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/desconhecido/tornado"
+      },
+      "geometry": {
+        "default": "geometry.desconhecido.tornado"
+      },
+      "scripts": {
+        "animate": [
+          "girar",
+          "poeira"
+        ]
+      },
+      "animations": {
+        "girar": "animation.desconhecido_tornado.gira",
+        "poeira": "controller.animation.desconhecido_tornado.poeira"
+      },
+      "particle_effects": {
+        "poeira": "desconhecido:redemoinho"
+      },
+      "render_controllers": [
+        "controller.render.desconhecido.vento"
+      ]
+    }
+  }
+}

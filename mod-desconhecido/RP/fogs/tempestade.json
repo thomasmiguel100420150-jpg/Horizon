@@ -1,0 +1,28 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "desconhecido:tempestade"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 14,
+        "fog_end": 82,
+        "fog_color": "#46515F",
+        "render_distance_type": "fixed"
+      },
+      "weather": {
+        "fog_start": 14,
+        "fog_end": 82,
+        "fog_color": "#46515F",
+        "render_distance_type": "fixed"
+      },
+      "water": {
+        "fog_start": 0,
+        "fog_end": 32,
+        "fog_color": "#1F6FC4",
+        "render_distance_type": "fixed"
+      }
+    }
+  }
+}

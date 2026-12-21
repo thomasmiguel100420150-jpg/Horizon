@@ -66,6 +66,17 @@
         "Texture.default"
       ],
       "ignore_lighting": true
+    },
+    "controller.render.desconhecido.vento": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
     }
   }
 }

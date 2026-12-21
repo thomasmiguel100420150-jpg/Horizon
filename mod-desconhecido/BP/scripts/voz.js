@@ -6,6 +6,7 @@ import { tenta } from "./mundo.js";
 
 /**
  * @typedef {import("@minecraft/server").Entity} Entity
+ * @typedef {import("@minecraft/server").Player} Player
  * @typedef {keyof typeof FALAS} Fala
  */
 
@@ -23,15 +24,17 @@ export class Voz {
    * @param {Entity} npc
    * @param {Fala} id
    * @param {number} importancia
+   * @param {Player[]} [ouvintes] sem isso, todo mundo que estiver perto ouve
    * @returns quantos ticks a fala dura, ou 0 se não falou
    */
-  fala(npc, id, importancia) {
+  fala(npc, id, importancia, ouvintes) {
     if (this.atual && (importancia === 0 || importancia < this.atual.importancia)) return 0;
     this.para(npc);
     const { texto, segundos } = FALAS[id];
     const duracao = Math.ceil(segundos * 20);
     const boca = npc.getHeadLocation();
-    for (const jogador of npc.dimension.getPlayers({ location: npc.location, maxDistance: NPC.alcanceVoz })) {
+    ouvintes ??= npc.dimension.getPlayers({ location: npc.location, maxDistance: NPC.alcanceVoz });
+    for (const jogador of ouvintes) {
       jogador.playSound(`desconhecido.${id}`, { location: boca });
       jogador.sendMessage(`§e<Desconhecido>§r ${texto}`);
     }

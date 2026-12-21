@@ -1,12 +1,17 @@
 // Liga tudo: cria um Desconhecido pra cada jogador e conta pra ele o que acontece no mundo.
 import { EntityDamageCause, EntityInitializationCause, Player, system, world } from "@minecraft/server";
 import { ITENS_TROLAGEM, NPC, PROJETEIS_QUE_BATEM } from "./config.js";
-import { distancia, tenta } from "./mundo.js";
+import { ICONE } from "./entrada.js";
+import { distancia, reclama, tenta } from "./mundo.js";
+import { dentro, desliga } from "./natural_disaster/arena.js";
+import { NaturalDisaster, SAIDA, voltaPraCasa } from "./natural_disaster/jogo.js";
 import { ALVO } from "./perseguicao.js";
 import { corpos, Desconhecido, TIPO } from "./personagem.js";
 
 /** @type {Map<string, Desconhecido>} */
 const todos = new Map();
+
+const ilha = new NaturalDisaster();
 
 /** @typedef {import("@minecraft/server").Entity} Entity */
 
@@ -16,23 +21,32 @@ const doCorpo = (entidade) => [...todos.values()].find((um) => um.npc?.id === en
 /** @param {Player} jogador */
 function chegou(jogador) {
   todos.get(jogador.id)?.encerra();
+  ilha.sumiu(jogador.id);
   tenta(() => jogador.removeTag(ALVO));
-  todos.set(jogador.id, new Desconhecido(jogador, todos));
+  // quem saiu do mundo no meio do Natural Disaster acorda em casa
+  tenta(() => voltaPraCasa(jogador));
+  todos.set(jogador.id, new Desconhecido(jogador, todos, ilha));
 }
 
 world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
-  if (initialSpawn || !todos.has(player.id)) chegou(player);
-  else todos.get(player.id)?.renasceu();
+  if (initialSpawn || !todos.has(player.id)) {
+    chegou(player);
+  } else {
+    ilha.renasceu(player);
+    todos.get(player.id)?.renasceu();
+  }
 });
 
 // quem já estava no mundo quando os scripts ligaram (depois de um /reload, por exemplo)
 world.afterEvents.worldLoad.subscribe(() => {
+  desliga();
   for (const jogador of world.getAllPlayers()) if (!todos.has(jogador.id)) chegou(jogador);
 });
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   todos.get(playerId)?.encerra();
   todos.delete(playerId);
+  ilha.sumiu(playerId);
 });
 
 system.runInterval(() => {
@@ -41,16 +55,27 @@ system.runInterval(() => {
     try {
       um.passo();
     } catch (erro) {
-      console.warn(`[Desconhecido] ${erro} ${erro instanceof Error ? erro.stack : ""}`);
+      reclama(erro);
     }
   }
+  ilha.passo();
+});
+
+// /scriptevent desconhecido:desastre tornado: escolhe o próximo desastre
+system.afterEvents.scriptEventReceive.subscribe(({ message }) => ilha.escolheProximo(message.trim()), {
+  namespaces: ["desconhecido"],
 });
 
 // ---------------------------------------------------------------- conversa
 
 /** @param {{ player: Player, target: Entity }} evento */
 function tocou({ player, target }) {
-  if (target.typeId === TIPO) system.run(() => doCorpo(target)?.toque(player));
+  system.run(() => {
+    if (!target.isValid) return;
+    if (target.typeId === TIPO) doCorpo(target)?.toque(player);
+    else if (target.typeId === ICONE) todos.get(player.id)?.entrada.toque(target);
+    else if (target.typeId === SAIDA) ilha.querSair(player);
+  });
 }
 // o "before" avisa mesmo quando o jogo não considera que houve interação; o toque() ignora o aviso repetido
 world.beforeEvents.playerInteractWithEntity.subscribe(tocou);
@@ -60,7 +85,10 @@ world.afterEvents.playerInteractWithEntity.subscribe(tocou);
 
 world.afterEvents.entityHitEntity.subscribe(({ damagingEntity, hitEntity }) => {
   if (damagingEntity.typeId === TIPO) doCorpo(damagingEntity)?.cacada?.golpeou();
-  else if (hitEntity.typeId === TIPO && damagingEntity instanceof Player) doCorpo(hitEntity)?.bateu(damagingEntity);
+  else if (!(damagingEntity instanceof Player)) return;
+  else if (hitEntity.typeId === TIPO) doCorpo(hitEntity)?.bateu(damagingEntity);
+  // no ícone, bater vale igual a tocar
+  else tocou({ player: damagingEntity, target: hitEntity });
 });
 
 world.afterEvents.projectileHitEntity.subscribe((evento) => {
@@ -97,7 +125,8 @@ world.afterEvents.entityHurt.subscribe(
     if (!dele) return;
     const { cause, damagingEntity } = damageSource;
     dele.machucou(cause);
-    if (!ARMADILHAS.includes(cause)) return;
+    // na ilha a culpa é do desastre
+    if (!ARMADILHAS.includes(cause) || dentro(hurtEntity)) return;
     if (damagingEntity instanceof Player) dele.trolou(damagingEntity);
     else if (!damagingEntity || COISAS.includes(damagingEntity.typeId)) dele.trolou(dele.jogador);
   },

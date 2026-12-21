@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "desconhecido:parede_cinza",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "desconhecido_parede_cinza",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:map_color": "#C4CAD4"
+    }
+  }
+}

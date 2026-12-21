@@ -1,0 +1,17 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.desconhecido_meteoro.gira": {
+      "loop": true,
+      "bones": {
+        "pedra": {
+          "rotation": [
+            "query.life_time * 210",
+            "query.life_time * 130",
+            0
+          ]
+        }
+      }
+    }
+  }
+}

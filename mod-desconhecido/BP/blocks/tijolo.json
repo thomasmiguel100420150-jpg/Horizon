@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "desconhecido:tijolo",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "desconhecido_tijolo",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:map_color": "#8E3432"
+    }
+  }
+}

@@ -32,6 +32,23 @@
     "desconhecido.conversa_elogio": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/conversa_elogio", "load_on_low_memory": true}]},
     "desconhecido.conversa_desculpa": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/conversa_desculpa", "load_on_low_memory": true}]},
     "desconhecido.conversa_entendi": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/conversa_entendi", "load_on_low_memory": true}]},
-    "desconhecido.conversa_serio": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/conversa_serio", "load_on_low_memory": true}]}
+    "desconhecido.conversa_serio": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/conversa_serio", "load_on_low_memory": true}]},
+    "desconhecido.ilha_vamos": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/ilha_vamos", "load_on_low_memory": true}]},
+    "desconhecido.ilha_chegou": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/ilha_chegou", "load_on_low_memory": true}]},
+    "desconhecido.ilha_criador": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/ilha_criador", "load_on_low_memory": true}]},
+    "desconhecido.ilha_comeca": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/ilha_comeca", "load_on_low_memory": true}]},
+    "desconhecido.desastre_meteoros": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/desastre_meteoros", "load_on_low_memory": true}]},
+    "desconhecido.desastre_enchente": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/desastre_enchente", "load_on_low_memory": true}]},
+    "desconhecido.desastre_terremoto": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/desastre_terremoto", "load_on_low_memory": true}]},
+    "desconhecido.desastre_tornado": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/desastre_tornado", "load_on_low_memory": true}]},
+    "desconhecido.desastre_raios": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/desastre_raios", "load_on_low_memory": true}]},
+    "desconhecido.desastre_acida": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/desastre_acida", "load_on_low_memory": true}]},
+    "desconhecido.desastre_nevasca": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/desastre_nevasca", "load_on_low_memory": true}]},
+    "desconhecido.desastre_tsunami": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/desastre_tsunami", "load_on_low_memory": true}]},
+    "desconhecido.ilha_ganhou_1": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/ilha_ganhou_1", "load_on_low_memory": true}]},
+    "desconhecido.ilha_ganhou_2": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/ilha_ganhou_2", "load_on_low_memory": true}]},
+    "desconhecido.ilha_perdeu_1": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/ilha_perdeu_1", "load_on_low_memory": true}]},
+    "desconhecido.ilha_perdeu_2": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/ilha_perdeu_2", "load_on_low_memory": true}]},
+    "desconhecido.ilha_voltar": {"category": "neutral", "min_distance": 6.0, "max_distance": 48.0, "sounds": [{"name": "sounds/desconhecido/ilha_voltar", "load_on_low_memory": true}]}
   }
 }

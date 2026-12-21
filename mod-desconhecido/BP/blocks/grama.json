@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "desconhecido:grama",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "desconhecido_grama",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:map_color": "#26B25C",
+      "minecraft:light_emission": 15
+    }
+  }
+}

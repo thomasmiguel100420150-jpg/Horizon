@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:block": {
+    "description": {
+      "identifier": "desconhecido:fundo_do_mar",
+      "menu_category": {
+        "category": "none"
+      }
+    },
+    "components": {
+      "minecraft:geometry": "minecraft:geometry.full_block",
+      "minecraft:material_instances": {
+        "*": {
+          "texture": "desconhecido_fundo_do_mar",
+          "render_method": "opaque"
+        }
+      },
+      "minecraft:map_color": "#1668C4",
+      "minecraft:light_emission": 15
+    }
+  }
+}

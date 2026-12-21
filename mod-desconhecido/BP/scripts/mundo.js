@@ -34,6 +34,11 @@ export function tenta(acao) {
   }
 }
 
+/** Erro no script vai pro registro do jogo, e o resto continua. @param {unknown} erro */
+export function reclama(erro) {
+  console.warn(`[Desconhecido] ${erro} ${erro instanceof Error ? erro.stack : ""}`);
+}
+
 /** @param {Player} jogador */
 export function estaVivo(jogador) {
   return jogador.isValid && (jogador.getComponent("minecraft:health")?.currentValue ?? 0) > 0;
@@ -165,4 +170,36 @@ export function som(dimensao, nome, onde, volume = 1, tom = 1) {
  */
 export function tremeTela(jogador, forca, segundos) {
   tenta(() => jogador.runCommand(`camerashake add @s ${forca.toFixed(2)} ${segundos} positional`));
+}
+
+/**
+ * Letras grandes no meio da tela.
+ * @param {Player} jogador
+ * @param {string} texto
+ * @param {number} ticks
+ * @param {string} [embaixo]
+ */
+export function titulo(jogador, texto, ticks, embaixo) {
+  tenta(() =>
+    jogador.onScreenDisplay.setTitle(texto, {
+      fadeInDuration: 2,
+      stayDuration: ticks,
+      fadeOutDuration: 10,
+      subtitle: embaixo,
+    }),
+  );
+}
+
+/**
+ * Deixa a tela toda preta e depois clareia. Chamando de novo no meio, ela continua preta.
+ * @param {Player} jogador
+ * @param {number} entra segundos até ficar preta
+ * @param {number} segura
+ * @param {number} sai
+ */
+export function escurece(jogador, entra, segura, sai = 0.8) {
+  tenta(() => jogador.camera.fade({
+    fadeColor: { red: 0, green: 0, blue: 0 },
+    fadeTime: { fadeInTime: entra, holdTime: segura, fadeOutTime: sai },
+  }));
 }
