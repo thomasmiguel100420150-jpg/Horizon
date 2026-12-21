@@ -1,0 +1,29 @@
+{
+  "format_version": "1.12.0",
+  "minecraft:geometry": [
+    {
+      "description": {
+        "identifier": "geometry.desconhecido.icone",
+        "texture_width": 256,
+        "texture_height": 256,
+        "visible_bounds_width": 3,
+        "visible_bounds_height": 4,
+        "visible_bounds_offset": [0, 1, 0]
+      },
+      "bones": [
+        {"name": "root", "pivot": [0, 0, 0]},
+        {"name": "icone", "parent": "root", "pivot": [0, 16, 0]},
+        {
+          "name": "inclinado",
+          "parent": "icone",
+          "pivot": [0, 16, 0],
+          "rotation": [0, 0, 15.1],
+          "cubes": [
+            {"origin": [-10, 6, -2.2], "size": [20, 20, 4.4], "uv": {"north": {"uv": [1, 1], "uv_size": [160, 160]}, "south": {"uv": [1, 1], "uv_size": [160, 160]}, "east": {"uv": [163, 1], "uv_size": [35, 160]}, "west": {"uv": [163, 1], "uv_size": [35, 160]}, "up": {"uv": [1, 163], "uv_size": [160, 35]}, "down": {"uv": [1, 200], "uv_size": [160, 35]}}},
+            {"origin": [-2.8, 13.2, -2.2], "size": [5.6, 5.6, 4.4], "uv": {"up": {"uv": [163, 163], "uv_size": [45, 35]}, "down": {"uv": [210, 163], "uv_size": [45, 35]}, "east": {"uv": [200, 1], "uv_size": [35, 45]}, "west": {"uv": [200, 1], "uv_size": [35, 45]}}}
+          ]
+        }
+      ]
+    }
+  ]
+}

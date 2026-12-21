@@ -1,0 +1,45 @@
+{
+  "_comentario": "Roteiro do Desconhecido. O texto daqui aparece no chat e é o mesmo que a voz fala. 'voz' escolhe o jeito de falar: normal, bravo ou monstro.",
+  "falas": {
+    "ola":               { "voz": "normal",  "ritmo": 1.12, "texto": "Olá, prazer! Sou Desconhecido. Qual seu nome?" },
+    "nome_lindo":        { "voz": "normal",  "texto": "Nossa! Esse nome é lindo!" },
+    "thomas":            { "voz": "normal",  "ritmo": 1.18, "texto": "Thomas? Meu criador?" },
+    "sem_nome":          { "voz": "normal",  "texto": "Não vai me dizer seu nome?" },
+
+    "bater_1":           { "voz": "bravo",   "texto": "Ai! Isso dói!" },
+    "bater_2":           { "voz": "bravo",   "texto": "Ei! Para de me bater!" },
+    "bater_3":           { "voz": "bravo",   "texto": "Por que você tá me batendo?" },
+
+    "trolar_1":          { "voz": "bravo",   "texto": "Para de me trolar!" },
+    "trolar_2":          { "voz": "bravo",   "texto": "Isso não tem graça nenhuma!" },
+    "trolar_3":          { "voz": "normal",  "texto": "Você tá me zoando, né?" },
+
+    "feio_1":            { "voz": "normal",  "texto": "Feio? Eu sou feio?" },
+    "feio_2":            { "voz": "bravo",   "texto": "Você me chamou de feio de novo?" },
+    "feio_3":            { "voz": "bravo",   "texto": "Retira o que você disse!" },
+
+    "aviso_50":          { "voz": "bravo",   "texto": "Eu tô começando a ficar bravo." },
+    "aviso_75":          { "voz": "bravo",   "texto": "Eu tô muito bravo! Último aviso!" },
+    "limite":            { "voz": "bravo",   "texto": "Chega! Agora você vai ver!" },
+
+    "monstro_corre":     { "voz": "monstro", "texto": "Não adianta correr!" },
+    "monstro_rapido":    { "voz": "monstro", "texto": "Eu sou mais rápido que você!" },
+    "monstro_vendo":     { "voz": "monstro", "texto": "Eu tô te vendo!" },
+    "monstro_pegou":     { "voz": "monstro", "texto": "Eu avisei pra não me deixar bravo!" },
+
+    "calmo":             { "voz": "normal",  "texto": "Acho que eu exagerei. Vamos começar de novo?" },
+    "derrotado":         { "voz": "normal",  "texto": "Tá bom, tá bom! Você venceu." },
+
+    "criador_bater":     { "voz": "normal",  "texto": "Ai! Por que fez isso, criador?" },
+    "criador_trolar":    { "voz": "normal",  "texto": "Até você me trolando, criador?" },
+    "criador_feio":      { "voz": "normal",  "texto": "Feio? Mas foi você que me criou!" },
+    "criador_limite":    { "voz": "normal",  "ritmo": 1.12, "texto": "Eu nunca viro monstro com você, criador." },
+
+    "conversa_oi":       { "voz": "normal",  "texto": "E aí! Tudo bem?" },
+    "conversa_quem":     { "voz": "normal",  "texto": "Eu sou Desconhecido. É tudo que você precisa saber." },
+    "conversa_elogio":   { "voz": "normal",  "texto": "Valeu! Você também é." },
+    "conversa_desculpa": { "voz": "normal",  "texto": "Tá bom. Mas eu não esqueci, hein!" },
+    "conversa_entendi":  { "voz": "normal",  "texto": "Ah, entendi." },
+    "conversa_serio":    { "voz": "normal",  "texto": "Sério? Que interessante!" }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.desconhecido.normal": {
+      "geometry": "Geometry.normal",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.normal"
+      ],
+      "part_visibility": [
+        {
+          "*": true
+        },
+        {
+          "olhos": "v.raiva < 75"
+        },
+        {
+          "olhos_bravo": "v.raiva >= 75"
+        },
+        {
+          "sobrancelha": "v.raiva >= 50"
+        },
+        {
+          "boca_feliz": "!v.boca && v.raiva < 50"
+        },
+        {
+          "boca_seria": "!v.boca && v.raiva >= 50 && v.raiva < 75"
+        },
+        {
+          "boca_brava": "!v.boca && v.raiva >= 75"
+        },
+        {
+          "boca_falando": "v.boca"
+        }
+      ],
+      "overlay_color": {
+        "r": "v.mudando ? 0.75 : this",
+        "g": "v.mudando ? 0.0 : this",
+        "b": "v.mudando ? 0.0 : this",
+        "a": "v.mudando ? 0.3 + 0.25 * math.sin(q.life_time * 1300) : this"
+      }
+    },
+    "controller.render.desconhecido.monstro": {
+      "geometry": "Geometry.monstro",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.monstro"
+      ]
+    },
+    "controller.render.desconhecido.icone": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ],
+      "ignore_lighting": true
+    }
+  }
+}

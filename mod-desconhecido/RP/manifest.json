@@ -1,0 +1,39 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "pack.name",
+    "description": "pack.description",
+    "uuid": "dad0c26e-ed41-4151-9eb0-f15e0376dfe5",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      90
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "f0a3d9c8-aab8-4376-9951-671e56ca7ba4",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "45d37a86-75b4-4281-a8a9-b2b981a5ac18",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

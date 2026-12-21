@@ -1,0 +1,6 @@
+pack.name=Desconhecido (visual)
+pack.description=Visual, vozes e efeitos do Desconhecido.
+entity.desconhecido:desconhecido.name=Desconhecido
+entity.desconhecido:icone.name=Ícone
+item.spawn_egg.entity.desconhecido:desconhecido.name=Gerar Desconhecido
+action.interact.desconhecido.falar=Falar

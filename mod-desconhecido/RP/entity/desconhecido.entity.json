@@ -1,0 +1,85 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "desconhecido:desconhecido",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "normal": "textures/entity/desconhecido/normal",
+        "monstro": "textures/entity/desconhecido/monstro"
+      },
+      "geometry": {
+        "normal": "geometry.desconhecido",
+        "monstro": "geometry.desconhecido.monstro"
+      },
+      "scripts": {
+        "pre_animation": [
+          "v.monstro = q.property('desconhecido:forma') == 'monstro';",
+          "v.mudando = q.property('desconhecido:forma') == 'transformando';",
+          "v.falando = q.property('desconhecido:falando');",
+          "v.boca = v.falando && math.sin(q.life_time * 1500) > -0.3;",
+          "v.raiva = q.property('desconhecido:raiva');",
+          "v.corrida = math.clamp(q.modified_move_speed * 1.6, 0, 1);"
+        ],
+        "animate": [
+          {
+            "olhar": "!v.monstro && !v.mudando"
+          },
+          {
+            "parado": "!v.monstro"
+          },
+          {
+            "andar": "!v.monstro"
+          },
+          {
+            "falar": "!v.monstro && v.falando"
+          },
+          {
+            "monstro_olhar": "v.monstro"
+          },
+          {
+            "monstro_parado": "v.monstro ? 1 - v.corrida : 0"
+          },
+          {
+            "monstro_correr": "v.monstro ? v.corrida : 0"
+          },
+          {
+            "monstro_falar": "v.monstro && v.falando"
+          },
+          "gestos"
+        ]
+      },
+      "animations": {
+        "olhar": "animation.desconhecido.olhar",
+        "parado": "animation.desconhecido.parado",
+        "andar": "animation.desconhecido.andar",
+        "falar": "animation.desconhecido.falar",
+        "surgir": "animation.desconhecido.surgir",
+        "acenar": "animation.desconhecido.acenar",
+        "reverencia": "animation.desconhecido.reverencia",
+        "transformar": "animation.desconhecido.transformar",
+        "monstro_olhar": "animation.desconhecido_monstro.olhar",
+        "monstro_parado": "animation.desconhecido_monstro.parado",
+        "monstro_correr": "animation.desconhecido_monstro.correr",
+        "monstro_falar": "animation.desconhecido_monstro.falar",
+        "rugir": "animation.desconhecido_monstro.rugir",
+        "atacar": "animation.desconhecido_monstro.atacar",
+        "gestos": "controller.animation.desconhecido.gestos"
+      },
+      "render_controllers": [
+        {
+          "controller.render.desconhecido.normal": "!v.monstro"
+        },
+        {
+          "controller.render.desconhecido.monstro": "v.monstro"
+        }
+      ],
+      "spawn_egg": {
+        "base_color": "#1C1B1F",
+        "overlay_color": "#E2B852"
+      }
+    }
+  }
+}

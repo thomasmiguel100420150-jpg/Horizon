@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "desconhecido:icone",
+      "materials": {
+        "default": "entity_alphatest"
+      },
+      "textures": {
+        "default": "textures/entity/desconhecido/icone"
+      },
+      "geometry": {
+        "default": "geometry.desconhecido.icone"
+      },
+      "scripts": {
+        "animate": [
+          "girar"
+        ]
+      },
+      "animations": {
+        "girar": "animation.desconhecido_icone.girar"
+      },
+      "render_controllers": [
+        "controller.render.desconhecido.icone"
+      ]
+    }
+  }
+}

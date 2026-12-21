@@ -1,0 +1,99 @@
+{
+  "format_version": "1.10.0",
+  "animation_controllers": {
+    "controller.animation.desconhecido.gestos": {
+      "initial_state": "surgir",
+      "states": {
+        "default": {
+          "transitions": [
+            {
+              "surgir": "q.property('desconhecido:gesto') == 'surgir'"
+            },
+            {
+              "acenar": "q.property('desconhecido:gesto') == 'acenar'"
+            },
+            {
+              "reverencia": "q.property('desconhecido:gesto') == 'reverencia'"
+            },
+            {
+              "transformar": "q.property('desconhecido:gesto') == 'transformar'"
+            },
+            {
+              "rugir": "q.property('desconhecido:gesto') == 'rugir'"
+            },
+            {
+              "atacar": "q.property('desconhecido:gesto') == 'atacar'"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "surgir": {
+          "animations": [
+            "surgir"
+          ],
+          "transitions": [
+            {
+              "default": "q.property('desconhecido:gesto') != 'surgir'"
+            }
+          ],
+          "blend_transition": 0.0
+        },
+        "acenar": {
+          "animations": [
+            "acenar"
+          ],
+          "transitions": [
+            {
+              "default": "q.property('desconhecido:gesto') != 'acenar'"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "reverencia": {
+          "animations": [
+            "reverencia"
+          ],
+          "transitions": [
+            {
+              "default": "q.property('desconhecido:gesto') != 'reverencia'"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "transformar": {
+          "animations": [
+            "transformar"
+          ],
+          "transitions": [
+            {
+              "default": "q.property('desconhecido:gesto') != 'transformar'"
+            }
+          ],
+          "blend_transition": 0.2
+        },
+        "rugir": {
+          "animations": [
+            "rugir"
+          ],
+          "transitions": [
+            {
+              "default": "q.property('desconhecido:gesto') != 'rugir'"
+            }
+          ],
+          "blend_transition": 0.0
+        },
+        "atacar": {
+          "animations": [
+            "atacar"
+          ],
+          "transitions": [
+            {
+              "default": "q.property('desconhecido:gesto') != 'atacar'"
+            }
+          ],
+          "blend_transition": 0.2
+        }
+      }
+    }
+  }
+}

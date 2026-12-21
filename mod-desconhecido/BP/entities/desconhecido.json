@@ -1,0 +1,326 @@
+{
+  "format_version": "1.21.90",
+  "minecraft:entity": {
+    "description": {
+      "identifier": "desconhecido:desconhecido",
+      "is_spawnable": true,
+      "is_summonable": true,
+      "properties": {
+        "desconhecido:raiva": {
+          "type": "int",
+          "range": [0, 100],
+          "default": 0,
+          "client_sync": true
+        },
+        "desconhecido:falando": {
+          "type": "bool",
+          "default": false,
+          "client_sync": true
+        },
+        "desconhecido:forma": {
+          "type": "enum",
+          "values": ["normal", "transformando", "monstro"],
+          "default": "normal",
+          "client_sync": true
+        },
+        "desconhecido:gesto": {
+          "type": "enum",
+          "values": ["nenhum", "surgir", "acenar", "reverencia", "transformar", "rugir", "atacar"],
+          "default": "surgir",
+          "client_sync": true
+        }
+      }
+    },
+    "component_groups": {
+      "desconhecido:sem_dono": {
+        "minecraft:tameable": {
+          "probability": 0.0,
+          "tame_items": ["structure_void"],
+          "tame_event": {
+            "event": "desconhecido:domado",
+            "target": "self"
+          }
+        }
+      },
+      "desconhecido:com_dono": {
+        "minecraft:is_tamed": {}
+      },
+      "desconhecido:normal": {
+        "minecraft:health": {
+          "value": 2000,
+          "max": 2000
+        },
+        "minecraft:collision_box": {
+          "width": 0.6,
+          "height": 1.9
+        },
+        "minecraft:movement": {
+          "value": 0.25
+        },
+        "minecraft:nameable": {
+          "allow_name_tag_renaming": false,
+          "always_show": true
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "fall",
+              "deals_damage": "no"
+            }
+          ]
+        },
+        "minecraft:pushable": {
+          "is_pushable": true,
+          "is_pushable_by_piston": true
+        },
+        "minecraft:interact": {
+          "interactions": [
+            {
+              "on_interact": {
+                "filters": {
+                  "test": "is_family",
+                  "subject": "other",
+                  "value": "player"
+                }
+              },
+              "swing": true,
+              "interact_text": "action.interact.desconhecido.falar"
+            }
+          ]
+        },
+        "minecraft:behavior.look_at_player": {
+          "priority": 6,
+          "look_distance": 14,
+          "probability": 1.0
+        }
+      },
+      "desconhecido:livre": {
+        "minecraft:behavior.follow_owner": {
+          "priority": 3,
+          "speed_multiplier": 1.4,
+          "start_distance": 7,
+          "stop_distance": 3
+        },
+        "minecraft:behavior.random_stroll": {
+          "priority": 8,
+          "speed_multiplier": 0.8,
+          "xz_dist": 6,
+          "y_dist": 3
+        }
+      },
+      "desconhecido:transformando": {
+        "minecraft:health": {
+          "value": 2000,
+          "max": 2000
+        },
+        "minecraft:collision_box": {
+          "width": 0.6,
+          "height": 1.9
+        },
+        "minecraft:movement": {
+          "value": 0.0
+        },
+        "minecraft:knockback_resistance": {
+          "value": 1.0
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "all",
+              "deals_damage": "no"
+            }
+          ]
+        },
+        "minecraft:pushable": {
+          "is_pushable": false,
+          "is_pushable_by_piston": false
+        }
+      },
+      "desconhecido:chefe": {
+        "minecraft:boss": {
+          "name": "Desconhecido",
+          "hud_range": 64,
+          "should_darken_sky": true
+        }
+      },
+      "desconhecido:monstro": {
+        "minecraft:health": {
+          "value": 200,
+          "max": 200
+        },
+        "minecraft:collision_box": {
+          "width": 0.9,
+          "height": 1.9
+        },
+        "minecraft:custom_hit_test": {
+          "hitboxes": [
+            {
+              "width": 1.4,
+              "height": 4.4,
+              "pivot": [0, 2.2, 0]
+            }
+          ]
+        },
+        "minecraft:movement": {
+          "value": 0.4
+        },
+        "minecraft:underwater_movement": {
+          "value": 0.3
+        },
+        "minecraft:follow_range": {
+          "value": 64
+        },
+        "minecraft:variable_max_auto_step": {
+          "base_value": 1.0625,
+          "controlled_value": 1.0625,
+          "jump_prevented_value": 0.5625
+        },
+        "minecraft:attack": {
+          "damage": 7
+        },
+        "minecraft:knockback_resistance": {
+          "value": 1.0
+        },
+        "minecraft:damage_sensor": {
+          "triggers": [
+            {
+              "cause": "fall",
+              "deals_damage": "no"
+            }
+          ]
+        },
+        "minecraft:pushable": {
+          "is_pushable": false,
+          "is_pushable_by_piston": false
+        }
+      },
+      "desconhecido:caca": {
+        "minecraft:behavior.nearest_attackable_target": {
+          "priority": 1,
+          "must_see": false,
+          "reselect_targets": true,
+          "within_radius": 64,
+          "entity_types": [
+            {
+              "filters": {
+                "all_of": [
+                  {
+                    "test": "is_family",
+                    "subject": "other",
+                    "value": "player"
+                  },
+                  {
+                    "test": "has_tag",
+                    "subject": "other",
+                    "value": "desconhecido_alvo"
+                  }
+                ]
+              },
+              "max_dist": 64
+            }
+          ]
+        },
+        "minecraft:behavior.melee_box_attack": {
+          "priority": 2,
+          "speed_multiplier": 1.2,
+          "track_target": true,
+          "melee_fov": 360,
+          "cooldown_time": 0.8
+        }
+      },
+      "desconhecido:persegue_dono": {
+        "minecraft:behavior.follow_owner": {
+          "priority": 3,
+          "speed_multiplier": 1.2,
+          "start_distance": 2,
+          "stop_distance": 1
+        }
+      }
+    },
+    "components": {
+      "minecraft:type_family": {
+        "family": ["desconhecido", "mob"]
+      },
+      "minecraft:transient": {},
+      "minecraft:physics": {},
+      "minecraft:breathable": {
+        "total_supply": 15,
+        "suffocate_time": 0,
+        "breathes_water": true
+      },
+      "minecraft:movement.basic": {},
+      "minecraft:jump.static": {},
+      "minecraft:can_climb": {},
+      "minecraft:navigation.walk": {
+        "can_path_over_water": true,
+        "can_pass_doors": true,
+        "can_open_doors": true,
+        "avoid_damage_blocks": true
+      },
+      "minecraft:annotation.open_door": {},
+      "minecraft:behavior.float": {
+        "priority": 0
+      }
+    },
+    "events": {
+      "minecraft:entity_spawned": {
+        "add": {
+          "component_groups": ["desconhecido:normal", "desconhecido:sem_dono"]
+        }
+      },
+      "desconhecido:domado": {
+        "remove": {
+          "component_groups": ["desconhecido:sem_dono"]
+        },
+        "add": {
+          "component_groups": ["desconhecido:com_dono"]
+        }
+      },
+      "desconhecido:solta": {
+        "add": {
+          "component_groups": ["desconhecido:livre"]
+        }
+      },
+      "desconhecido:segura": {
+        "remove": {
+          "component_groups": ["desconhecido:livre"]
+        }
+      },
+      "desconhecido:vira_transformando": {
+        "remove": {
+          "component_groups": ["desconhecido:normal", "desconhecido:livre"]
+        },
+        "add": {
+          "component_groups": ["desconhecido:transformando"]
+        }
+      },
+      "desconhecido:nasce_monstro": {
+        "remove": {
+          "component_groups": ["desconhecido:normal"]
+        },
+        "add": {
+          "component_groups": ["desconhecido:monstro", "desconhecido:chefe", "desconhecido:sem_dono"]
+        },
+        "set_property": {
+          "desconhecido:forma": "monstro",
+          "desconhecido:gesto": "rugir"
+        }
+      },
+      "desconhecido:caca": {
+        "add": {
+          "component_groups": ["desconhecido:caca"]
+        }
+      },
+      "desconhecido:persegue_dono": {
+        "add": {
+          "component_groups": ["desconhecido:persegue_dono"]
+        }
+      },
+      "desconhecido:para_caca": {
+        "remove": {
+          "component_groups": ["desconhecido:caca", "desconhecido:persegue_dono", "desconhecido:chefe"]
+        }
+      }
+    }
+  }
+}
