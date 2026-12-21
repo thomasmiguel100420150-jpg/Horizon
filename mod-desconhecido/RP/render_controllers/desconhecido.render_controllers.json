@@ -76,7 +76,9 @@
       ],
       "textures": [
         "Texture.default"
-      ]
+      ],
+      "ignore_lighting": true,
+      "light_color_multiplier": 0.85
     }
   }
 }

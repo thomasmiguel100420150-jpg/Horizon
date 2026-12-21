@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gera o visual dos desastres do Natural Disaster:
 
-  RP/models/entity e RP/textures/entity     o meteoro e o tornado
+  RP/models/entity e RP/textures/entity     o meteoro, o tornado e a onda
   RP/textures/particle/desastres.png        as figurinhas das particulas
   RP/particles                              fogo, chuva, neve, faisca, poeira...
   RP/fogs                                   a cor do ar em cada desastre
@@ -45,6 +45,8 @@ def modelo_meteoro():
     m.salva(GEO / "desconhecido_meteoro.geo.json", TEX / "meteoro.png")
 
 
+# As placas do tornado e da onda tem uma face so: o material ja mostra os dois lados dela, e duas no mesmo lugar piscariam.
+
 # --------------------------------------------------------------------- tornado
 ALTURA, ANEIS, LADOS = 21.0, 10, 12
 
@@ -75,7 +77,7 @@ def modelo_tornado():
                 # a placa nasce na frente (z negativo), deita pra fora e roda ate o lugar dela
                 m.cubo(nome, (-larg / 2, base * 16 + alto / 2 - comp / 2, -meio), (larg, comp, 0),
                        lambda f, _w, _h, k=k: faixa.parte(20 * k, 0, 20, 26),
-                       rot=(aberto, 0, 0), pivo=(0, base * 16 + alto / 2, -meio), faces=("north", "south"))
+                       rot=(aberto, 0, 0), pivo=(0, base * 16 + alto / 2, -meio), faces=("north",))
                 m.ossos[nome]["cubes"][-1]["_giro"] = 360 / LADOS * k
     gira_placas(m)
     m.salva(GEO / "desconhecido_tornado.geo.json", TEX / "tornado.png")
@@ -118,6 +120,83 @@ def vento(sorteio, w, h, alto, escuro):
                 a[y, np.arange(x, x + comp) % w] = [*(cor * sorteio.uniform(0.84, 1.12)), 255]
             x += comp + int(sorteio.integers(2, 12))
     return np.clip(a, 0, 255).astype(np.uint8)
+
+
+# ------------------------------------------------------------------------ onda
+# O corte da onda do tsunami, em blocos, da base da frente ate o rabo: (z, y). A frente dela e o -Z
+# e o Y 0 e a crista: a entidade anda la em cima, onde sempre tem luz.
+CORTE = ((-5.6, -17), (-3.9, -13), (-2.7, -9), (-2.3, -5.6), (-2.9, -2.8), (-4.4, -0.9), (-6.3, -1.2), (-6.9, -2.6),
+         (-5.6, -0.2), (-3.4, 0.4), (-0.8, 0), (2.4, -1.8), (6, -5.2), (10, -9.6), (14.5, -14), (18, -17))
+PEDACOS, LARGO_ONDA, PX = 8, 13, 8  # quantos pedacos iguais lado a lado, blocos de cada um e pixels por bloco
+MEIA_ONDA = PEDACOS * LARGO_ONDA / 2
+
+
+def modelo_onda():
+    m = Modelo("geometry.desconhecido.onda", 512, 512, (112, 44), (0, -8, 0), dens=PX / 16)
+    m.osso("root", (0, -17 * 16, 0))
+    trechos = [math.dist(a, b) for a, b in zip(CORTE, CORTE[1:])]
+    anda = np.concatenate([[0], np.cumsum(trechos)])
+    tira = m.cola(pele_da_onda(anda))
+    for (z0, y0), (z1, y1), comp, chega in zip(CORTE, CORTE[1:], trechos, anda[1:]):
+        inclina = math.degrees(math.atan2(z0 - z1, y1 - y0))
+        cz, cy = (z0 + z1) * 8, (y0 + y1) * 8
+        parte = tira.parte(0, (anda[-1] - chega) * PX, LARGO_ONDA * PX, comp * PX)
+        for k in range(PEDACOS):
+            x = (k * LARGO_ONDA - MEIA_ONDA) * 16
+            m.cubo("root", (x, cy - comp * 8, cz), (LARGO_ONDA * 16, comp * 16, 0), lambda *_: parte,
+                   rot=(inclina, 0, 0), pivo=(x + LARGO_ONDA * 8, cy, cz), faces=("north",))
+    fecha = m.cola(ponta_da_onda())
+    for lado in (-1, 1):
+        m.cubo("root", (lado * MEIA_ONDA * 16, -17 * 16, -7 * 16), (0, 18 * 16, 25 * 16), lambda *_: fecha.parte(0, 0, 25 * PX, 18 * PX), faces=("west",))
+    # a espuma da crista sao cubos que ficam balancando
+    sorteio = np.random.default_rng(11)
+    branco = m.cola(rgba(np.array((236, 246, 252), float) * sorteio.uniform(0.9, 1.04, (16, 16, 1))))
+    for i in range(3):
+        m.osso(f"espuma{i}", (0, 0, 0), "root")
+    for i in range(int(MEIA_ONDA * 2 / 0.9)):
+        t = float(sorteio.uniform(1, 2.4))
+        x, z, y = i * 0.9 - MEIA_ONDA, float(sorteio.uniform(-7.4, -4.2)), float(sorteio.uniform(-1.9, 0.1))
+        m.cubo(f"espuma{i % 3}", (x * 16, y * 16, z * 16), (t * 16, t * 13, t * 16), lambda *_: branco.parte(0, 0, 16, 16))
+    m.salva(GEO / "desconhecido_onda.geo.json", TEX / "onda.png")
+    # ela nasce na beirada do mar, que e redondo: vai alargando ate o meio e depois estreita
+    onde = f"(query.life_time * {VELOCIDADE_ONDA * 20:g} / {CAMINHO_ONDA} - 1)"
+    grava(RP / "animations" / "desconhecido_onda.animation.json", {"format_version": "1.8.0", "animations": {
+        "animation.desconhecido_onda.rola": {"loop": True, "bones": {
+            "root": {"scale": [f"math.sqrt(math.max(0.01, 1 - {onde} * {onde}))", "math.clamp(query.life_time / 1.5, 0.05, 1)", 1]},
+            **{f"espuma{i}": {"position": [0, f"7 * math.sin(query.life_time * 260 + {120 * i})", f"5 * math.cos(query.life_time * 210 + {120 * i})"]}
+               for i in range(3)}}}}})
+
+
+# iguais aos de BP/scripts/natural_disaster/desastres.js, em blocos por tick e blocos
+VELOCIDADE_ONDA, CAMINHO_ONDA = 0.35, 56
+
+
+def pele_da_onda(anda):
+    """A onda desenrolada: em cima o rabo, embaixo a base da frente."""
+    sorteio = np.random.default_rng(5)
+    w, h = LARGO_ONDA * PX, math.ceil(anda[-1] * PX)
+    s = anda[-1] - (np.arange(h) + 0.5) / PX  # quanto ja andou no corte, a partir da base da frente
+    y = np.interp(s, anda, [p[1] for p in CORTE])
+    claro = np.clip((y + 17) / 17, 0, 1)[:, None, None] ** 1.6
+    cor = np.array((14, 62, 140), float) * (1 - claro) + np.array((58, 158, 226), float) * claro
+    # riscos compridos, que sobem pela frente da onda
+    risco = np.repeat(sorteio.normal(0, 1, (math.ceil(h / 14), w)), 14, 0)[:h]
+    risco = (risco + np.roll(risco, 1, 1)) / 2
+    cor = np.repeat(cor, w, 1) * (1 + 0.1 * risco[..., None])
+    crista = anda[7]
+    perto = np.where(s < crista, (s - crista + 9) / 9, (crista + 11 - s) / 11)
+    sujeira = np.repeat(sorteio.random((math.ceil(h / 7), w)), 7, 0)[:h] * 0.7 + sorteio.random((h, w)) * 0.3
+    espuma = (sujeira < np.clip(perto, 0, 1)[:, None] ** 1.7 * 1.05)[..., None]
+    branco = np.array((232, 244, 252), float) * sorteio.uniform(0.92, 1.03, (h, w, 1))
+    return rgba(np.where(espuma, branco, cor))
+
+
+def ponta_da_onda():
+    """O corte da onda visto de lado, pra ela nao parecer oca."""
+    from PIL import ImageDraw
+    im = Image.new("RGBA", (25 * PX, 18 * PX), (0, 0, 0, 0))
+    ImageDraw.Draw(im).polygon([((z + 7) * PX, (1 - y) * PX) for z, y in CORTE], fill=(30, 100, 185, 255))
+    return np.asarray(im)
 
 
 # ------------------------------------------------------------------ figurinhas
@@ -267,6 +346,7 @@ def grava(arquivo, dados):
 if __name__ == "__main__":
     modelo_meteoro()
     modelo_tornado()
+    modelo_onda()
     folha()
     particulas()
     nevoas()

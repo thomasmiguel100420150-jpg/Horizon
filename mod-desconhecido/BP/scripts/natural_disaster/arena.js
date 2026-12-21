@@ -48,6 +48,15 @@ export function dentro({ dimension, location }) {
   return Math.hypot(x, z) < RAIO + 12 && y > -30 && y < 62 && dimension.id === dimensao().id;
 }
 
+/**
+ * Saiu da arena mas ainda está por ali.
+ * @param {import("@minecraft/server").Entity} entidade
+ */
+export function doLadoDeFora({ dimension, location }) {
+  const { x, z } = aqui(location);
+  return Math.hypot(x, z) < 500 && dimension.id === dimensao().id;
+}
+
 /** Se está mais baixo que a ilha, onde só tem mar. @param {Vector3} lugar */
 export const noMar = (lugar) => aqui(lugar).y < MAR + 1.6;
 
@@ -77,29 +86,14 @@ const VAZIO = { includeTypes: ["minecraft:air", "minecraft:flowing_water", "mine
 const CHAO = {
   includeTypes: ["desconhecido:grama", "desconhecido:terra", "desconhecido:parede_cinza", "minecraft:packed_mud"],
 };
-const AGUA = { includeTypes: ["minecraft:water", "minecraft:flowing_water"] };
 
-/**
- * Sobe ou desce um andar de água na arena inteira.
- * @param {number} y
- * @param {boolean} sobe
- * @returns {Acao}
- */
-export function* andarDeAgua(y, sobe) {
+/** Põe um andar de água na arena inteira. @param {number} y @returns {Acao} */
+export function* andarDeAgua(y) {
   for (const { z, x } of fileiras()) {
-    fatiaDeAgua([-x, y, z], [x, y, z], sobe);
+    enche([-x, y, z], [x, y, z], "minecraft:water", VAZIO);
     if (z % 26 === 0) yield;
   }
 }
-
-/**
- * Um pedaço da onda do tsunami.
- * @param {Ponto} de
- * @param {Ponto} ate
- * @param {boolean} agua true põe água, false tira
- */
-export const fatiaDeAgua = (de, ate, agua) =>
-  enche(de, ate, agua ? "minecraft:water" : "minecraft:air", agua ? VAZIO : AGUA);
 
 /** O chão da ilha some até o mar. @param {number} x @param {number} z */
 export const abreChao = (x, z) => enche([x, MAR, z], [x, 0, z], "minecraft:air", CHAO);

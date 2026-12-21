@@ -59,7 +59,7 @@ export class Cena {
   /** @type {Set<Acao>} */
   acoes = new Set();
   /** Blocos que acabaram de ser soltos, e o empurrão que cada um vai levar assim que começar a cair.
-   *  @type {Map<string, { empurra: (onde: Vector3) => Vector3, ate: number }>} */
+   *  @type {Map<string, { ponto: Vector3, empurra: (onde: Vector3) => Vector3, ate: number }>} */
   soltos = new Map();
   /** Blocos no ar. @type {Map<string, Entity>} */
   voando = new Map();
@@ -109,6 +109,8 @@ export class Cena {
     this.acoes.clear();
     for (const bloco of this.voando.values()) tenta(() => bloco.remove());
     this.voando.clear();
+    for (const { ponto } of this.soltos.values()) tenta(() => this.dim.setBlockType(ponto, "minecraft:air"));
+    this.soltos.clear();
   }
 
   // ---------------------------------------------------------------- lugares
@@ -300,7 +302,7 @@ export class Cena {
       // com chão embaixo ele não cairia
       if (!tenta(() => this.dim.getBlock({ ...ponto, y: ponto.y - 1 })?.isAir)) continue;
       this.dim.setBlockType(ponto, `minecraft:${cor}_concrete_powder`);
-      this.soltos.set(chave(ponto), { empurra, ate: this.tick + 10 });
+      this.soltos.set(chave(ponto), { ponto, empurra, ate: this.tick + 10 });
       vagas--;
     }
     return sairam;

@@ -1,5 +1,5 @@
 // Os oito desastres. Cada um roda até o tempo dele acabar: quem conta o tempo é o jogo.js.
-import { particulas, som, tenta } from "../mundo.js";
+import { escurece, particulas, som, tenta } from "../mundo.js";
 import * as arena from "./arena.js";
 import { sorteia } from "./cena.js";
 
@@ -59,92 +59,96 @@ function* meteoro(cena, { x, z }, lado) {
   for (let i = 0; i < 3; i++) cena.acende(x + sorteia(-4, 4), z + sorteia(-4, 4));
 }
 
-// ---------------------------------------------------------------- água
+// ---------------------------------------------------------------- enchente
 
 /** A água sobe devagar até cobrir o primeiro andar inteiro. @param {Cena} cena */
 function* enchente(cena) {
-  cena.comeca(naAgua(cena, 6));
+  cena.comeca(naAgua(cena));
   for (let y = arena.MAR + 1; y <= 5; y++) {
-    yield* arena.andarDeAgua(y, true);
+    yield* arena.andarDeAgua(y);
     for (const { jogador } of cena.vivos) tenta(() => jogador.playSound("liquid.water", { volume: 0.8, pitch: 0.7 }));
     yield* arena.pausa(38);
   }
 }
 
-/** Ficar na água vai tirando vida. @param {Cena} cena @param {number} dano */
-function* naAgua(cena, dano) {
+/** Ficar na água vai tirando vida. @param {Cena} cena */
+function* naAgua(cena) {
   for (;;) {
-    for (const p of cena.vivos) if (p.jogador.isInWater) cena.fere(p, dano);
+    for (const p of cena.vivos) if (p.jogador.isInWater) cena.fere(p, 6);
     yield* arena.pausa(10);
   }
 }
 
+// ---------------------------------------------------------------- tsunami
+
+/** Iguais aos de ferramentas/gerar_desastres.py: a animação da onda vai alargando conforme ela anda. */
+const VELOCIDADE_ONDA = 0.35;
+const CAMINHO_ONDA = 56;
+
 /** Duas ondas gigantes: a segunda vem do outro lado e é mais alta. @param {Cena} cena */
 function* tsunami(cena) {
   const lado = Math.floor(sorteia(0, 4));
-  cena.comeca(naAgua(cena, 9));
-  cena.comeca(cena.ambiente("elytra.loop", 200, 0.5, 0.5));
-  yield* arena.pausa(60);
+  cena.comeca(cena.ambiente("elytra.loop", 200, 0.7, 0.5));
+  yield* arena.pausa(50);
   yield* onda(cena, lado, 6);
-  yield* arena.pausa(30);
-  yield* onda(cena, lado ^ 2, 8);
+  yield* arena.pausa(20);
+  yield* onda(cena, lado + 2, 8);
 }
 
 /**
- * Atravessa o mar de ponta a ponta levando tudo.
+ * Atravessa o mar de ponta a ponta levando tudo. É um modelo só: onda feita de blocos de água travaria um tablet.
  * @param {Cena} cena
- * @param {number} lado 0 e 2 vão pelo x, 1 e 3 vão pelo z; 0 e 1 vão, 2 e 3 vêm
- * @param {number} alto
+ * @param {number} lado quantos quartos de volta tem o rumo dela
+ * @param {number} alto o último andar que ela cobre
  */
 function* onda(cena, lado, alto) {
-  const sentido = lado < 2 ? 1 : -1;
-  const peloX = lado % 2 === 0;
-  // a altura da água em cada fatia, da ponta da onda até o rabo dela
-  const fatias = [alto - 7, alto - 3, alto - 1, alto, alto, alto - 2, alto - 5, alto - 9].map((y) => Math.max(y, arena.MAR));
-  /** @type {(k: number, de: number, ate: number, agua: boolean) => void} */
-  const muda = (k, de, ate, agua) => {
-    const meia = Math.floor(Math.sqrt(arena.RAIO ** 2 - k * k));
-    const fixo = k * sentido;
-    arena.fatiaDeAgua(peloX ? [fixo, de, -meia] : [-meia, de, fixo], peloX ? [fixo, ate, meia] : [meia, ate, fixo], agua);
-  };
-  for (let ponta = -arena.RAIO; ponta <= arena.RAIO + fatias.length; ponta++) {
-    for (let i = 0; i <= fatias.length; i++) {
-      if (Math.abs(ponta - i) > arena.RAIO) continue;
-      const antes = fatias[i - 1] ?? arena.MAR;
-      const agora = fatias[i] ?? arena.MAR;
-      if (agora > antes) muda(ponta - i, antes + 1, agora, true);
-      else if (agora < antes) muda(ponta - i, agora + 1, antes, false);
-    }
-    levaTudo(cena, { peloX, sentido, ponta, alto, grossa: fatias.length });
-    yield* arena.pausa(3);
-  }
+  const [x, z] = [[0, 1], [-1, 0], [0, -1], [1, 0]][lado % 4];
+  yield* cena.comCoisa(
+    "desconhecido:onda",
+    arena.em(-x * CAMINHO_ONDA, alto + 1, -z * CAMINHO_ONDA),
+    function* (agua) {
+      agua.setRotation({ x: 0, y: (lado % 4) * 90 });
+      const passo = { x: x * VELOCIDADE_ONDA, y: 0, z: z * VELOCIDADE_ONDA };
+      for (let i = 0; i * VELOCIDADE_ONDA < 2 * CAMINHO_ONDA; i++) {
+        cena.anda(agua, passo);
+        if (i % 3 === 0) levaTudo(cena, { x, z, ponta: i * VELOCIDADE_ONDA - CAMINHO_ONDA, alto, vez: i / 3 });
+        yield;
+      }
+    },
+  );
 }
 
 /**
- * A ponta da onda quebra a casa, e quem está dentro da água vai junto.
+ * A ponta da onda quebra a casa, e quem está dentro dela vai junto.
  * @param {Cena} cena
- * @param {{ peloX: boolean, sentido: number, ponta: number, alto: number, grossa: number }} onda
+ * @param {{ x: number, z: number, ponta: number, alto: number, vez: number }} onda
  */
-function levaTudo(cena, { peloX, sentido, ponta, alto, grossa }) {
-  const rumo = peloX ? { x: sentido, z: 0 } : { x: 0, z: sentido };
-  const fixo = ponta * sentido;
-  if (Math.abs(fixo) < 17) {
+function levaTudo(cena, { x, z, ponta, alto, vez }) {
+  /** Um ponto da frente da onda. @param {number} lado @param {number} y */
+  const naFrente = (lado, y) => arena.em(x * ponta + z * lado, y, z * ponta + x * lado);
+  if (Math.abs(ponta) < 18) {
     const pontos = [];
-    for (let i = 0; i < 34; i++) {
-      const y = Math.floor(sorteia(1, alto + 1));
-      pontos.push(peloX ? arena.em(fixo, y, Math.floor(sorteia(-10, 8))) : arena.em(Math.floor(sorteia(-14, 17)), y, fixo));
-    }
-    const empurra = () => ({ x: rumo.x * sorteia(0.2, 0.5), y: sorteia(0.2, 0.5), z: rumo.z * sorteia(0.2, 0.5) });
+    for (let i = 0; i < 34; i++) pontos.push(naFrente(sorteia(-16, 17), sorteia(1, alto + 1)));
+    const empurra = () => ({ x: x * sorteia(0.3, 0.6), y: sorteia(0.2, 0.5), z: z * sorteia(0.3, 0.6) });
     if (cena.arranca(pontos, empurra, 3)) som(cena.dim, "random.explode", pontos[0], 1.5, 0.6);
   }
-  const crista = peloX ? arena.em(fixo, alto, sorteia(-30, 30)) : arena.em(sorteia(-30, 30), alto, fixo);
-  particulas(cena.dim, "desconhecido:espuma", crista, 2, 3);
+  if (Math.abs(ponta) < 48) particulas(cena.dim, "desconhecido:espuma", naFrente(sorteia(-28, 28), alto), 2, 3);
   for (const p of cena.vivos) {
-    const { x, z } = arena.aqui(p.jogador.location);
-    const atras = ponta - (peloX ? x : z) * sentido;
-    if (atras < -1 || atras > grossa || !p.jogador.isInWater) continue;
-    tenta(() => p.jogador.applyKnockback({ x: rumo.x * 0.6, z: rumo.z * 0.6 }, 0.25));
+    const onde = arena.aqui(p.jogador.location);
+    const atras = ponta - (onde.x * x + onde.z * z);
+    // ela é mais alta na frente e vai descendo pro rabo
+    if (atras < -1 || atras > 9 || onde.y > alto + 0.9 - Math.max(0, atras - 5)) continue;
+    tenta(() => p.jogador.applyKnockback({ x: x * 0.6, z: z * 0.6 }, 0.25));
+    if (vez % 3) continue;
+    molha(p.jogador);
+    cena.fere(p, 22);
   }
+}
+
+/** Debaixo da onda a tela fica azul. @param {import("@minecraft/server").Player} jogador */
+function molha(jogador) {
+  escurece(jogador, 0.1, 0.3, 0.4, { red: 0.05, green: 0.27, blue: 0.55 });
+  tenta(() => jogador.playSound("random.splash", { volume: 0.7, pitch: 0.7 }));
 }
 
 // ---------------------------------------------------------------- terremoto
@@ -428,7 +432,7 @@ export const DESASTRES = {
   },
   tsunami: {
     nome: "§3TSUNAMI",
-    dica: "Corre pro telhado!",
+    dica: "Sobe a escadinha até o telhado!",
     fala: "desastre_tsunami",
     nevoa: "desconhecido:tempestade",
     acontece: tsunami,

@@ -1,0 +1,38 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.desconhecido_onda.rola": {
+      "loop": true,
+      "bones": {
+        "root": {
+          "scale": [
+            "math.sqrt(math.max(0.01, 1 - (query.life_time * 7 / 56 - 1) * (query.life_time * 7 / 56 - 1)))",
+            "math.clamp(query.life_time / 1.5, 0.05, 1)",
+            1
+          ]
+        },
+        "espuma0": {
+          "position": [
+            0,
+            "7 * math.sin(query.life_time * 260 + 0)",
+            "5 * math.cos(query.life_time * 210 + 0)"
+          ]
+        },
+        "espuma1": {
+          "position": [
+            0,
+            "7 * math.sin(query.life_time * 260 + 120)",
+            "5 * math.cos(query.life_time * 210 + 120)"
+          ]
+        },
+        "espuma2": {
+          "position": [
+            0,
+            "7 * math.sin(query.life_time * 260 + 240)",
+            "5 * math.cos(query.life_time * 210 + 240)"
+          ]
+        }
+      }
+    }
+  }
+}

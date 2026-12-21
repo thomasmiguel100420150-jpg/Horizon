@@ -191,15 +191,18 @@ export function titulo(jogador, texto, ticks, embaixo) {
 }
 
 /**
- * Deixa a tela toda preta e depois clareia. Chamando de novo no meio, ela continua preta.
+ * Deixa a tela toda de uma cor (preta) e depois clareia. Chamando de novo no meio, ela continua fechada.
  * @param {Player} jogador
- * @param {number} entra segundos até ficar preta
+ * @param {number} entra segundos até fechar
  * @param {number} segura
  * @param {number} sai
+ * @param {import("@minecraft/server").RGB} cor
  */
-export function escurece(jogador, entra, segura, sai = 0.8) {
-  tenta(() => jogador.camera.fade({
-    fadeColor: { red: 0, green: 0, blue: 0 },
-    fadeTime: { fadeInTime: entra, holdTime: segura, fadeOutTime: sai },
-  }));
+export function escurece(jogador, entra, segura, sai = 0.8, cor = { red: 0, green: 0, blue: 0 }) {
+  tenta(() =>
+    jogador.camera.fade({
+      fadeColor: cor,
+      fadeTime: { fadeInTime: entra, holdTime: segura, fadeOutTime: sai },
+    }),
+  );
 }

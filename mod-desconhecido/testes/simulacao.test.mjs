@@ -1,80 +1,10 @@
-// Joga o mod inteiro num Minecraft de mentira. Rodar com: node --test testes/*.test.mjs
+// Joga a história inteira num Minecraft de mentira. Rodar com: node --test testes/*.test.mjs
 import assert from "node:assert/strict";
-import { register } from "node:module";
 import { test } from "node:test";
 import { ENTRADA } from "../BP/scripts/config.js";
+import { corre, ICONE, longe, mundoNovo, NPC } from "./jogo.mjs";
 
-register("./ganchos.mjs", import.meta.url);
-
-const NPC = "desconhecido:desconhecido";
-const ICONE = "desconhecido:icone";
-let vez = 0;
-
-/** Um mundo novinho com o mod instalado. */
-async function mundoNovo(opcoes = {}) {
-  const v = `?v=${++vez}`;
-  const mc = await import(`./minecraft_falso.mjs${v}`);
-  Object.assign(mc.mundo, opcoes);
-  console.warn = (...partes) => mc.mundo.erros.push(new Error(partes.join(" ")));
-  await import(`../BP/scripts/main.js${v}`);
-  mc.world.afterEvents.worldLoad.dispara({});
-  const { mundo, dimensoes } = mc;
-  const jogo = {
-    ...mc,
-    ceu: dimensoes.overworld,
-    corpos: (tipo = NPC) => Object.values(dimensoes).flatMap((d) => d.entidades.filter((e) => e.typeId === tipo)),
-    npc: () => jogo.corpos()[0],
-    prop: (nome) => jogo.npc()?.propriedades[`desconhecido:${nome}`],
-    vozes: () => [...new Map(mundo.registro.filter((r) => r.tipo === "voz").map((r) => [`${r.tick}${r.id}`, r.id])).values()],
-    jogador(nome, onde = { x: 0.5, y: 64, z: 0.5 }) {
-      const novo = new mc.Player(nome, dimensoes.overworld, onde);
-      novo.entra();
-      return novo;
-    },
-    /** Entra no mundo, passa pela apresentação e responde o nome. */
-    async apresenta(nome, resposta = nome) {
-      const novo = jogo.jogador(nome);
-      novo.aoVerJanela = () => resposta;
-      assert.notEqual(await mc.passa(600, () => novo.mensagens.some((m) => /Chega perto/.test(m))), -1, "apresentou");
-      return novo;
-    },
-    /** Toca nele e escolhe no menu. */
-    async menu(quem, ...escolhas) {
-      quem.aoVerJanela = () => escolhas.shift();
-      quem.toca(jogo.npc());
-      await mc.passa(quem.demora * 3 + 45);
-    },
-    async bate(quem, vezes) {
-      for (let i = 0; i < vezes; i++) {
-        if (jogo.prop("forma") !== "normal") return;
-        quem.bate(jogo.npc());
-        await mc.passa(10);
-      }
-    },
-    /** Irrita até virar monstro e espera a caçada começar. */
-    async viraMonstro(quem) {
-      await jogo.bate(quem, 20);
-      assert.equal(jogo.prop("forma"), "transformando");
-      assert.notEqual(await mc.passa(300, () => jogo.vozes().at(-1) === "monstro_corre"), -1, "começou a caçar");
-      assert.equal(jogo.prop("forma"), "monstro");
-    },
-    semErros() {
-      assert.deepEqual(mundo.erros.map((erro) => erro.stack), []);
-    },
-  };
-  return jogo;
-}
-
-/** Faz o jogador correr em linha reta, em blocos por segundo. */
-const corre = (velocidade, direcao = { x: 0, z: 1 }) => (jogador) => {
-  const { x, y, z } = jogador.location;
-  jogador.isSprinting = velocidade > 5;
-  jogador.poe({ x: x + (direcao.x * velocidade) / 20, y, z: z + (direcao.z * velocidade) / 20 });
-};
-
-const longe = (a, b) => Math.hypot(a.location.x - b.location.x, a.location.z - b.location.z);
-
-test("o ícone aparece na frente do jogador, explode e ele surge, se apresenta e pergunta o nome", async () => {
+test("o ícone espera 10 segundos na frente do jogador, explode e ele surge, se apresenta e pergunta o nome", async () => {
   const jogo = await mundoNovo();
   const ana = jogo.jogador("Ana");
   ana.rotacao = { x: 0, y: 90 }; // olhando pra -X
@@ -91,11 +21,22 @@ test("o ícone aparece na frente do jogador, explode e ele surge, se apresenta e
   ana.rotacao = { x: 0, y: 0 };
   await jogo.passa(20);
   assert.ok(icone.location.z > 3 && Math.abs(icone.location.x - 0.5) < 0.3, "ícone acompanha o olhar");
-  await jogo.passa(30);
-  assert.equal(jogo.corpos(ICONE).length, 0, "ícone sumiu");
+  // mira um pouquinho pro lado, pra tocar nele: ele fica quieto
+  const parado = icone.location;
+  ana.rotacao = { x: 5, y: 15 };
+  await jogo.passa(20);
+  assert.deepEqual(icone.location, parado, "não foge do dedo");
+  const sumiu = await jogo.passa(200, () => jogo.corpos(ICONE).length === 0);
+  assert.equal(20 + 20 + 20 + sumiu, 200, "dez segundos na tela");
+  assert.deepEqual(
+    ana.barras.map((barra) => /(\d+)s$/.exec(barra)[1]),
+    ["10", "9", "8", "7", "6", "5", "4", "3", "2", "1"],
+  );
+  assert.ok(ana.mensagens[0].includes("Toca no ícone"));
   assert.equal(jogo.corpos().length, 1, "ele apareceu");
   const npc = jogo.npc();
   assert.ok(npc.location.z > 2 && npc.location.z < 5 && npc.location.y === 64, "no chão, na frente do jogador");
+  assert.ok(!jogo.ceu.areas.size && ana.location.y === 64, "ninguém foi pra ilha");
   assert.equal(jogo.prop("gesto"), "surgir");
   await jogo.passa(30);
   assert.deepEqual(jogo.vozes(), ["ola"]);
@@ -111,6 +52,22 @@ test("o ícone aparece na frente do jogador, explode e ele surge, se apresenta e
   assert.ok(ana.mensagens.some((m) => m.includes("Nossa! Esse nome é lindo!")));
   await jogo.passa(60);
   assert.ok(npc.grupos.has("desconhecido:livre") && npc.dono === ana, "segue o jogador");
+  jogo.semErros();
+});
+
+test("quem sai andando não é perseguido pelo ícone", async () => {
+  const jogo = await mundoNovo();
+  const ana = jogo.jogador("Ana");
+  await jogo.passa(200, () => jogo.corpos(ICONE).length > 0);
+  ana.aCadaTick = corre(4.3);
+  await jogo.passa(60);
+  const [icone] = jogo.corpos(ICONE);
+  const parado = icone.location;
+  await jogo.passa(60);
+  assert.deepEqual(icone.location, parado);
+  ana.aCadaTick = () => {};
+  await jogo.passa(120);
+  assert.ok(longe(jogo.npc(), ana) < 6, "ele aparece perto do jogador, e não onde o ícone ficou");
   jogo.semErros();
 });
 
@@ -318,15 +275,15 @@ test("se o jogador derrotar o monstro ele volta e se rende", async () => {
 test("sem responder o nome ele cobra, pergunta de novo e depois dá pra dizer no menu", async () => {
   const jogo = await mundoNovo();
   const leo = jogo.jogador("Leo");
-  leo.ocupadoAte = 260; // chat aberto ou mundo carregando
-  await jogo.passa(700);
+  leo.ocupadoAte = 430; // chat aberto ou mundo carregando
+  await jogo.passa(900);
   assert.deepEqual(jogo.vozes(), ["ola", "sem_nome", "sem_nome"]);
   assert.equal(leo.janelas.length, 2);
   await jogo.menu(leo, "Dizer meu nome", "Léo");
   assert.equal(jogo.vozes().at(-1), "nome_lindo");
   await jogo.passa(60);
   await jogo.menu(leo, undefined);
-  assert.equal(leo.janelas.at(-1).botoes.length, 3, "já sabe o nome");
+  assert.ok(!leo.janelas.at(-1).botoes.includes("Dizer meu nome"), "já sabe o nome");
   assert.match(leo.janelas.at(-1).corpo, /Léo, o que você quer fazer/);
   // muda de nome conversando
   await jogo.menu(leo, "Falar", "na verdade eu sou o thomas");
@@ -349,7 +306,7 @@ test("amigo provocando o Desconhecido do Thomas vira o alvo, e o Thomas não", a
   const npc = jogo.npc();
   const bia = jogo.jogador("Bia", { x: 6, y: 64, z: 0.5 });
   bia.aoVerJanela = () => "Bia";
-  await jogo.passa(400);
+  await jogo.conhece(bia);
   assert.equal(jogo.corpos().length, 2, "cada um tem o seu");
   for (let i = 0; i < 20; i++) {
     bia.bate(npc);
@@ -365,7 +322,7 @@ test("amigo provocando o Desconhecido do Thomas vira o alvo, e o Thomas não", a
 });
 
 test("sair e voltar em qualquer momento não deixa sobra nem duplica", async () => {
-  for (const espera of [5, 70, 100, 130, 180, 215, 260, 420]) {
+  for (const espera of [5, 70, 130, 280, 330, 370, 415, 450, 600]) {
     const jogo = await mundoNovo();
     const leo = jogo.jogador("Leo");
     leo.aoVerJanela = () => "Leo";
@@ -425,7 +382,7 @@ test("morrer durante a apresentação recomeça a chegada", async () => {
   leo.renasce({ x: 30, y: 64, z: 30 });
   await jogo.passa(5);
   assert.equal(jogo.corpos(ICONE).length, 0);
-  assert.notEqual(await jogo.passa(500, () => jogo.vozes().includes("nome_lindo")), -1);
+  assert.notEqual(await jogo.passa(600, () => jogo.vozes().includes("nome_lindo")), -1);
   assert.ok(longe(jogo.npc(), leo) < 8);
   jogo.semErros();
 });
@@ -448,6 +405,7 @@ test("aparece mesmo na água, na caverna apertada e na beira do abismo", async (
 });
 
 test("bagunça aleatória não quebra nada", async () => {
+  let viagens = 0;
   for (let semente = 1; semente <= Number(process.env.SEMENTES ?? 6); semente++) {
     let estado = semente * 7919;
     const sorte = (ate) => (estado = (estado * 48271) % 2147483647) % ate;
@@ -488,6 +446,7 @@ test("bagunça aleatória não quebra nada", async () => {
       await jogo.passa(1 + sorte(30));
       assert.ok(jogo.corpos().length <= gente.length, "um pra cada, no máximo");
       historico.push(...jogo.mundo.registro.splice(0));
+      if (alvo && gente.some((um) => um.isValid && um.location.x > 19000)) viagens++;
       const thomas = gente.find((um) => um.name === "Thomas");
       const jaDisse = historico.some((r) => r.tipo === "voz" && r.id === "thomas");
       assert.ok(!(jaDisse && thomas?.etiquetas.size), "depois de dizer o nome, o Thomas nunca é alvo");
@@ -510,6 +469,7 @@ test("bagunça aleatória não quebra nada", async () => {
     );
     jogo.semErros();
   }
+  assert.ok(viagens > 100, `passou pela ilha em ${viagens} voltas`);
 });
 
 test("lembra do nome: na próxima vez já vem escrito, e o criador segue protegido se fechar a janela", async () => {
@@ -519,7 +479,7 @@ test("lembra do nome: na próxima vez já vem escrito, e o criador segue protegi
   thomas.sai();
   await jogo.passa(5);
   const denovo = jogo.jogador("Player123");
-  await jogo.passa(700);
+  await jogo.passa(900);
   assert.equal(denovo.janelas[0].campos[0].pronto, "Thomas");
   await jogo.bate(denovo, 25);
   assert.equal(jogo.prop("forma"), "normal");

@@ -57,6 +57,8 @@ export class Participante {
   alto = -Infinity;
   /** Contado pelo relógio da cena. */
   proximaPancada = 0;
+  /** O jogo nunca mata ninguém, mas um /kill mata. */
+  morreu = false;
   /** Enquanto muda de lugar com a tela escura. @type {Acao | undefined} */
   viagem = undefined;
 
@@ -189,25 +191,14 @@ export class NaturalDisaster {
     this.gente.delete(id);
   }
 
-  /** Só dá pra morrer na ilha com comando. Já renasceu em casa: só falta devolver as coisas. @param {Player} jogador */
-  renasceu(jogador) {
-    const p = this.gente.get(jogador.id);
-    if (!p) return;
-    tenta(() => {
-      const onde = { location: arena.em(0, 0, 0), maxDistance: 80, type: "minecraft:item" };
-      for (const item of arena.dimensao().getEntities(onde)) {
-        item.teleport(jogador.location, { dimension: jogador.dimension });
-      }
-    });
-    this.tira(p, false);
-  }
-
   // ---------------------------------------------------------------- a cada tick
 
   passo() {
-    if (!this.gente.size) return;
     for (const p of [...this.gente.values()]) this.cuida(p);
-    if (!this.gente.size) return this.fecha();
+    if (!this.gente.size) {
+      if (this.partida) this.fecha();
+      return;
+    }
     if (system.currentTick % 20 === 0) this.arrumaArena();
     this.partida ??= this.joga();
     try {
@@ -237,8 +228,14 @@ export class NaturalDisaster {
       }
       return;
     }
-    if (!estaVivo(jogador)) return;
+    if (!estaVivo(jogador)) {
+      p.morreu = true;
+      return;
+    }
     if (!arena.dentro(jogador)) {
+      // voou por cima da parede: volta. Em outro canto do mundo: renasceu ou usou um /tp, e já está em casa
+      if (arena.doLadoDeFora(jogador)) return p.poe("torre", 0, 40);
+      if (p.morreu) this.trazItens(jogador);
       this.tira(p, false);
       return;
     }
@@ -258,6 +255,26 @@ export class NaturalDisaster {
       p.mostraVida();
       this.mostraRelogio(p);
     }
+  }
+
+  /** Renasceu em casa: o que caiu dele na ilha vai atrás. @param {Player} jogador */
+  trazItens(jogador) {
+    tenta(() => {
+      const naIlha = { location: arena.em(0, 0, 0), maxDistance: 80, type: "minecraft:item" };
+      for (const item of arena.dimensao().getEntities(naIlha)) {
+        item.teleport(jogador.location, { dimension: jogador.dimension });
+      }
+    });
+  }
+
+  /**
+   * Destroço que cai de mau jeito vira item: some com ele antes que alguém leve pra casa.
+   * @param {Entity} entidade
+   */
+  nasceu(entidade) {
+    if (entidade.typeId !== "minecraft:item" || !this.partida || !arena.dentro(entidade)) return;
+    const tipo = entidade.getComponent("minecraft:item")?.itemStack.typeId ?? "";
+    if (/(_concrete_powder|:ladder)$/.test(tipo)) entidade.remove();
   }
 
   /** Quem cai de muito alto se machuca. @param {Participante} p @param {number} y */

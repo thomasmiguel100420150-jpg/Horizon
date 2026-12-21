@@ -27,12 +27,12 @@ for (const arquivo of fs.readdirSync(new URL("BP/entities/", RAIZ))) {
   const entidade = le(`BP/entities/${arquivo}`)["minecraft:entity"];
   DEFINICOES[entidade.description.identifier] = entidade;
 }
+const nomesEm = (pasta, acha) =>
+  new Set(fs.readdirSync(new URL(pasta, RAIZ)).map((arquivo) => acha(le(`${pasta}${arquivo}`))));
+const BLOCOS_DO_MOD = nomesEm("BP/blocks/", (bloco) => bloco["minecraft:block"].description.identifier);
+const NEVOAS_DO_MOD = nomesEm("RP/fogs/", (nevoa) => nevoa["minecraft:fog_settings"].description.identifier);
 const SONS_DO_MOD = new Set(Object.keys(le("RP/sounds/sound_definitions.json").sound_definitions));
-const PARTICULAS_DO_MOD = new Set(
-  fs
-    .readdirSync(new URL("RP/particles/", RAIZ))
-    .map((arquivo) => le(`RP/particles/${arquivo}`).particle_effect.description.identifier),
-);
+const PARTICULAS_DO_MOD = nomesEm("RP/particles/", (particula) => particula.particle_effect.description.identifier);
 
 /** O que o mod usou do jogo, pra conferir depois com os arquivos oficiais. */
 export const usados = { sons: new Set(), particulas: new Set(), efeitos: new Set() };
@@ -112,6 +112,7 @@ let proximoId = 1;
 
 export const system = {
   currentTick: 0,
+  afterEvents: sinais(true, ["scriptEventReceive"]),
   runTimeout(acao, ticks = 1) {
     valida.numero(ticks, "ticks");
     agenda.push({ id: proximoId, quando: system.currentTick + Math.max(1, Math.ceil(ticks)), acao });
@@ -133,6 +134,19 @@ export const world = {
   beforeEvents: sinais(false, ["playerInteractWithEntity"]),
   getAllPlayers: () => mundo.jogadores.filter((jogador) => jogador.isValid),
   getDifficulty: () => mundo.dificuldade,
+  getDimension: (id) => dimensoes[id.replace("minecraft:", "")] ?? bronca(`dimensao que nao existe: ${id}`),
+  getDynamicProperty: (nome) => guardados.get(nome),
+  setDynamicProperty(nome, valor) {
+    valida.podeEscrever();
+    guardados.set(nome, valor);
+  },
+  structureManager: {
+    place(id, dimensao, onde) {
+      valida.podeEscrever();
+      const canto = valida.ponto(onde);
+      for (const [x, y, z, tipo] of construcao(id)) dimensao.poe(canto.x + x, canto.y + y, canto.z + z, tipo);
+    },
+  },
 };
 
 // ---------------------------------------------------------------- o mundo
@@ -153,6 +167,12 @@ export const mundo = {
 
 const registra = (tipo, dados) => mundo.registro.push({ tick: system.currentTick, tipo, ...dados });
 
+/** Cada bloco do mundo num número só. */
+const lugar = (x, y, z) => ((x + 65536) * 131072 + z + 65536) * 512 + y + 64;
+
+/** Pó de concreto que vai cair se não tiver nada embaixo. */
+const caindo = [];
+
 class Bloco {
   constructor(dimension, x, y, z) {
     Object.assign(this, { dimension, x, y, z });
@@ -165,9 +185,83 @@ class Bloco {
     return this.typeId === "minecraft:air";
   }
   get isLiquid() {
-    return this.typeId === "minecraft:water" || this.typeId === "minecraft:lava";
+    return ["minecraft:water", "minecraft:flowing_water", "minecraft:lava"].includes(this.typeId);
+  }
+  setType(tipo) {
+    this.dimension.setBlockType(this, tipo);
   }
 }
+
+/** Dá pra passar por dentro destes. */
+const VAZADOS = new Set([
+  "minecraft:air",
+  "minecraft:water",
+  "minecraft:flowing_water",
+  "minecraft:lava",
+  "minecraft:short_grass",
+  "minecraft:snow_layer",
+  "minecraft:fire",
+  "minecraft:ladder",
+  "minecraft:light_block_14",
+]);
+/** O getTopmostBlock do jogo não conta estes. */
+const NAO_E_TOPO = new Set([...VAZADOS, "minecraft:azalea_leaves"]);
+
+export class BlockVolume {
+  constructor(de, ate) {
+    [this.de, this.ate] = [valida.ponto(de), valida.ponto(ate)];
+  }
+  /** Cantos em ordem, menor e maior. */
+  get cantos() {
+    const lado = (qual) => Object.fromEntries(["x", "y", "z"].map((eixo) => [eixo, Math.floor(qual(this.de[eixo], this.ate[eixo]))]));
+    return [lado(Math.min), lado(Math.max)];
+  }
+}
+
+/** Os blocos de um arquivo de BP/structures. O formato é o NBT do Bedrock, com os números de trás pra frente. */
+function construcao(id) {
+  if (construcoes.has(id)) return construcoes.get(id);
+  const arquivo = new URL(`BP/structures/${id.replace(":", "/")}.mcstructure`, RAIZ);
+  if (!fs.existsSync(arquivo)) bronca(`construcao que nao existe: ${id}`);
+  const dados = fs.readFileSync(arquivo);
+  let i = 0;
+  const anda = (quanto) => (i += quanto) - quanto;
+  const nome = () => {
+    const tamanho = dados.readUInt16LE(anda(2));
+    return dados.toString("utf8", anda(tamanho), i);
+  };
+  const lista = () => {
+    const tipo = dados.readUInt8(anda(1));
+    return Array.from({ length: dados.readInt32LE(anda(4)) }, () => valor[tipo]());
+  };
+  const objeto = () => {
+    const feito = {};
+    for (let tipo; (tipo = dados.readUInt8(anda(1))); ) feito[nome()] = valor[tipo]();
+    return feito;
+  };
+  const valor = {
+    1: () => dados.readInt8(anda(1)),
+    2: () => dados.readInt16LE(anda(2)),
+    3: () => dados.readInt32LE(anda(4)),
+    8: nome,
+    9: lista,
+    10: objeto,
+  };
+  anda(1);
+  nome();
+  const { size, structure } = objeto();
+  const paleta = structure.palette.default.block_palette;
+  const blocos = [];
+  for (const [n, qual] of structure.block_indices[0].entries()) {
+    if (qual < 0) continue;
+    const z = n % size[2];
+    const y = Math.floor(n / size[2]) % size[1];
+    blocos.push([Math.floor(n / size[2] / size[1]), y, z, paleta[qual].name]);
+  }
+  construcoes.set(id, blocos);
+  return blocos;
+}
+const construcoes = new Map();
 
 export class Dimension {
   constructor(id) {
@@ -176,16 +270,69 @@ export class Dimension {
     this.blocos = new Map();
     this.entidades = [];
     this.carregado = () => true;
+    /** As áreas que alguém pediu pra deixar ligadas. */
+    this.areas = new Set();
   }
   poe(x, y, z, tipo = "minecraft:stone") {
-    this.blocos.set(`${x},${y},${z}`, tipo);
+    const natural = y < this.chao ? "minecraft:stone" : "minecraft:air";
+    if (tipo === natural) this.blocos.delete(lugar(x, y, z));
+    else this.blocos.set(lugar(x, y, z), tipo);
+    if (tipo.endsWith("_concrete_powder")) caindo.push({ dimensao: this, x, y, z, quando: system.currentTick + 2 });
   }
   tipoDoBloco(x, y, z) {
-    return this.blocos.get(`${x},${y},${z}`) ?? (y < this.chao ? "minecraft:stone" : "minecraft:air");
+    return this.blocos.get(lugar(x, y, z)) ?? (y < this.chao ? "minecraft:stone" : "minecraft:air");
   }
   solido(x, y, z) {
-    const tipo = this.tipoDoBloco(Math.floor(x), Math.floor(y), Math.floor(z));
-    return !["minecraft:air", "minecraft:water", "minecraft:lava", "minecraft:short_grass"].includes(tipo);
+    return !VAZADOS.has(this.tipoDoBloco(Math.floor(x), Math.floor(y), Math.floor(z)));
+  }
+  setBlockType(ponto, tipo) {
+    valida.podeEscrever();
+    const { x, y, z } = valida.ponto(ponto);
+    if (!this.carregado(x, z)) throw new Error("LocationInUnloadedChunkError");
+    if (/undefined/.test(tipo)) bronca(`bloco que nao existe: ${tipo}`);
+    if (tipo.startsWith("desconhecido:") && !BLOCOS_DO_MOD.has(tipo)) bronca(`bloco que nao existe: ${tipo}`);
+    this.poe(Math.floor(x), Math.floor(y), Math.floor(z), tipo);
+  }
+  fillBlocks(volume, tipo, { blockFilter: { includeTypes, excludeTypes } = {} } = {}) {
+    valida.podeEscrever();
+    const [de, ate] = volume.cantos;
+    const quantos = (ate.x - de.x + 1) * (ate.y - de.y + 1) * (ate.z - de.z + 1);
+    if (quantos > 32768) bronca(`fillBlocks com ${quantos} blocos`);
+    if (!this.carregado(de.x, de.z) || !this.carregado(ate.x, ate.z)) throw new Error("UnloadedChunksError");
+    for (let x = de.x; x <= ate.x; x++) {
+      for (let z = de.z; z <= ate.z; z++) {
+        for (let y = de.y; y <= ate.y; y++) {
+          const antes = this.tipoDoBloco(x, y, z);
+          if (antes === tipo || excludeTypes?.includes(antes) || (includeTypes && !includeTypes.includes(antes))) continue;
+          this.poe(x, y, z, tipo);
+        }
+      }
+    }
+  }
+  getTopmostBlock(onde) {
+    const [x, z] = [Math.floor(valida.numero(onde.x, "x")), Math.floor(valida.numero(onde.z, "z"))];
+    if (!this.carregado(x, z)) throw new Error("LocationInUnloadedChunkError");
+    let y = 319;
+    while (y > -64 && NAO_E_TOPO.has(this.tipoDoBloco(x, y, z))) y--;
+    return new Bloco(this, x, y, z);
+  }
+  getEntities({ location, maxDistance = Infinity, type, families } = {}) {
+    if (location) valida.ponto(location);
+    return [...this.entidades].filter((um) => {
+      if (type && um.typeId !== type) return false;
+      const familia = um.componente("minecraft:type_family")?.family ?? [];
+      if (families && !families.every((nome) => familia.includes(nome))) return false;
+      const onde = um.location;
+      return !location || Math.hypot(onde.x - location.x, onde.y - location.y, onde.z - location.z) <= maxDistance;
+    });
+  }
+  runCommand(comando) {
+    valida.podeEscrever();
+    const [, acao, nome] = /^tickingarea (add|remove) (?:-?\d+ \d+ -?\d+ -?\d+ \d+ -?\d+ )?([a-z_]+)(?: true)?$/.exec(comando) ?? [];
+    if (!acao) bronca(`comando estranho: ${comando}`);
+    if (acao === "remove") return { successCount: Number(this.areas.delete(nome)) };
+    this.areas.add(nome);
+    return { successCount: 1 };
   }
   getBlock(ponto) {
     const { x, y, z } = valida.ponto(ponto);
@@ -244,7 +391,7 @@ export class Dimension {
   spawnEntity(id, onde, opcoes) {
     valida.podeEscrever();
     const ponto = valida.ponto(onde);
-    if (!DEFINICOES[id]) bronca(`entidade que nao existe: ${id}`);
+    if (!DEFINICOES[id] && id !== "minecraft:lightning_bolt") bronca(`entidade que nao existe: ${id}`);
     if (!this.carregado(ponto.x, ponto.z)) throw new Error("LocationInUnloadedChunkError");
     const entidade = new Entity(id, this, ponto);
     if (!opcoes?.spawnEvent || !mundo.spawnEventSozinho) entidade.triggerEvent("minecraft:entity_spawned", true);
@@ -301,6 +448,8 @@ export class Entity {
     this.nome = "";
     this.vida = undefined;
     this.cooldown = 0;
+    this.efeitos = new Map();
+    this.pegandoFogo = false;
   }
 
   // ------------------------------------------------------------ só pro teste
@@ -392,12 +541,13 @@ export class Entity {
     valida.numero(vertical, "vertical");
     registra("empurrao", { quem: this.id });
   }
-  teleport(onde, { dimension = this.#dimensao, facingLocation } = {}) {
+  teleport(onde, { dimension = this.#dimensao, facingLocation, rotation } = {}) {
     this.confere();
     valida.podeEscrever();
     const ponto = valida.ponto(onde);
     if (!dimension.carregado(ponto.x, ponto.z)) throw new Error("LocationInUnloadedChunkError");
     if (facingLocation) valida.ponto(facingLocation);
+    if (rotation) this.setRotation(rotation);
     if (dimension !== this.#dimensao && !(this instanceof Player)) {
       this.#dimensao.entidades.splice(this.#dimensao.entidades.indexOf(this), 1);
       dimension.entidades.push(this);
@@ -443,15 +593,21 @@ export class Entity {
   }
   getComponent(nome) {
     this.confere();
+    const entidade = this;
+    if (nome === "minecraft:item") return this.item && { itemStack: { typeId: this.item } };
+    if (nome === "minecraft:onfire") return this.pegandoFogo ? { onFireTicksRemaining: 20 } : undefined;
     const regra = this instanceof Player ? { max: 20 } : this.componente(nome);
     if (!regra) return undefined;
-    const entidade = this;
     if (nome === "minecraft:health") {
       return {
+        effectiveMax: regra.max,
         get currentValue() {
           return entidade.vida;
         },
-        setCurrentValue: (valor) => (entidade.vida = valida.numero(valor, "vida")),
+        setCurrentValue(valor) {
+          valida.podeEscrever();
+          entidade.vida = valida.numero(valor, "vida");
+        },
         resetToMaxValue: () => (entidade.vida = regra.max),
       };
     }
@@ -478,10 +634,21 @@ export class Entity {
     valida.podeEscrever();
     return this.etiquetas.delete(nome);
   }
-  addEffect(id) {
+  addEffect(id, duration, { amplifier = 0 } = {}) {
     this.confere();
     valida.podeEscrever();
+    valida.numero(duration, "duracao do efeito");
     usados.efeitos.add(id);
+    this.efeitos.set(id, { typeId: id, duration, amplifier });
+  }
+  getEffects() {
+    this.confere();
+    return [...this.efeitos.values()];
+  }
+  removeEffect(id) {
+    this.confere();
+    valida.podeEscrever();
+    return this.efeitos.delete(id);
   }
   getDynamicProperty(nome) {
     this.confere();
@@ -490,11 +657,13 @@ export class Entity {
   setDynamicProperty(nome, valor) {
     this.confere();
     valida.podeEscrever();
-    guardados.set(`${this.name} ${nome}`, valida.texto(valor));
+    if (typeof valor === "string") valida.texto(valor);
+    guardados.set(`${this.name} ${nome}`, valor);
   }
   extinguishFire() {
     this.confere();
     valida.podeEscrever();
+    this.pegandoFogo = false;
     return true;
   }
   applyDamage(quanto, { cause = "none", damagingEntity } = {}) {
@@ -526,9 +695,12 @@ export class Entity {
   runCommand(comando) {
     this.confere();
     valida.podeEscrever();
-    const som = /^stopsound @a (\S+)$/.exec(comando);
+    const som = /^stopsound @[as] (\S+)$/.exec(comando);
+    const nevoa = /^fog @s (?:push (\S+)|remove) desconhecido_[a-z]+$/.exec(comando);
     if (som) valida.som(som[1]);
-    else if (!/^camerashake add @s \d+\.\d+ \d+(\.\d+)? (positional|rotational)$/.test(comando)) {
+    else if (nevoa) {
+      if (nevoa[1] && !NEVOAS_DO_MOD.has(nevoa[1])) bronca(`nevoa que nao existe: ${nevoa[1]}`);
+    } else if (!/^camerashake add @s \d+\.\d+ \d+(\.\d+)? (positional|rotational)$/.test(comando)) {
       bronca(`comando estranho: ${comando}`);
     }
     registra("comando", { comando });
@@ -541,6 +713,7 @@ export class Player extends Entity {
   vivo = true;
   vida = 20;
   isSprinting = false;
+  isClimbing = false;
   mensagens = [];
   titulos = [];
   barras = [];
@@ -553,9 +726,15 @@ export class Player extends Entity {
   onScreenDisplay = {
     setTitle: (texto, opcoes) => {
       for (const nome of ["fadeInDuration", "stayDuration", "fadeOutDuration"]) valida.numero(opcoes[nome], nome);
+      if (opcoes.subtitle !== undefined) valida.texto(opcoes.subtitle);
       this.titulos.push(valida.texto(texto));
     },
     setActionBar: (texto) => this.barras.push(valida.texto(texto)),
+  };
+  camera = {
+    fade: ({ fadeColor, fadeTime }) => {
+      for (const [nome, valor] of Object.entries({ ...fadeColor, ...fadeTime })) valida.numero(valor, nome);
+    },
   };
 
   constructor(name, dimension, location) {
@@ -565,6 +744,16 @@ export class Player extends Entity {
   getGameMode() {
     this.confere();
     return this.modo;
+  }
+  setGameMode(modo) {
+    this.confere();
+    valida.podeEscrever();
+    if (!GameMode[modo]) bronca(`modo que nao existe: ${modo}`);
+    this.modo = modo;
+  }
+  spawnParticle(id, onde) {
+    this.confere();
+    this.dimension.spawnParticle(id, onde);
   }
   sendMessage(texto) {
     this.confere();
@@ -654,9 +843,52 @@ function vontade(bicho) {
   return undefined;
 }
 
+/** Bloco caindo: vai com o empurrão que levou, e vira bloco de novo (ou item) onde pousar. */
+function cai(bloco) {
+  const { dimension, velocidade: v } = bloco;
+  const onde = bloco.location;
+  for (const eixo of ["x", "z"]) {
+    const novo = { ...onde, [eixo]: onde[eixo] + v[eixo] };
+    if (dimension.solido(novo.x, novo.y, novo.z)) v[eixo] = 0;
+    else onde[eixo] = novo[eixo];
+    v[eixo] *= 0.98;
+  }
+  v.y = (v.y - 0.04) * 0.98;
+  if (!dimension.solido(onde.x, onde.y + v.y, onde.z)) {
+    bloco.poe({ ...onde, y: onde.y + v.y });
+    return;
+  }
+  const casa = [onde.x, onde.y, onde.z].map(Math.floor);
+  bloco.some();
+  if (dimension.tipoDoBloco(...casa) === "minecraft:air") dimension.poe(...casa, bloco.item);
+  else solta(dimension, "minecraft:item", onde, bloco.item);
+}
+
+/** Item ou bloco caindo: o jogo é que cria, sem passar pelo spawnEntity. */
+export function solta(dimensao, tipo, onde, item) {
+  const coisa = Object.assign(new Entity(tipo, dimensao, onde), { item });
+  dimensao.entidades.push(coisa);
+  world.afterEvents.entitySpawn.dispara({ entity: coisa, cause: EntityInitializationCause.Spawned }, coisa);
+}
+
+function soltaBlocos() {
+  for (const { dimensao, x, y, z } of caindo.splice(0, caindo.findLastIndex((um) => um.quando <= system.currentTick) + 1)) {
+    const tipo = dimensao.tipoDoBloco(x, y, z);
+    if (!tipo.endsWith("_concrete_powder") || dimensao.solido(x, y - 1, z)) continue;
+    dimensao.poe(x, y, z, "minecraft:air");
+    solta(dimensao, "minecraft:falling_block", { x: x + 0.5, y, z: z + 0.5 }, tipo);
+  }
+}
+
 function move(bicho) {
+  if (bicho.typeId === "minecraft:falling_block") return cai(bicho);
   const fisica = bicho.componente("minecraft:physics");
-  if (!fisica || fisica.has_gravity === false) return;
+  if (!fisica) return;
+  if (fisica.has_gravity === false) {
+    const { location, velocidade } = bicho;
+    bicho.poe({ x: location.x + velocidade.x, y: location.y + velocidade.y, z: location.z + velocidade.z });
+    return;
+  }
   bicho.cooldown--;
   const { dimension } = bicho;
   const v = bicho.velocidade;
@@ -721,6 +953,7 @@ export async function passa(ticks, ateQue) {
         else bicho.some();
       }
     }
+    soltaBlocos();
     for (const acao of filaDeEventos.splice(0)) roda(acao);
     const agora = agenda.filter((um) => um.quando <= system.currentTick);
     for (const um of agora) {

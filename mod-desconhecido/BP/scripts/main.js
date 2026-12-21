@@ -32,7 +32,6 @@ world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
   if (initialSpawn || !todos.has(player.id)) {
     chegou(player);
   } else {
-    ilha.renasceu(player);
     todos.get(player.id)?.renasceu();
   }
 });
@@ -155,5 +154,8 @@ function sobrou(entidade, cause) {
     if (dele?.fase === "livre") tenta(() => dele.npc?.teleport(location, { dimension }));
   });
 }
-world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => tenta(() => sobrou(entity, cause)));
+world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => {
+  tenta(() => ilha.nasceu(entity));
+  tenta(() => sobrou(entity, cause));
+});
 world.afterEvents.entityLoad.subscribe(({ entity }) => tenta(() => sobrou(entity, EntityInitializationCause.Loaded)));

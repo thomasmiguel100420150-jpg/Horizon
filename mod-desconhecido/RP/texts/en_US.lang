@@ -9,6 +9,7 @@ action.interact.desconhecido.voltar=Voltar
 entity.desconhecido:volta.name=Saída
 entity.desconhecido:meteoro.name=Meteoro
 entity.desconhecido:tornado.name=Tornado
+entity.desconhecido:onda.name=Onda gigante
 tile.desconhecido:grama.name=Grama da ilha
 tile.desconhecido:terra.name=Terra da ilha
 tile.desconhecido:fundo_do_mar.name=Fundo do mar
