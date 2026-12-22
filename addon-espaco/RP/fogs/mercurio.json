@@ -1,0 +1,16 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "horizon:mercurio"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 0.9,
+        "fog_end": 1,
+        "fog_color": "#0d0a08",
+        "render_distance_type": "render"
+      }
+    }
+  }
+}

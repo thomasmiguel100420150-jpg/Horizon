@@ -1,0 +1,16 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "horizon:plutao"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 0.85,
+        "fog_end": 1,
+        "fog_color": "#0a0d18",
+        "render_distance_type": "render"
+      }
+    }
+  }
+}

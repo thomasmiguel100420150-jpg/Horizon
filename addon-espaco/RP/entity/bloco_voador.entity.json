@@ -1,0 +1,39 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "horizon:bloco_voador",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "terra": "textures/entity/voador/terra",
+        "grama": "textures/entity/voador/grama",
+        "pedra": "textures/entity/voador/pedra",
+        "areia": "textures/entity/voador/areia",
+        "madeira": "textures/entity/voador/madeira",
+        "folhas": "textures/entity/voador/folhas",
+        "agua": "textures/entity/voador/agua",
+        "neve": "textures/entity/voador/neve",
+        "ardosia": "textures/entity/voador/ardosia",
+        "tabua": "textures/entity/voador/tabua",
+        "vidro": "textures/entity/voador/vidro",
+        "gelo": "textures/entity/voador/gelo"
+      },
+      "geometry": {
+        "default": "geometry.horizon.bloco_voador"
+      },
+      "render_controllers": [
+        "controller.render.horizon_voador"
+      ],
+      "animations": {
+        "girar": "animation.horizon.voador"
+      },
+      "scripts": {
+        "animate": [
+          "girar"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "horizon:buraco_negro",
+      "materials": {
+        "default": "entity",
+        "brilho": "entity_emissive_alpha"
+      },
+      "textures": {
+        "default": "textures/entity/buraco_negro"
+      },
+      "geometry": {
+        "default": "geometry.horizon.buraco_negro"
+      },
+      "render_controllers": [
+        "controller.render.horizon_buraco"
+      ],
+      "animations": {
+        "girar": "animation.horizon.buraco"
+      },
+      "scripts": {
+        "animate": [
+          "girar"
+        ]
+      }
+    }
+  }
+}

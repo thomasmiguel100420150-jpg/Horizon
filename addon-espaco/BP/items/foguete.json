@@ -1,0 +1,21 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "horizon:foguete",
+      "menu_category": {
+        "category": "equipment"
+      }
+    },
+    "components": {
+      "minecraft:icon": "horizon_foguete",
+      "minecraft:display_name": {
+        "value": "item.horizon:foguete"
+      },
+      "minecraft:max_stack_size": 1,
+      "minecraft:entity_placer": {
+        "entity": "horizon:foguete"
+      }
+    }
+  }
+}

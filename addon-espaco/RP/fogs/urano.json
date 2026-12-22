@@ -1,0 +1,16 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "horizon:urano"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 0.1,
+        "fog_end": 0.75,
+        "fog_color": "#86d3da",
+        "render_distance_type": "render"
+      }
+    }
+  }
+}

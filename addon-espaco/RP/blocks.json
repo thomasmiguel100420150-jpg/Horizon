@@ -1,0 +1,33 @@
+{
+  "format_version": "1.21.40",
+  "horizon:solo_lua": {
+    "sound": "gravel"
+  },
+  "horizon:solo_mercurio": {
+    "sound": "gravel"
+  },
+  "horizon:solo_venus": {
+    "sound": "gravel"
+  },
+  "horizon:solo_marte": {
+    "sound": "gravel"
+  },
+  "horizon:solo_plutao": {
+    "sound": "gravel"
+  },
+  "horizon:gas_jupiter": {
+    "sound": "cloth"
+  },
+  "horizon:gas_saturno": {
+    "sound": "cloth"
+  },
+  "horizon:gas_urano": {
+    "sound": "cloth"
+  },
+  "horizon:gas_netuno": {
+    "sound": "cloth"
+  },
+  "horizon:botao_secreto": {
+    "sound": "metal"
+  }
+}

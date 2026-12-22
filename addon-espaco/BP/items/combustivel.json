@@ -1,0 +1,18 @@
+{
+  "format_version": "1.21.100",
+  "minecraft:item": {
+    "description": {
+      "identifier": "horizon:combustivel",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": "horizon_combustivel",
+      "minecraft:display_name": {
+        "value": "item.horizon:combustivel"
+      },
+      "minecraft:max_stack_size": 16
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.horizon_simples": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
+    },
+    "controller.render.horizon_buraco": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        },
+        {
+          "disco": "Material.brilho"
+        },
+        {
+          "halo": "Material.brilho"
+        }
+      ],
+      "textures": [
+        "Texture.default"
+      ]
+    },
+    "controller.render.horizon_voador": {
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "arrays": {
+        "textures": {
+          "Array.t": [
+            "Texture.terra",
+            "Texture.grama",
+            "Texture.pedra",
+            "Texture.areia",
+            "Texture.madeira",
+            "Texture.folhas",
+            "Texture.agua",
+            "Texture.neve",
+            "Texture.ardosia",
+            "Texture.tabua",
+            "Texture.vidro",
+            "Texture.gelo"
+          ]
+        }
+      },
+      "textures": [
+        "Array.t[q.property('horizon:textura')]"
+      ]
+    }
+  }
+}

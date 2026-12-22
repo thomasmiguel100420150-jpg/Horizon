@@ -1,0 +1,28 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "horizon:foguete",
+      "materials": {
+        "default": "entity"
+      },
+      "textures": {
+        "default": "textures/entity/foguete"
+      },
+      "geometry": {
+        "default": "geometry.horizon.foguete"
+      },
+      "render_controllers": [
+        "controller.render.horizon_simples"
+      ],
+      "animations": {
+        "fogo": "animation.horizon.foguete"
+      },
+      "scripts": {
+        "animate": [
+          "fogo"
+        ]
+      }
+    }
+  }
+}

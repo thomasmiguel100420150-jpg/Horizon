@@ -1,0 +1,16 @@
+{
+  "format_version": "1.16.100",
+  "minecraft:fog_settings": {
+    "description": {
+      "identifier": "horizon:netuno"
+    },
+    "distance": {
+      "air": {
+        "fog_start": 0.1,
+        "fog_end": 0.75,
+        "fog_color": "#2a4cb8",
+        "render_distance_type": "render"
+      }
+    }
+  }
+}
