@@ -1,14 +1,14 @@
 // Voo do foguete, viagem entre dimensões e piloto automático.
 import { world, system, InputButton, ButtonState, GameMode, EquipmentSlot } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { ASTROS, ESPACO, FOGUETE, PRESSAO, NUCLEO, QUARTA, SINGULARIDADE, TURBO, astro, astroDaDimensao, dimensaoDe, ms, posAstro, v3 } from "./config.js";
-import { buracoAberto } from "./buraco.js";
+import { ASTROS, ESPACO, FOGUETE, GRAVIDADE, PRESSAO, NUCLEO, QUARTA, SINGULARIDADE, TURBO, VELOCIDADE_QUARTA, VERSAO, astro, astroDaDimensao, dimensaoDe, ms, posAstro, v3 } from "./config.js";
+import { abrirBuraco, buracoAberto, buracoEm } from "./buraco.js";
 import { chunkPronto } from "./mundo.js";
 import { CHEGADA } from "./quarto.js";
 
 const TERRA = "minecraft:overworld";
 export const ALTURA_ESPACO = { mundo: 308, planeta: 215, gas: 245 };
-const foguetes = new Map(); // id -> { e, vel, conta, preso, alvo, embarque }
+const foguetes = new Map(); // id -> { e, vel, conta, preso, alvo, embarque, sugado }
 
 const estadoDe = (e) => e.getDynamicProperty("horizon:estado") ?? "parado";
 function mudar(e, estado) {
@@ -37,6 +37,7 @@ function comando(p) {
   } catch { return { x: 0, y: 0, pulo: false }; }
 }
 
+const meio = (e) => v3.mais(e.location, { x: 0, y: 2, z: 0 }); // meio do foguete
 /** Move sem depender da física: cada tick define a velocidade inteira. */
 function mover(e, vel) {
   e.clearVelocity();
@@ -59,10 +60,13 @@ function alturaDoChao(e) {
 }
 
 // ---------------------------------------------------------------- viagem
-/** Tira o foguete daqui e recria ele no destino com todo mundo dentro. Com o estado "a_pe" ninguém ganha foguete. */
-export function viajar(e, ps, dim, pos, estado) {
+/**
+ * Tira o foguete daqui e recria ele no destino com todo mundo dentro. Com o estado "a_pe" ninguém ganha foguete.
+ * O `alvo` é pra onde continuar sozinho depois de chegar.
+ */
+export function viajar(e, ps, dim, pos, estado, alvo) {
   const grupo = `${system.currentTick}_${Math.floor(Math.random() * 1e6)}`;
-  ps.forEach((p, i) => p.setDynamicProperty("horizon:viagem", JSON.stringify({ dim, pos, estado, grupo, piloto: i === 0 })));
+  ps.forEach((p, i) => p.setDynamicProperty("horizon:viagem", JSON.stringify({ dim, pos, estado, alvo, grupo, piloto: i === 0 })));
   if (e?.isValid) remover(e);
   // carrega o destino por conta própria: em aparelho lento os chunks demoram a chegar
   const area = `horizon_chegada_${grupo}`, areas = world.tickingAreaManager;
@@ -89,26 +93,29 @@ function processarViagens() {
     if (p.dimension.id !== v.dim || t < 20 || !dim.isChunkLoaded(v.pos) || aoChegar.get(v.dim)?.espere?.()) continue;
     if (v.estado === "a_pe") {
       fim();
-      chegada(p, v.dim);
+      if (v.alvo === "buraco") { mergulhando.add(p.id); p.teleport(v.pos, { dimension: dim, facingLocation: SINGULARIDADE }); }
+      chegada(p, v.dim, v.alvo);
     } else if (v.piloto) {
       const novo = dim.spawnEntity(FOGUETE, v.pos);
       novo.setDynamicProperty("horizon:grupo", v.grupo);
       mudar(novo, v.estado);
-      rastrear(novo);
+      rastrear(novo).alvo = v.alvo;
       novo.getComponent("minecraft:rideable").addRider(p);
       fim();
-      chegada(p, v.dim);
+      chegada(p, v.dim, v.alvo);
     } else {
       const f = dim.getEntities({ type: FOGUETE }).find((x) => x.getDynamicProperty("horizon:grupo") === v.grupo);
-      if (f) { f.getComponent("minecraft:rideable").addRider(p); fim(); } else if (t > 200) { fim(); viajar(undefined, [p], v.dim, v.pos, v.estado); }
+      if (f) { f.getComponent("minecraft:rideable").addRider(p); fim(); } else if (t > 200) { fim(); viajar(undefined, [p], v.dim, v.pos, v.estado, v.alvo); }
     }
   }
 }
 
-function chegada(p, dimId) {
+function chegada(p, dimId, alvo) {
   const a = astroDaDimensao(dimId);
   if (aoChegar.has(dimId)) aoChegar.get(dimId).chegou(p);
-  else if (dimId === ESPACO) {
+  else if (alvo === "buraco") {
+    p.onScreenDisplay.setTitle("§5§lBURACO NEGRO", { subtitle: "§7Segura firme...", fadeInDuration: 5, stayDuration: 40, fadeOutDuration: 10 });
+  } else if (dimId === ESPACO) {
     p.onScreenDisplay.setTitle("§lESPAÇO", { subtitle: "§7Olhe pra onde quer ir e segure pra frente: vai acelerando", fadeInDuration: 10, stayDuration: 60, fadeOutDuration: 20 });
   } else if (a) {
     p.onScreenDisplay.setTitle(`${a.cor}§l${a.nome.toUpperCase()}`, {
@@ -119,7 +126,7 @@ function chegada(p, dimId) {
 
 export function paraEspaco(e, ps, a, aPe = false) {
   const c = posAstro(a);
-  viajar(e, ps, ESPACO, { x: c.x, y: c.y + a.r + 16, z: c.z }, aPe ? "a_pe" : "voando");
+  viajar(e, ps, ESPACO, { x: c.x, y: c.y + a.r + 16, z: c.z }, aPe ? "a_pe" : "voando", foguetes.get(e?.id)?.alvo);
 }
 
 /** Retorna o empurrão pra fora se não der pra entrar. */
@@ -137,22 +144,64 @@ export function entrarNoAstro(e, ps, a, aPe = false) {
   return undefined;
 }
 
-/** Encostou no buraco negro? A 100 m/s atravessa a quarta parede (true); devagar, retorna o empurrão de volta. */
-export function encostarNoBuraco(e, ps, l, vel) {
-  const d = v3.menos(l, SINGULARIDADE);
-  if (!buracoAberto() || v3.tam(d) > SINGULARIDADE.r) return undefined;
-  if (ms(vel) < SINGULARIDADE.velocidade) {
-    avisar(ps, `§c§lDEVAGAR DEMAIS! §r§fVocê bateu a §e${ms(vel)} m/s§f e foi cuspido. Precisa de §e${SINGULARIDADE.velocidade} m/s`);
-    ps.forEach((p) => p.playSound("mob.enderdragon.flap", { pitch: 0.4 }));
-    return v3.vezes(v3.norm(d), 1.4);
+// ---------------------------------------------------------------- buraco negro
+/** Seguindo reto de `l` na direção `o` por até `max` blocos, a que distância passa do ponto `c`. */
+function passaA(l, o, c, max = Infinity) {
+  const d = v3.menos(c, l), reto = Math.max(0, Math.min(max, d.x * o.x + d.y * o.y + d.z * o.z));
+  return v3.tam(v3.menos(d, v3.vezes(o, reto)));
+}
+/** O jogador está olhando pro buraco negro? Vale quase o disco inteiro, pra não exigir mira perfeita no celular. */
+export function mirando(p, l) {
+  const b = buracoEm(p.dimension.id);
+  return !!b && passaA(l, p.getViewDirection(), b) < b.r + 4;
+}
+
+const mergulhando = new Set(); // quem está a pé e o Mapa Estelar mandou pro buraco
+/**
+ * A gravidade do buraco negro. Pega quem chega perto demais e, de até GRAVIDADE blocos, quem está `indo` pra ele. Depois
+ * que pegou não solta, e a força é na medida pra entrar a mais de VELOCIDADE_QUARTA.
+ * Retorna a velocidade do puxão, true se já atravessou a quarta parede ou undefined se não está puxando.
+ */
+export function gravidade(f, e, ps, l, vel, indo) {
+  const dim = ps[0].dimension.id, b = buracoEm(dim);
+  if (!b) { f.sugado = undefined; ps.forEach((p) => mergulhando.delete(p.id)); return undefined; }
+  const d = v3.menos(b, l), rumo = v3.norm(d), falta = v3.tam(d) - b.r;
+  if (!f.sugado) {
+    if (falta > b.r * 1.6) {
+      if (falta > GRAVIDADE || !(indo || mergulhando.has(ps[0].id))) return undefined;
+      if (dim === ESPACO && ASTROS.some((a) => passaA(l, rumo, posAstro(a), falta) < a.r + 6)) return undefined; // tem um astro no caminho
+    }
+    f.sugado = { falta, vel: Math.min(TURBO, Math.max(0.8, v3.tam(vel))), t: 0 };
+    ps.forEach((p) => { p.playSound("portal.trigger", { pitch: 0.6 }); p.runCommand("camerashake add @s 0.4 2 positional"); });
   }
+  const s = f.sugado;
+  if (falta <= 0 || ++s.t > 200) { // entrou (ou ficou preso em alguma coisa no caminho: ele engole do mesmo jeito)
+    f.sugado = undefined;
+    atravessar(e, ps);
+    return true;
+  }
+  const andou = Math.min(1, 1.5 * Math.max(0, 1 - falta / s.falta)); // começa devagar e faz o último terço na velocidade máxima
+  const puxao = v3.vezes(rumo, s.vel + (TURBO - s.vel) * andou ** 2);
+  avisar(ps, `§5§lSUGADO PELO BURACO NEGRO! ${ms(puxao) >= VELOCIDADE_QUARTA ? "§a" : "§e"}${ms(puxao)}§r§7/${VELOCIDADE_QUARTA} m/s`);
+  return puxao;
+}
+
+/** O buraco pegou o foguete? Então quem manda no movimento é ele. */
+function engolindo(f, ps, l, indo = false) {
+  const puxao = gravidade(f, f.e, ps, l, f.vel, indo);
+  if (puxao && puxao !== true) { f.vel = puxao; f.segura = 0; mover(f.e, f.vel); fogo(f.e); }
+  return !!puxao;
+}
+
+function atravessar(e, ps) {
   for (const p of ps) {
+    mergulhando.delete(p.id);
     p.camera.fade({ fadeColor: { red: 1, green: 1, blue: 1 }, fadeTime: { fadeInTime: 0.1, holdTime: 2, fadeOutTime: 1 } });
     p.playSound("random.glass", { pitch: 0.5 });
     p.setDynamicProperty("horizon:veio_a_pe", !e);
+    if (p.dimension.id === TERRA) p.setDynamicProperty("horizon:base", p.location); // pra voltar pro mesmo lugar
   }
   viajar(e, ps, QUARTA, CHEGADA, "a_pe");
-  return true;
 }
 
 // ---------------------------------------------------------------- estados
@@ -173,7 +222,7 @@ function darMapa(p) {
   if (p.getDynamicProperty("horizon:ganhou_mapa")) return;
   p.setDynamicProperty("horizon:ganhou_mapa", true);
   p.runCommand("give @s horizon:mapa_estelar");
-  p.sendMessage("§b[Horizon] §fVocê ganhou um §eMapa Estelar§f: use ele dentro do foguete pra decolar e, no espaço, pra ligar o piloto automático.");
+  p.sendMessage("§b[Horizon] §fVocê ganhou um §eMapa Estelar§f: escolha um destino nele que o foguete vai sozinho.");
 }
 
 function parado(f, ps) {
@@ -228,6 +277,7 @@ function contagem(f, ps) {
 function subindo(f, ps) {
   const e = f.e, noMundo = e.dimension.id === TERRA;
   if (!ps.length) return mudar(e, "descendo");
+  if (engolindo(f, ps, meio(e))) return;
   f.vel = { x: 0, y: Math.min(1.4, (f.vel?.y ?? 0) + 0.02), z: 0 };
   f.preso = f.yAnterior !== undefined && e.location.y - f.yAnterior < 0.005 ? (f.preso ?? 0) + 1 : 0;
   f.yAnterior = e.location.y;
@@ -248,6 +298,7 @@ function podeCair(e) {
 
 function descendo(f, ps) {
   const e = f.e;
+  if (ps.length && engolindo(f, ps, meio(e))) return;
   // segura no ar enquanto o chão do planeta ainda está sendo gerado
   if (!podeCair(e)) { mover(e, { x: 0, y: 0, z: 0 }); return avisar(ps, "§7Escaneando a superfície..."); }
   const h = alturaDoChao(e);
@@ -299,15 +350,12 @@ export function bordaDoEspaco(ps, l) {
   return v3.vezes(v3.norm(v3.menos({ x: 0, y: 130, z: 0 }, l)), 0.6);
 }
 
-/** Painel do espaço: destino, distância e velocidade. Com o buraco aberto, ajuda a mirar nele. */
+/** Painel do espaço: destino, distância e velocidade. Com o buraco aberto, ensina a entrar nele. */
 export function painel(ps, l, vel, alvo) {
   const auto = alvo ? "§b[AUTO] " : "", v = ms(vel), { perto, dist } = astroPerto(l);
-  const d = v3.menos(SINGULARIDADE, l), longe = v3.tam(d), o = ps[0].getViewDirection();
-  const reto = d.x * o.x + d.y * o.y + d.z * o.z; // quanto anda até passar mais perto do buraco
-  const mira = reto > 0 && Math.sqrt(Math.max(0, longe ** 2 - reto ** 2)) < SINGULARIDADE.r - 1;
-  if (buracoAberto() && (alvo === "buraco" || (!alvo && (mira || longe - SINGULARIDADE.r < dist)))) {
-    const falta = SINGULARIDADE.velocidade;
-    return avisar(ps, `${auto}§5Buraco Negro §f${Math.max(0, Math.round(longe - SINGULARIDADE.r))}m §7| ${v >= falta ? "§a§l" : "§e"}${v}§r§7/${falta} m/s${alvo ? "" : mira ? " §a◎ NA MIRA" : " §8○ mire no meio"}`);
+  const longe = v3.tam(v3.menos(SINGULARIDADE, l)) - SINGULARIDADE.r, mira = mirando(ps[0], l);
+  if (buracoAberto() && (alvo === "buraco" || (!alvo && (mira || longe < dist)))) {
+    return avisar(ps, `${auto}§5Buraco Negro §f${Math.round(longe)}m §7| ${v} m/s${alvo ? "" : mira ? " §a◎ SEGURE PRA FRENTE" : " §8○ olhe pra ele e segure pra frente"}`);
   }
   const a = alvo ? astro(alvo) : perto;
   avisar(ps, `${auto}${a.cor}${a.nome} §f${Math.round(alvo ? v3.tam(v3.menos(l, posAstro(a))) - a.r : dist)}m §7| ${v} m/s`);
@@ -315,28 +363,26 @@ export function painel(ps, l, vel, alvo) {
 
 function voando(f, ps) {
   const e = f.e, gas = astroDaDimensao(e.dimension.id);
-  if (f.tonto > 0) { f.tonto--; f.vel = v3.vezes(f.vel, 0.92); return mover(e, f.vel); } // cuspido pelo buraco negro
-  if (!ps.length) { f.alvo = undefined; f.vel = { x: 0, y: 0, z: 0 }; return mover(e, f.vel); }
-  const c = comando(ps[0]), l = v3.mais(e.location, { x: 0, y: 2, z: 0 }); // meio do foguete
+  if (!ps.length) { f.alvo = f.sugado = undefined; f.vel = { x: 0, y: 0, z: 0 }; return mover(e, f.vel); }
+  const c = comando(ps[0]), l = meio(e);
+  const manual = Math.abs(c.x) + Math.abs(c.y) > 0.3 || c.pulo;
+  if (engolindo(f, ps, l, f.alvo === "buraco" || (c.y > 0.5 && mirando(ps[0], l)))) return;
+  if (manual || (f.alvo === "buraco" && !gas && !buracoAberto())) f.alvo = undefined; // o piloto assumiu (ou fecharam o buraco)
+
   const rapido = turbo(f, !gas && c.y > 0.5);
   let alvo = { x: 0, y: 0, z: 0 };
-  if (Math.abs(c.x) + Math.abs(c.y) > 0.3 || c.pulo) {
-    f.alvo = undefined; // o piloto assumiu
+  if (manual) {
     const o = ps[0].getViewDirection();
     const lado = v3.norm({ x: o.z, y: 0, z: -o.x });
     alvo = v3.mais(v3.vezes(o, rapido || c.y * 1.2), v3.vezes(lado, c.x * 0.7));
     if (c.pulo) alvo.y += 0.7;
-  } else if (f.alvo) alvo = gas ? { x: 0, y: 1.2, z: 0 } : f.alvo === "buraco" ? mergulho(f, l) : pilotoAutomatico(e, astro(f.alvo));
+  } else if (f.alvo) alvo = gas ? { x: 0, y: 1.2, z: 0 } : pilotoAutomatico(l, f.alvo);
   if (gas) alvo.y -= 0.12; // o planeta te puxa devagar
   f.vel = v3.mistura(f.vel ?? alvo, alvo, rapido ? 0.25 : 0.12);
 
   if (gas) { if (gigante(f, ps, gas)) return; } else {
-    const buraco = encostarNoBuraco(e, ps, l, f.vel);
-    if (buraco === true) return;
     const { perto, dist } = astroPerto(l);
-    if (buraco) {
-      f.vel = buraco; f.alvo = undefined; f.segura = 0; f.tonto = 40;
-    } else if (dist < 5) {
+    if (dist < 5) {
       const empurrao = entrarNoAstro(e, ps, perto);
       if (!empurrao) return;
       f.vel = empurrao; f.alvo = undefined; f.segura = 0;
@@ -348,24 +394,10 @@ function voando(f, ps) {
   if (v3.tam(f.vel) > 0.3) fogo(e);
 }
 
-const RAMPA = { x: SINGULARIDADE.x + 110, y: SINGULARIDADE.y + 75, z: SINGULARIDADE.z - 110 }; // longe o bastante pra pegar 100 m/s
-/** Piloto automático do buraco negro: vai até o alto da rampa e mergulha acelerando. */
-function mergulho(f, l) {
-  const d = v3.menos(RAMPA, l), longe = v3.tam(d);
-  if (longe < 6) f.mergulhando = true;
-  if (f.mergulhando) {
-    f.rampa = Math.min(TURBO, (f.rampa ?? 0.6) + 0.14);
-    return v3.vezes(v3.norm(v3.menos(SINGULARIDADE, l)), f.rampa);
-  }
-  f.rampa = undefined;
-  if (l.y < 150 && Math.hypot(d.x, d.z) > 6) return { x: 0, y: 1.2, z: 0 }; // primeiro passa por cima dos astros
-  return v3.vezes(v3.norm(d), Math.min(2.4, 0.3 + longe * 0.03));
-}
-
-/** Sobe acima de todos os astros, atravessa reto e desce em cima do destino. */
-function pilotoAutomatico(e, a) {
-  const c = posAstro(a), l = e.location, dh = Math.hypot(c.x - l.x, c.z - l.z), rota = 155;
-  if (dh > 6 && l.y < rota - 8 && dh > a.r) return { x: 0, y: 1.2, z: 0 };
+/** Sobe acima de todos os astros, atravessa reto e desce em cima do destino. No buraco negro, a gravidade faz o final. */
+function pilotoAutomatico(l, id) {
+  const a = astro(id), c = a ? posAstro(a) : SINGULARIDADE, dh = Math.hypot(c.x - l.x, c.z - l.z), rota = 155;
+  if (dh > 6 && l.y < rota - 8 && dh > (a ?? c).r) return { x: 0, y: 1.2, z: 0 };
   if (dh > 6) return v3.vezes(v3.norm({ x: c.x - l.x, y: rota - l.y, z: c.z - l.z }), Math.min(1.6, 0.25 + dh * 0.03));
   return v3.vezes(v3.norm(v3.menos(c, l)), 0.8);
 }
@@ -419,30 +451,37 @@ function tick() {
   }
 }
 
-export function abrirMapa(p) {
-  const e = fogueteDe(p);
-  if (p.dimension.id === QUARTA) return; // lá ele serve pra voltar (quarta.js)
-  if (!e) return p.onScreenDisplay.setActionBar("§eUse o mapa dentro do foguete.");
-  if (estadoDe(e) === "parado") return decolar(e);
-  if (astroDaDimensao(e.dimension.id)?.tipo === "gasoso") return definirAlvo(e, "subir");
-  if (e.dimension.id !== ESPACO) return;
-  const destinos = ASTROS.filter((a) => a.tipo !== "sol");
-  const form = new ActionFormData().title("Mapa Estelar").body("Pra onde vamos, comandante?");
-  if (buracoAberto()) {
-    destinos.unshift({ id: "buraco" });
-    form.button(`§5Buraco Negro\n§4Mergulho a ${SINGULARIDADE.velocidade} m/s. Tem certeza?`);
-  }
+const MIRANTE = { x: SINGULARIDADE.x, y: SINGULARIDADE.y + 6, z: SINGULARIDADE.z - 80 }; // de onde o mergulho a pé começa, com a Terra no fundo
+
+/** De foguete, o mapa leva até o destino sozinho, saindo de qualquer lugar. No criativo ele funciona até sem foguete. */
+export async function abrirMapa(p) {
+  const e = fogueteDe(p), aqui = p.dimension.id, criativo = p.getGameMode() === GameMode.Creative;
+  if (aqui === QUARTA || p.getDynamicProperty("horizon:viagem")) return; // na quarta parede ele serve pra voltar (quarta.js)
+  if (!e && !criativo) return avisar([p], "§eEntre num foguete pra usar o mapa. §7(No criativo funciona sem foguete)");
+  const destinos = ASTROS.filter((a) => a.tipo !== "sol" && dimensaoDe(a) !== aqui);
+  const form = new ActionFormData().title("Mapa Estelar").body(`Pra onde vamos, comandante?\n§8Horizon Espaço ${VERSAO}`);
+  form.button(`§5Buraco Negro\n${buracoAberto() ? `§4Mergulho a ${VELOCIDADE_QUARTA} m/s. Tem certeza?` : criativo ? "§4Abrir um e mergulhar. Tem certeza?" : "§4Ainda não existe..."}`);
   for (const a of destinos) {
-    if (!a.nome) continue;
-    const d = Math.round(v3.tam(v3.menos(e.location, posAstro(a))));
-    form.button(`${a.nome} (${d}m)\n${a.tipo === "gasoso" ? "§4Gasoso: sem pouso" : "§2Dá pra pousar"}`);
+    const d = aqui === ESPACO ? ` (${Math.round(v3.tam(v3.menos(p.location, posAstro(a))))}m)` : "";
+    form.button(`${a.nome}${d}\n${a.tipo === "gasoso" ? "§4Gasoso: sem pouso" : "§2Dá pra pousar"}`);
   }
-  form.show(p).then((r) => {
-    if (r.canceled || !e.isValid) return;
-    definirAlvo(e, destinos[r.selection].id);
-  });
+  const r = await form.show(p);
+  if (r.canceled) return;
+  const id = destinos[r.selection - 1]?.id ?? "buraco";
+  if (id === "buraco" && !buracoAberto()) {
+    if (!criativo) return p.sendMessage("§5[Mapa Estelar] §fNenhum buraco negro por aqui... ainda. §7Dizem que em Plutão, embaixo do monólito, tem um botão que ninguém devia apertar.");
+    avisar([p], "§5Abrindo um buraco negro no espaço...");
+    await abrirBuraco();
+  }
+  if (!p.isValid || p.getDynamicProperty("horizon:viagem")) return;
+  if (e) {
+    if (!e.isValid) return;
+    definirAlvo(e, id);
+    if (["parado", "descendo"].includes(estadoDe(e)) && !decolar(e)) definirAlvo(e, undefined);
+  } else if (id === "buraco") viajar(undefined, [p], ESPACO, MIRANTE, "a_pe", id);
+  else entrarNoAstro(undefined, [p], astro(id), true);
 }
-export function definirAlvo(e, id) { Object.assign(rastrear(e), { alvo: id, mergulhando: false, rampa: undefined }); }
+export function definirAlvo(e, id) { rastrear(e).alvo = id; }
 
 /** Oxigênio, gravidade e resgate de quem está fora do foguete. */
 function ambiente() {
@@ -497,7 +536,7 @@ export function iniciarFoguete() {
 
   world.afterEvents.playerDimensionChange.subscribe(({ player }) => system.runTimeout(() => player.isValid && neblina(player), 10));
   world.afterEvents.playerSpawn.subscribe(({ player }) => system.runTimeout(() => player.isValid && neblina(player), 20));
-  world.afterEvents.itemUse.subscribe(({ itemStack, source }) => { if (itemStack.typeId === "horizon:mapa_estelar") abrirMapa(source); });
+  world.afterEvents.itemUse.subscribe(({ itemStack, source }) => { if (itemStack.typeId === "horizon:mapa_estelar") abrirMapa(source).catch((erro) => console.warn(`[Horizon] mapa: ${erro}\n${erro?.stack ?? ""}`)); });
   // bater no foguete parado e vazio guarda ele de volta
   world.afterEvents.entityHitEntity.subscribe(({ damagingEntity: p, hitEntity: e }) => {
     if (!e?.isValid || e.typeId !== FOGUETE || p.typeId !== "minecraft:player" || passageiros(e).length || estadoDe(e) !== "parado") return;

@@ -1,4 +1,5 @@
 // Dados do sistema solar. Mexa aqui pra ajustar tamanho, posição e gravidade.
+export const VERSAO = "1.2.0"; // ferramentas/gerar.py lê daqui
 export const ESPACO = "horizon:espaco";
 export const QUARTA = "horizon:quarta_parede";
 export const FOGUETE = "horizon:foguete";
@@ -35,8 +36,10 @@ export const posAstro = (a) => ({ x: a.x, y: Y_ESPACO, z: a.z });
 export const PRESSAO = { aviso: 130, dano: 85, esmaga: 55 };
 export const NUCLEO = { y: 20, r: 14 };
 
-// O buraco negro que fica aberto no espaço. Encostar nele a `velocidade` m/s ou mais atravessa a quarta parede.
-export const SINGULARIDADE = { x: 135, y: 124, z: 30, r: 7, tamanho: 10, velocidade: 100 };
+// O buraco negro que fica aberto no espaço. Quem entra nele atravessa a quarta parede, e a gravidade cuida de chegar a VELOCIDADE_QUARTA m/s.
+export const SINGULARIDADE = { x: 135, y: 124, z: 30, r: 7, tamanho: 10 };
+export const VELOCIDADE_QUARTA = 100;
+export const GRAVIDADE = 90; // de quão longe (em blocos) um buraco negro suga quem está indo pra ele
 export const TURBO = 5.5; // velocidade máxima no espaço, em blocos por tick
 /** Blocos por tick -> metros por segundo. */
 export const ms = (vel) => Math.round(v3.tam(vel) * 20);

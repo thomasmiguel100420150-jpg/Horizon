@@ -68,9 +68,10 @@ export function trabalho(gerador) {
 let contadorArea = 0;
 /** Mantém uma região carregada enquanto `fn` roda. */
 export async function comArea(dimension, de, ate, fn) {
-  const id = `horizon_${contadorArea++}`;
-  await world.tickingAreaManager.createTickingArea(id, { dimension, from: de, to: ate });
-  try { return await fn(); } finally { world.tickingAreaManager.removeTickingArea(id); }
+  const id = `horizon_${contadorArea++}`, areas = world.tickingAreaManager, area = { dimension, from: de, to: ate };
+  while (!areas.hasCapacity(area)) await new Promise((ok) => system.runTimeout(ok, 20)); // espera outra obra terminar
+  await areas.createTickingArea(id, area);
+  try { return await fn(); } finally { areas.removeTickingArea(id); }
 }
 
 function limites(a, folga = 0) {

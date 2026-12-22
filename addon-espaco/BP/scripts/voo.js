@@ -1,7 +1,9 @@
 // Voo do criativo: sobe e desce bem mais rápido, vai pro espaço sem foguete e lá em cima acelera até passar de 100 m/s.
+// Também é aqui que o buraco negro puxa quem está fora do foguete, em qualquer modo de jogo.
 import { world, system, ButtonState, GameMode, InputButton } from "@minecraft/server";
 import { ESPACO, astro, astroDaDimensao, v3 } from "./config.js";
-import { ALTURA_ESPACO, astroPerto, avisar, bordaDoEspaco, encostarNoBuraco, entrarNoAstro, fogueteDe, painel, paraEspaco, turbo } from "./foguete.js";
+import { buracoEm } from "./buraco.js";
+import { ALTURA_ESPACO, astroPerto, avisar, bordaDoEspaco, entrarNoAstro, fogueteDe, gravidade, mirando, painel, paraEspaco, turbo } from "./foguete.js";
 
 const TERRA = "minecraft:overworld";
 const SAIDA = 345;                    // altura em que o voo sai da Terra (acima do limite de construção)
@@ -43,8 +45,15 @@ function vertical(p, f, vy, andando) {
   return 0; // freia na hora
 }
 
-function voar(p, f) {
-  const v = p.getVelocity(), l = p.location, dim = p.dimension.id, a = astroDaDimensao(dim);
+function voar(p, f, voando) {
+  const v = p.getVelocity(), l = p.location, dim = p.dimension.id, a = astroDaDimensao(dim), m = p.inputInfo.getMovementVector();
+  const meio = v3.mais(l, { x: 0, y: 0.9, z: 0 });
+  const puxao = gravidade(f, undefined, [p], meio, v, m.y > 0.5 && (voando || dim === ESPACO) && mirando(p, meio));
+  if (puxao || !voando) {
+    f.segura = f.sentido = 0;
+    if (puxao && puxao !== true) impulso(p, puxao);
+    return;
+  }
   if (dim === TERRA && l.y > SAIDA) {
     p.setDynamicProperty("horizon:base", { x: l.x, y: l.y, z: l.z }); // pra voltar pro mesmo lugar
     return paraEspaco(undefined, [p], astro("terra"), true);
@@ -52,12 +61,7 @@ function voar(p, f) {
   if (a && l.y > (a.tipo === "gasoso" ? ALTURA_ESPACO.gas : ALTURA_ESPACO.planeta)) return paraEspaco(undefined, [p], a, true);
   if (dim === TERRA && l.y > 322 && system.currentTick % 10 === 0) avisar([p], "§b▲ Continua subindo que o espaço é logo ali ▲");
 
-  const m = p.inputInfo.getMovementVector();
   if (dim === ESPACO) {
-    if (f.tonto > 0) { f.tonto--; return; } // acabou de ser cuspido: a velocidade do empurrão não vale pra atravessar
-    const meio = v3.mais(l, { x: 0, y: 0.9, z: 0 }), buraco = encostarNoBuraco(undefined, [p], meio, v);
-    if (buraco === true) return;
-    if (buraco) { f.segura = f.sentido = 0; f.tonto = 40; return impulso(p, v3.vezes(buraco, 4)); }
     const { perto, dist } = astroPerto(meio);
     const volta = dist < 5 ? entrarNoAstro(undefined, [p], perto, true) : bordaDoEspaco([p], l);
     if (volta) { f.segura = f.sentido = 0; return impulso(p, volta); }
@@ -76,10 +80,12 @@ export function iniciarVoo() {
   system.runInterval(() => {
     for (const p of world.getAllPlayers()) {
       if (!p.isValid) continue;
-      if (!p.isFlying || p.getGameMode() !== GameMode.Creative || p.getDynamicProperty("horizon:viagem") || fogueteDe(p)) { voos.delete(p.id); continue; }
+      const modo = p.getGameMode(), voando = p.isFlying && modo === GameMode.Creative;
+      const puxavel = modo !== GameMode.Spectator && buracoEm(p.dimension.id) && p.getComponent("minecraft:health")?.currentValue > 0;
+      if (!(voando || puxavel) || p.getDynamicProperty("horizon:viagem") || fogueteDe(p)) { voos.delete(p.id); continue; }
       let f = voos.get(p.id);
       if (!f) voos.set(p.id, f = { sentido: 0, n: 0 });
-      voar(p, f);
+      voar(p, f, voando);
     }
   }, 1);
 }

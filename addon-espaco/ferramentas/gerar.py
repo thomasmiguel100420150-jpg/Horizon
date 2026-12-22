@@ -4,13 +4,14 @@
 Uso: python3 ferramentas/gerar.py   (precisa de Pillow)
 Os scripts em BP/scripts são escritos à mão; todo o resto de BP/ e RP/ sai daqui.
 """
-import json, math, random, zipfile
+import json, math, random, re, zipfile
 from pathlib import Path
 from PIL import Image, ImageDraw
 
 RAIZ = Path(__file__).resolve().parent.parent
 BP, RP = RAIZ / "BP", RAIZ / "RP"
-VERSAO = [1, 1, 0]
+VERSAO = [int(n) for n in re.search(r'VERSAO = "([\d.]+)"', (BP / "scripts/config.js").read_text(encoding="utf-8"))[1].split(".")]
+TITULO = "Horizon Espaço " + ".".join(map(str, VERSAO))  # com a versão no nome dá pra ver na lista qual é a nova
 MOTOR = [1, 26, 30]  # primeira versão que tem a API estável 2.8.0 (a 1.26.20 recusa)
 U_BP, U_BP_DADOS, U_BP_SCRIPT = ("5b0f5a0e-3f0b-4c55-9d5e-0b7a7f1c1a01", "5b0f5a0e-3f0b-4c55-9d5e-0b7a7f1c1a02", "5b0f5a0e-3f0b-4c55-9d5e-0b7a7f1c1a03")
 U_RP, U_RP_MOD = "5b0f5a0e-3f0b-4c55-9d5e-0b7a7f1c1a04", "5b0f5a0e-3f0b-4c55-9d5e-0b7a7f1c1a05"
@@ -50,14 +51,14 @@ def manifesto(nome, desc, uid, modulos, deps):
 
 
 salvar(BP, "manifest.json", manifesto(
-    "Horizon Espaço", "Foguete, planetas e um botão que você NÃO deveria apertar.", U_BP,
+    TITULO, "Foguete, planetas e um botão que você NÃO deveria apertar.", U_BP,
     [{"type": "data", "uuid": U_BP_DADOS, "version": VERSAO},
      {"type": "script", "language": "javascript", "uuid": U_BP_SCRIPT, "version": VERSAO, "entry": "scripts/main.js"}],
     [{"uuid": U_RP, "version": VERSAO},
      {"module_name": "@minecraft/server", "version": "2.8.0"},
      {"module_name": "@minecraft/server-ui", "version": "2.1.0"}]))
 salvar(RP, "manifest.json", manifesto(
-    "Horizon Espaço (recursos)", "Texturas e modelos do Horizon Espaço.", U_RP,
+    f"{TITULO} (recursos)", "Texturas e modelos do Horizon Espaço.", U_RP,
     [{"type": "resources", "uuid": U_RP_MOD, "version": VERSAO}], [{"uuid": U_BP, "version": VERSAO}]))
 
 # ---------------------------------------------------------------- blocos

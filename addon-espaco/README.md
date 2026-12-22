@@ -6,8 +6,11 @@ fora do jogo pra quem entrar nele rápido demais. Precisa do **Minecraft Bedrock
 ## Instalar
 
 Abra `Horizon-Espaco.mcaddon` com o Minecraft. Depois ative o pacote de comportamento **Horizon Espaço** no mundo
-(o de recursos vem junto; se não vier, ative ele também). Se já tinha uma versão antiga, abra o arquivo novo e confira nas
-configurações do mundo se a versão ativa é a mais recente.
+(o de recursos vem junto; se não vier, ative ele também).
+
+**Atualizando:** abrir o arquivo novo não troca a versão nos mundos que já existem. Nas configurações do mundo, desative o
+Horizon Espaço antigo e ative o que tem o número novo no nome, tudo na mesma visita, sem abrir o mundo no meio. Ao entrar,
+o chat mostra a versão que está rodando.
 
 ## Receitas (bancada)
 
@@ -20,15 +23,17 @@ configurações do mundo se a versão ativa é a mais recente.
 
 ## Como jogar
 
-1. Coloque o foguete, entre nele com 1 combustível no inventário e ande pra frente, pule ou use o Mapa Estelar. Só a saída da Terra gasta combustível.
-2. No espaço, olhe pra onde quer ir e segure pra frente: o foguete vai acelerando até 110 m/s. Ou use o Mapa Estelar pra ligar o piloto automático. Encoste no planeta pra entrar nele.
-3. Fora do foguete precisa do capacete, senão falta oxigênio. Bater no foguete parado e vazio devolve o item.
+1. Coloque o foguete e entre nele com 1 combustível no inventário. Só a saída da Terra gasta combustível.
+2. Use o **Mapa Estelar** e escolha o destino: o foguete decola, voa e pousa sozinho. Funciona na Terra, nos planetas e no espaço.
+3. Pra pilotar, ande pra frente ou pule pra decolar. No espaço, olhe pra onde quer ir e segure pra frente: ele vai acelerando até 110 m/s. Encoste no planeta pra entrar nele.
+4. Fora do foguete precisa do capacete, senão falta oxigênio. Bater no foguete parado e vazio devolve o item.
 
 ### Criativo: sem foguete
 
 - Voando, segure subir ou descer: depois de um instante a velocidade vai de 7,5 até 63 m/s. Um toque curto continua na velocidade normal, pra construir.
 - Passe da altura 345 e você sai no espaço. Lá, segure pra frente pra acelerar na direção em que está olhando.
 - Pra entrar num planeta, voe até ele. Pra sair, suba.
+- O Mapa Estelar também funciona a pé, em qualquer lugar, e te leva direto pro destino.
 
 | Astro | Dá pra pousar? |
 |---|---|
@@ -45,20 +50,22 @@ Ao apertar e confirmar, a Terra do espaço é sugada e, no mundo normal, abre um
 está (ou no seu último lançamento). **Baús e construções da área somem.** O terreno é salvo antes: aperte de novo e
 escolha **Restaurar a Terra**. Ficam guardados os 5 últimos.
 
-O buraco negro do mundo normal some sozinho, mas o do espaço, em cima da Terra, **continua aberto** até você escolher
-**Fechar o buraco negro do espaço** no mesmo botão.
+O buraco negro do mundo normal some sozinho em 1 minuto, e antes disso puxa pro alto quem estiver no sobrevivência a menos
+de 42 blocos. O do espaço, em cima da Terra, **continua aberto** até você escolher **Fechar o buraco negro do espaço** no
+mesmo botão. No criativo dá pra abrir só o do espaço, sem cratera, escolhendo **Buraco Negro** no Mapa Estelar.
 
 ### A quarta parede (spoiler)
 
-Entre no buraco negro do espaço a **100 m/s ou mais** e você sai do outro lado da tela. Devagar, ele te cospe de volta.
+Quem entra num buraco negro a **100 m/s** sai do outro lado da tela. Ele mesmo te acelera: a gravidade pega quem for na direção
+dele a menos de 90 blocos (ou quem chegar perto demais) e não solta mais.
 
-- De foguete, no automático: Mapa Estelar > **Buraco Negro**.
-- De foguete ou voando no criativo: pegue uns 100 blocos de distância, mire nele e segure pra frente. O painel mostra a velocidade e avisa quando está **NA MIRA**.
+- No automático: Mapa Estelar > **Buraco Negro**.
+- De foguete ou voando no criativo: olhe pra ele e segure pra frente. Vale pro do espaço e pro que abre no céu da Terra.
 - Pra voltar pro jogo, encoste na tela do notebook ou use o Mapa Estelar.
 
 ## Mexer no add-on
 
-- `BP/scripts/config.js`: posição, tamanho e gravidade dos astros, velocidade máxima e a exigida pra atravessar o buraco negro.
+- `BP/scripts/config.js`: versão, posição, tamanho e gravidade dos astros, velocidade máxima e alcance do buraco negro (`GRAVIDADE`).
 - `BP/scripts/buraco.js`: raio e duração do buraco negro. `BP/scripts/voo.js`: velocidades do voo criativo (`NIVEIS`).
 - `BP/scripts/quarto.js`: o cenário da quarta parede. Mudou? Troque o número de `PRONTO` em `quarta.js` pra ele ser montado de novo.
 - Texturas, modelos e JSONs saem de `python3 ferramentas/gerar.py` (precisa de Pillow), que também remonta o `.mcaddon`.

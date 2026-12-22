@@ -1,4 +1,5 @@
 import { world, system } from "@minecraft/server";
+import { VERSAO } from "./config.js";
 import { registrarDimensoes, iniciarMundo } from "./mundo.js";
 import { iniciarFoguete } from "./foguete.js";
 import { apertar, iniciarBuraco } from "./buraco.js";
@@ -18,4 +19,9 @@ world.afterEvents.worldLoad.subscribe(() => {
   iniciarBuraco();
   iniciarQuarta();
   iniciarVoo();
+});
+
+// mostra a versão ao entrar: um mundo antigo continua na versão antiga até trocarem o pacote nas configurações dele
+world.afterEvents.playerSpawn.subscribe(({ player, initialSpawn }) => {
+  if (initialSpawn) system.runTimeout(() => player.isValid && player.sendMessage(`§b[Horizon Espaço ${VERSAO}] §7Use o §eMapa Estelar§7 pra viajar, até pro §5Buraco Negro§7.`), 60);
 });

@@ -39,7 +39,7 @@ const MAO = {
   [InputMode.KeyboardAndMouse]: "Sua mão esquerda tá no W agora, né? Eu sabia.",
 };
 function falas(p) {
-  const vezes = world.getDynamicProperty("horizon:vezes") ?? 1, visitas = (p.getDynamicProperty("horizon:visitas") ?? 0) + 1;
+  const vezes = world.getDynamicProperty("horizon:vezes") ?? 0, visitas = (p.getDynamicProperty("horizon:visitas") ?? 0) + 1;
   p.setDynamicProperty("horizon:visitas", visitas);
   const saida = "Pra voltar pro jogo, encosta na tela do notebook. Ela fica bem atrás de você.";
   if (visitas > 1) return [`De novo, ${p.name}? Já é a ${visitas}ª vez que você quebra a minha parede.`, saida];
@@ -48,7 +48,8 @@ function falas(p) {
     "Você foi rápido demais, passou reto pelo jogo e caiu aqui fora.",
     "Esse gigante de moletom na sua frente? É você, jogando. Olha a cara de susto.",
     MAO[p.inputInfo.lastInputModeUsed] ?? MAO[InputMode.KeyboardAndMouse],
-    vezes > 1 ? `E você já criou ${vezes} buracos negros. Tá tudo bem em casa?` : "E tudo isso porque apertou um botão que dizia NÃO APERTE.",
+    vezes > 1 ? `E você já criou ${vezes} buracos negros. Tá tudo bem em casa?`
+      : vezes ? "E tudo isso porque apertou um botão que dizia NÃO APERTE." : "O mapa tinha a Lua, Marte... e você foi escolher logo o buraco negro.",
     world.getAllPlayers().length > 1 ? "Os outros nem perceberam que você sumiu do jogo. Conta pra eles." : "Não tem mais ninguém aqui. Só eu, você e a sua mãe chamando pra jantar.",
     saida,
   ];
@@ -56,12 +57,13 @@ function falas(p) {
 
 const entrada = new Map(); // jogador -> tick em que chegou
 function chegou(p) {
-  entrada.set(p.id, system.currentTick);
+  const agora = system.currentTick;
+  entrada.set(p.id, agora);
   p.teleport(CHEGADA, { dimension: quarto(), rotation: { x: -28, y: 0 } });
   p.playSound("random.glass", { pitch: 0.6 });
   p.onScreenDisplay.setTitle("§lA QUARTA PAREDE", { subtitle: "§7você saiu do jogo", fadeInDuration: 20, stayDuration: 70, fadeOutDuration: 20 });
   falas(p).forEach((t, i) => system.runTimeout(() => {
-    if (!p.isValid || p.dimension.id !== QUARTA) return;
+    if (!p.isValid || entrada.get(p.id) !== agora) return; // já foi embora
     p.sendMessage(`§8[???] §7${t}`);
     p.playSound("note.bass", { pitch: 0.6, volume: 0.5 });
   }, 90 + i * 80));
