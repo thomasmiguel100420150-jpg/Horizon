@@ -1,6 +1,6 @@
 // Constrói os astros no espaço e gera a superfície dos planetas em volta dos jogadores.
 import { world, system, BlockVolume } from "@minecraft/server";
-import { ASTROS, ESPACO, Y_ESPACO, NUCLEO, temDimensao, dimensaoDe, astroDaDimensao } from "./config.js";
+import { ASTROS, ESPACO, QUARTA, Y_ESPACO, NUCLEO, temDimensao, dimensaoDe, astroDaDimensao } from "./config.js";
 
 // ---- ruído ----
 function hash(x, y, z, s = 0) {
@@ -223,5 +223,6 @@ export function iniciarMundo() {
 
 export function registrarDimensoes(registro) {
   registro.registerCustomDimension(ESPACO);
+  registro.registerCustomDimension(QUARTA);
   for (const a of temDimensao) registro.registerCustomDimension(dimensaoDe(a));
 }

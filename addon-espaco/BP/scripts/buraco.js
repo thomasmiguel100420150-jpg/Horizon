@@ -1,8 +1,8 @@
 // O botão que ninguém devia apertar.
 import { world, system, StructureSaveMode, GameMode } from "@minecraft/server";
 import { ActionFormData } from "@minecraft/server-ui";
-import { ESPACO, astro, posAstro, v3 } from "./config.js";
-import { cascaDoAstro, comArea, construirAstro } from "./mundo.js";
+import { ESPACO, SINGULARIDADE, astro, posAstro, v3 } from "./config.js";
+import { cascaDoAstro, comArea, construirAstro, trabalho } from "./mundo.js";
 
 const TERRA = "minecraft:overworld";
 const VOADOR = "horizon:bloco_voador", BURACO = "horizon:buraco_negro";
@@ -26,7 +26,12 @@ const TEXTURAS = [
 const texturaDe = (tipo) => TEXTURAS.find(([re]) => re.test(tipo))?.[1] ?? 2;
 
 let ativo = false;
-const cenas = new Set(); // cada buraco: { dim, centro, e, voando, forca }
+const cenas = new Set(); // cada buraco: { dim, centro, e, voando }
+
+// O do espaço não fecha sozinho: fica aberto até alguém mandar fechar.
+const ABERTO = "horizon:buraco_aberto";
+let aberto = false, fixo; // fixo: a entidade que gira no meio do buraco aberto
+export const buracoAberto = () => aberto;
 
 const lerBackups = () => JSON.parse(world.getDynamicProperty("horizon:backups") ?? "[]");
 const gravarBackups = (l) => world.setDynamicProperty("horizon:backups", JSON.stringify(l));
@@ -38,19 +43,20 @@ export async function apertar(p) {
   const backups = lerBackups();
   const form = new ActionFormData().title("§4???")
     .body("§cISTO CRIA UM BURACO NEGRO.\n\n§fA Terra lá no espaço vai ser sugada, e no seu mundo ele abre uma cratera de verdade:"
-      + `\n§7- ${RAIO} blocos em volta de você (ou do seu último lançamento, se você estiver fora da Terra)\n- baús e construções da área também somem\n\n§fO terreno é salvo antes, então dá pra restaurar depois neste mesmo botão.\n`)
-    .button("§4§lCRIAR BURACO NEGRO").button("§2Melhor não...");
-  if (backups.length) form.button(`§1Restaurar a Terra (${backups.length})`);
+      + `\n§7- ${RAIO} blocos em volta de você (ou do seu último lançamento, se você estiver fora da Terra)\n- baús e construções da área também somem\n\n§fO terreno é salvo antes, então dá pra restaurar depois neste mesmo botão.\n`);
+  const acoes = [criarBuracoNegro, undefined];
+  form.button("§4§lCRIAR BURACO NEGRO").button("§2Melhor não...");
+  if (backups.length) { form.button(`§1Restaurar a Terra (${backups.length})`); acoes.push(restaurar); }
+  if (aberto) { form.button("§5Fechar o buraco negro do espaço"); acoes.push(fecharBuraco); }
   const r = await form.show(p);
-  if (r.canceled || ativo) return;
-  if (r.selection === 0) await criarBuracoNegro(p);
-  else if (r.selection === 2) await restaurar(p);
+  if (!r.canceled && !ativo) await acoes[r.selection]?.(p);
 }
 
 export async function criarBuracoNegro(p) {
   if (ativo) return;
   ativo = true;
   try {
+    world.setDynamicProperty("horizon:vezes", (world.getDynamicProperty("horizon:vezes") ?? 0) + 1);
     const terra = world.getDimension(TERRA);
     const base = p.dimension.id === TERRA ? p.location : p.getDynamicProperty("horizon:base") ?? world.getDefaultSpawnLocation();
     const cx = Math.floor(base.x), cz = Math.floor(base.z);
@@ -65,23 +71,73 @@ export async function criarBuracoNegro(p) {
 
     const falha = (onde) => (e) => console.warn(`[Horizon] buraco negro (${onde}): ${e}\n${e?.stack ?? ""}`);
     await Promise.all([engolirTerraDoEspaco().catch(falha("espaço")), engolirSuperficie(terra, cx, cz).catch(falha("superfície"))]);
-    paraTodos((q) => q.sendMessage("§5O buraco negro evaporou. §7Aperte o botão de novo pra restaurar o terreno."));
+    paraTodos((q) => q.sendMessage("§5O buraco negro daqui evaporou, mas o do espaço continua aberto... §7Dizem que quem entra nele a §f100 m/s§7 atravessa a quarta parede."
+      + "\n§8(Aperte o botão de novo pra restaurar o terreno ou fechar o buraco.)"));
   } finally { ativo = false; }
 }
 
 /** Nas bolas do espaço: o planeta Terra é desmanchado bloco por bloco. */
 async function engolirTerraDoEspaco() {
   const dim = world.getDimension(ESPACO), a = astro("terra"), c = posAstro(a);
-  const centro = { x: c.x + 5, y: c.y + 24, z: c.z - 30 };
+  const centro = SINGULARIDADE;
   const blocos = [...cascaDoAstro(a)].map((b) => {
     const pos = { x: c.x + b.x, y: c.y + b.y, z: c.z + b.z };
     return { pos, ordem: v3.tam(v3.menos(pos, centro)) + Math.random() * 7 };
   }).sort((m, n) => n.ordem - m.ordem); // o mais perto fica no fim, sai com pop()
   const passo = Math.ceil(blocos.length / (DURACAO - 200));
-  await comArea(dim, { x: c.x - 16, y: 60, z: c.z - 48 }, { x: c.x + 24, y: 150, z: c.z + 16 }, () =>
-    cena(dim, centro, 5, (cn) => {
+  await comArea(dim, { x: c.x - 16, y: 60, z: c.z - 48 }, { x: c.x + 24, y: 150, z: c.z + 16 }, async () => {
+    await trabalho(desenharBuraco(dim, true));
+    aberto = true;
+    world.setDynamicProperty(ABERTO, true);
+    await cena(dim, centro, SINGULARIDADE.tamanho, (cn) => {
       for (let i = 0; i < passo && blocos.length; i++) arrancar(cn, dim.getBlock(blocos.pop().pos), 0.4);
-    }));
+    }, true);
+  });
+}
+
+/*
+ * O jogo só mostra entidades de perto (uns 70 blocos), então o buraco também é feito de blocos: bola preta e disco
+ * brilhante, todos sem colisão. O disco tem a mesma inclinação da animação "raiz" (18° em x, 8° em z).
+ */
+function* blocosDoBuraco() {
+  for (let x = -5; x <= 5; x++) for (let y = -5; y <= 5; y++) for (let z = -5; z <= 5; z++) if (Math.hypot(x, y, z) <= 5.3) yield { x, y, z, tipo: "horizon:singularidade" };
+  for (let x = -14; x <= 14; x++) for (let z = -14; z <= 14; z++) {
+    const d = Math.hypot(x, z), giro = Math.sin(Math.atan2(z, x) * 3 + d * 0.7);
+    if (d < 8 || d > 14 || (d > 11 && giro < (d - 11) * 0.5 - 0.7)) continue; // a borda se desfaz em espiral
+    yield { x, y: Math.round(-0.14 * x - 0.325 * z), z, tipo: `horizon:disco_${d < 9.6 ? "quente" : d < 12 ? "morno" : "frio"}` };
+  }
+}
+function* desenharBuraco(dim, existe) {
+  let n = 0;
+  for (const b of blocosDoBuraco()) {
+    dim.setBlockType(v3.mais(SINGULARIDADE, b), existe ? b.tipo : "minecraft:air");
+    if (++n % 60 === 0) yield;
+  }
+}
+
+/** Com alguém por perto, garante que o miolo que gira está lá. */
+function guardarBuraco() {
+  const dim = world.getDimension(ESPACO);
+  if (!aberto || [...cenas].some((c) => c.dim.id === ESPACO)) return;
+  if (!dim.getPlayers({ location: SINGULARIDADE, maxDistance: 100 }).length || !dim.isChunkLoaded(SINGULARIDADE)) return;
+  if (!fixo?.isValid) fixo = dim.getEntities({ type: BURACO })[0] ?? dim.spawnEntity(BURACO, SINGULARIDADE);
+  fixo.setProperty("horizon:tamanho", SINGULARIDADE.tamanho);
+  fixo.clearVelocity();
+}
+
+export async function fecharBuraco(p) {
+  if (!aberto || ativo) return;
+  ativo = true;
+  try {
+    aberto = false; fixo = undefined;
+    world.setDynamicProperty(ABERTO, undefined);
+    const dim = world.getDimension(ESPACO), c = SINGULARIDADE;
+    await comArea(dim, { x: c.x - 14, y: 0, z: c.z - 14 }, { x: c.x + 14, y: 0, z: c.z + 14 }, async () => {
+      await trabalho(desenharBuraco(dim, false));
+      for (const e of dim.getEntities({ type: BURACO })) e.remove();
+    });
+    p.sendMessage("§aBuraco negro fechado. §7O espaço agradece.");
+  } finally { ativo = false; }
 }
 
 /** No mundo de verdade: cratera embaixo do buraco negro no céu. */
@@ -120,8 +176,8 @@ function arrancar(cn, bloco, chance) {
   cn.voando.set(e.id, { e, vida: 0 });
 }
 
-/** Abre o buraco, roda `passo` a cada tick até o fim e fecha tudo. */
-function cena(dim, centro, tamanho, passo) {
+/** Abre o buraco, roda `passo` a cada tick até o fim e fecha tudo (com `fica`, o buraco continua lá). */
+function cena(dim, centro, tamanho, passo, fica = false) {
   return new Promise((ok, erro) => {
     const cn = { dim, centro, voando: new Map(), e: dim.spawnEntity(BURACO, centro) };
     cenas.add(cn);
@@ -130,20 +186,20 @@ function cena(dim, centro, tamanho, passo) {
       system.clearRun(id);
       cenas.delete(cn);
       for (const { e } of cn.voando.values()) if (e.isValid) e.remove();
-      if (cn.e.isValid) cn.e.remove();
+      if (fica) fixo = cn.e; else if (cn.e.isValid) cn.e.remove();
     };
     const id = system.runInterval(() => {
       try {
         t++;
         if (!cn.e.isValid) cn.e = dim.spawnEntity(BURACO, centro);
-        const cresce = Math.min(1, t / 80), some = Math.max(0, Math.min(1, (DURACAO - t) / 40));
+        const cresce = Math.min(1, t / 80), some = fica ? 1 : Math.max(0, Math.min(1, (DURACAO - t) / 40));
         if (t < 90 || t > DURACAO - 45 || t % 10 === 0) cn.e.setProperty("horizon:tamanho", Math.max(0.05, tamanho * cresce * some * (1 + 0.04 * Math.sin(t / 6))));
         cn.e.clearVelocity();
         if (t > 60 && t < DURACAO - 80) passo(cn);
         for (const [k, v] of cn.voando) {
           if (!v.e.isValid) { cn.voando.delete(k); continue; }
           const d = v3.menos(centro, v.e.location), dist = v3.tam(d);
-          if (dist < 3 || ++v.vida > 200) { v.e.remove(); cn.voando.delete(k); continue; }
+          if (dist < tamanho / 2 || ++v.vida > 200) { v.e.remove(); cn.voando.delete(k); continue; }
           const n = v3.norm(d), giro = { x: -n.z, y: 0, z: n.x }; // cai em espiral
           const vel = Math.min(1.3, 0.12 + v.vida * 0.012);
           v.e.clearVelocity();
@@ -154,6 +210,7 @@ function cena(dim, centro, tamanho, passo) {
           p.playSound("portal.portal", { pitch: 0.4, volume: 0.7 });
         }
         if (t < DURACAO) return;
+        if (fica) { limpar(); return ok(); }
         dim.spawnParticle("minecraft:huge_explosion_emitter", centro);
         dim.playSound("random.explode", centro, { volume: 10, pitch: 0.4 });
         for (const p of dim.getPlayers({ location: centro, maxDistance: 100 })) p.addEffect("slow_falling", 200, { showParticles: false });
@@ -206,9 +263,13 @@ export async function restaurar(p) {
 }
 
 export function iniciarBuraco() {
+  aberto = !!world.getDynamicProperty(ABERTO);
+  system.runInterval(guardarBuraco, 20);
   // sobras de um mundo fechado no meio do evento
   world.afterEvents.entityLoad.subscribe(({ entity }) => {
-    if (entity.isValid && (entity.typeId === VOADOR || entity.typeId === BURACO)
-      && ![...cenas].some((c) => c.e.id === entity.id || c.voando.has(entity.id))) entity.remove();
+    if (!entity.isValid || (entity.typeId !== VOADOR && entity.typeId !== BURACO)) return;
+    if ([...cenas].some((c) => c.e.id === entity.id || c.voando.has(entity.id))) return;
+    if (aberto && entity.typeId === BURACO && entity.dimension.id === ESPACO && (!fixo?.isValid || fixo.id === entity.id)) fixo = entity;
+    else entity.remove();
   });
 }

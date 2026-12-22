@@ -31,6 +31,18 @@
     "gas_netuno": {
       "textures": "textures/blocks/gas_netuno"
     },
+    "singularidade": {
+      "textures": "textures/blocks/singularidade"
+    },
+    "disco_quente": {
+      "textures": "textures/blocks/disco_quente"
+    },
+    "disco_morno": {
+      "textures": "textures/blocks/disco_morno"
+    },
+    "disco_frio": {
+      "textures": "textures/blocks/disco_frio"
+    },
     "botao_secreto": {
       "textures": "textures/blocks/botao_secreto"
     },

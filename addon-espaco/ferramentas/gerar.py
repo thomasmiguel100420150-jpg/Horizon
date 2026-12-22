@@ -10,8 +10,8 @@ from PIL import Image, ImageDraw
 
 RAIZ = Path(__file__).resolve().parent.parent
 BP, RP = RAIZ / "BP", RAIZ / "RP"
-VERSAO = [1, 0, 0]
-MOTOR = [1, 26, 20]  # primeira versão com dimensões próprias na API estável (2.8.0)
+VERSAO = [1, 1, 0]
+MOTOR = [1, 26, 30]  # primeira versão que tem a API estável 2.8.0 (a 1.26.20 recusa)
 U_BP, U_BP_DADOS, U_BP_SCRIPT = ("5b0f5a0e-3f0b-4c55-9d5e-0b7a7f1c1a01", "5b0f5a0e-3f0b-4c55-9d5e-0b7a7f1c1a02", "5b0f5a0e-3f0b-4c55-9d5e-0b7a7f1c1a03")
 U_RP, U_RP_MOD = "5b0f5a0e-3f0b-4c55-9d5e-0b7a7f1c1a04", "5b0f5a0e-3f0b-4c55-9d5e-0b7a7f1c1a05"
 
@@ -105,6 +105,17 @@ for i, (id_, (pal, pt, en)) in enumerate(GASES.items()):
         "minecraft:material_instances": {"*": {"texture": id_, "render_method": "blend", "ambient_occlusion": False}},
         "minecraft:collision_box": False, "minecraft:selection_box": False,
         "minecraft:light_dampening": 0}, som="cloth", menu=False)
+
+# Buraco negro visto de longe: tudo brilha e nada tem colisão, pra dar pra atravessar.
+for i, (id_, pal, pt, en) in enumerate((
+        ("singularidade", ["#000000"], "Singularidade", "Singularity"),
+        ("disco_quente", ["#ffffff", "#fff3c0", "#ffe58a"], "Disco de Acreção", "Accretion Disk"),
+        ("disco_morno", ["#ffc04a", "#ff9a2a", "#ff7a1a"], "Disco de Acreção", "Accretion Disk"),
+        ("disco_frio", ["#e0501a", "#a02a50", "#6a1f8a"], "Disco de Acreção", "Accretion Disk"))):
+    bloco(id_, ruido(16, pal, 90 + i), pt, en, {
+        "minecraft:material_instances": {"*": {"texture": id_, "render_method": "opaque", "ambient_occlusion": False, "face_dimming": False}},
+        "minecraft:collision_box": False, "minecraft:selection_box": False, "minecraft:destructible_by_explosion": False,
+        "minecraft:light_dampening": 0, "minecraft:light_emission": 0 if id_ == "singularidade" else 15}, som="cloth", menu=False)
 
 # Botão secreto: pedestal preto com botão vermelho. Fora do menu criativo de propósito.
 bt = Image.new("RGBA", (16, 16), cor("#17171c"))
@@ -331,7 +342,7 @@ def disco(ri, re, paleta):
 
 m.osso("disco", [m.cubo([-32, 0, -32], [64, 0, 64], disco(9, 32, ["#ffffff", "#fff0b0", "#ffc04a", "#ff8a1f", "#e0501a", "#a02a50", "#6a1f8a"]))], pai="raiz")
 m.osso("halo", [m.cubo([-14, -14, 0], [28, 28, 0], disco(8.5, 14, ["#ffffff", "#ffe9a0", "#ffa030"]))], pai="raiz")
-m.salvar(24, 24, 0)
+m.salvar(44, 44, 0)
 
 # Bloco voador: um cubo com várias texturas possíveis
 salvar(RP, "models/entity/bloco_voador.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{
@@ -421,7 +432,7 @@ entidade("bloco_voador", {
 # ---------------------------------------------------------------- neblina (cor do céu de cada lugar)
 NEBLINAS = {"espaco": ("#000004", .95, 1), "lua": ("#050508", .9, 1), "mercurio": ("#0d0a08", .9, 1), "venus": ("#d99a3a", .15, .8),
             "marte": ("#d58a5c", .4, 1), "plutao": ("#0a0d18", .85, 1), "jupiter": ("#c98f5e", .1, .75), "saturno": ("#dcc57e", .1, .75),
-            "urano": ("#86d3da", .1, .75), "netuno": ("#2a4cb8", .1, .75)}
+            "urano": ("#86d3da", .1, .75), "netuno": ("#2a4cb8", .1, .75), "quarta": ("#e9dfd0", .9, 1)}
 for n, (c, ini, fim) in NEBLINAS.items():
     salvar(RP, f"fogs/{n}.json", {"format_version": "1.16.100", "minecraft:fog_settings": {
         "description": {"identifier": f"horizon:{n}"},

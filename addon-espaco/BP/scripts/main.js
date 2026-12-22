@@ -2,6 +2,8 @@ import { world, system } from "@minecraft/server";
 import { registrarDimensoes, iniciarMundo } from "./mundo.js";
 import { iniciarFoguete } from "./foguete.js";
 import { apertar, iniciarBuraco } from "./buraco.js";
+import { iniciarQuarta } from "./quarta.js";
+import { iniciarVoo } from "./voo.js";
 
 system.beforeEvents.startup.subscribe((ev) => {
   registrarDimensoes(ev.dimensionRegistry);
@@ -14,4 +16,6 @@ world.afterEvents.worldLoad.subscribe(() => {
   iniciarMundo();
   iniciarFoguete();
   iniciarBuraco();
+  iniciarQuarta();
+  iniciarVoo();
 });

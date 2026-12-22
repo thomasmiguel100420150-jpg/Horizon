@@ -27,6 +27,18 @@
   "horizon:gas_netuno": {
     "sound": "cloth"
   },
+  "horizon:singularidade": {
+    "sound": "cloth"
+  },
+  "horizon:disco_quente": {
+    "sound": "cloth"
+  },
+  "horizon:disco_morno": {
+    "sound": "cloth"
+  },
+  "horizon:disco_frio": {
+    "sound": "cloth"
+  },
   "horizon:botao_secreto": {
     "sound": "metal"
   }

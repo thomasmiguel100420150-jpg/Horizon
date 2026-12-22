@@ -1,5 +1,6 @@
 // Dados do sistema solar. Mexa aqui pra ajustar tamanho, posição e gravidade.
 export const ESPACO = "horizon:espaco";
+export const QUARTA = "horizon:quarta_parede";
 export const FOGUETE = "horizon:foguete";
 export const Y_ESPACO = 100; // altura do centro dos astros na dimensão do espaço
 
@@ -33,6 +34,12 @@ export const posAstro = (a) => ({ x: a.x, y: Y_ESPACO, z: a.z });
 // Gigantes gasosos: abaixo destas alturas a pressão avisa, machuca e esmaga o foguete.
 export const PRESSAO = { aviso: 130, dano: 85, esmaga: 55 };
 export const NUCLEO = { y: 20, r: 14 };
+
+// O buraco negro que fica aberto no espaço. Encostar nele a `velocidade` m/s ou mais atravessa a quarta parede.
+export const SINGULARIDADE = { x: 135, y: 124, z: 30, r: 7, tamanho: 10, velocidade: 100 };
+export const TURBO = 5.5; // velocidade máxima no espaço, em blocos por tick
+/** Blocos por tick -> metros por segundo. */
+export const ms = (vel) => Math.round(v3.tam(vel) * 20);
 
 export const v3 = {
   mais: (a, b) => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }),

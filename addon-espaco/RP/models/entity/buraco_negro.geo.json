@@ -6,8 +6,8 @@
         "identifier": "geometry.horizon.buraco_negro",
         "texture_width": 256,
         "texture_height": 256,
-        "visible_bounds_width": 24,
-        "visible_bounds_height": 24,
+        "visible_bounds_width": 44,
+        "visible_bounds_height": 44,
         "visible_bounds_offset": [
           0,
           0,
