@@ -1,6 +1,6 @@
 ---
 name: lihfolk-stud-voxel
-description: LihFolk Stud Voxel Pack. Build stud/LEGO-style voxel models for Roblox in headless Blender - cute critters and pets (box rig with bones + clips exported to Luau) and bosses, mobs, machines, objects and vehicles (brick pipeline). Ships 25 examples that rebuild exactly (7 chibi critters; 12 animal bosses incl. rhino, dragon, griffin, hydra, kraken, T-rex, spider, angler, tortoise; 5 non-animal enemies: war mech, living armor, lich, scarecrow, mimic chest; a train), each boss with its concept sheet. Use for any stud, voxel, blocky or LEGO-style animal, creature, pet, mob, boss or vehicle, "make a duck / fox / rhino / train", "like the rhino", or matching a voxel reference image, even if Blender or Roblox is not named.
+description: 'LihFolk Stud Voxel Pack. Build stud/LEGO-style voxel models for Roblox in headless Blender - cute critters and pets (box rig with bones + clips exported to Luau) and bosses, mobs, machines, objects and vehicles (brick pipeline). Ships 25 examples that rebuild exactly (7 chibi critters; 12 animal bosses incl. rhino, dragon, griffin, hydra, kraken, T-rex, spider, angler, tortoise; 5 non-animal enemies: war mech, living armor, lich, scarecrow, mimic chest; a train), each boss with its concept sheet. Use for any stud, voxel, blocky or LEGO-style animal, creature, pet, mob, boss or vehicle, "make a duck / fox / rhino / train", "like the rhino", or matching a voxel reference image, even if Blender or Roblox is not named.'
 ---
 
 # LihFolk Stud Voxel Pack
