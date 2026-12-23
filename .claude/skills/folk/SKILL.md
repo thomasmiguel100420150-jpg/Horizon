@@ -38,8 +38,9 @@ in one short question what they want to make, giving menu, pet/boss, treadmill a
    `.claude/skills/<name>/SKILL.md`. Do not work from the table above alone.
 3. Before a treadmill, voxel, map or animation job, check that Blender is available (`${BLENDER:-blender} --version`). If it is
    not, say so before starting.
-4. Some skills may hold only their `SKILL.md` (`roblox-map-builder`, `folk-combat-animation`, `folk-pet-sim-ui`).
-   List the skill's folder first. If the files it refers to are missing, say so, use it as a style and method guide,
-   and write the code yourself. Do not swap in same-named files from another skill.
+4. If a file the skill refers to is missing, say so and carry on without it. Do not swap in a same-named file from
+   another skill.
+5. In a cloud session there is no GPU, so EEVEE renders take tens of seconds per image. Preview small and few, run long
+   renders in the background, and work in a copy outside the skill folder so outputs do not land in the repo.
 
 Reply in the user's language.
