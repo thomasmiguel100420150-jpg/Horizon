@@ -1,0 +1,27 @@
+import * as THREE from 'three';
+import { groundH } from './world.js';
+import { R } from './util.js';
+const MAXP = 420, ps = []; let pts, trc, skidM, si = 0, marks = [], arrow; const SK = 360;
+export function initFx(scene) {
+  const g = new THREE.BufferGeometry(); for (const [n, s] of [['position', 3], ['color', 3], ['sa', 2]]) g.setAttribute(n, new THREE.BufferAttribute(new Float32Array(MAXP * s), s).setUsage(THREE.DynamicDrawUsage));
+  pts = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexColors: true, uniforms: { k: { value: 500 } }, vertexShader: 'attribute vec2 sa;varying vec3 c;varying float a;uniform float k;void main(){c=color;a=sa.y;vec4 m=modelViewMatrix*vec4(position,1.);gl_PointSize=min(sa.x*k/-m.z,220.);gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec3 c;varying float a;void main(){float d=length(gl_PointCoord-.5)*2.;float q=a*smoothstep(1.,.45,d);if(q<.01)discard;gl_FragColor=vec4(c,q);\n#include <colorspace_fragment>\n}' })); pts.frustumCulled = false; scene.add(pts);
+  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(120), 3)); trc = new THREE.LineSegments(tg, new THREE.LineBasicMaterial({ color: 0xffe9a0, transparent: true, opacity: .85 })); trc.frustumCulled = false; scene.add(trc);
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SK * 12), 3)); const ix = []; for (let i = 0; i < SK; i++) ix.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2); sg.setIndex(ix); skidM = new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: 0x101114, transparent: true, opacity: .42, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 })); skidM.frustumCulled = false; scene.add(skidM);
+  const c = document.createElement('canvas'); c.width = 4; c.height = 64; const x = c.getContext('2d'), q = x.createLinearGradient(0, 0, 0, 64); q.addColorStop(0, 'rgba(255,255,255,0)'); q.addColorStop(1, 'rgba(255,255,255,.85)'); x.fillStyle = q; x.fillRect(0, 0, 4, 64); const t = new THREE.CanvasTexture(c);
+  for (let i = 0; i < 14; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 28, 1, true).translate(0, .5, 0), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false })); m.visible = false; scene.add(m); marks.push(m); }
+  arrow = new THREE.Mesh(new THREE.ConeGeometry(.42, .8, 4).rotateX(Math.PI), new THREE.MeshBasicMaterial({ color: 0xffc52e, fog: false })); arrow.visible = false; scene.add(arrow);
+}
+export function puff(x, y, z, o = {}) { if (ps.length >= MAXP) ps.shift(); const s = o.sp ?? 1; ps.push({ x, y, z, vx: R.r(-s, s) + (o.vx || 0), vy: R.r(.2, 1) * (o.up ?? 1), vz: R.r(-s, s) + (o.vz || 0), g: o.g || 0, l: 0, L: (o.life ?? .8) * R.r(.7, 1.2), s0: o.s0 ?? .3, s1: o.s1 ?? 1, a: o.a ?? .6, c: new THREE.Color(o.c ?? 0xbbbbbb) }); }
+export const sparks = (x, y, z, n = 8, c = 0xffd070) => { for (let i = 0; i < n; i++) puff(x, y, z, { sp: 5, up: 5, g: 14, life: .45, s0: .13, s1: .04, a: 1, c }); };
+export const bills = (x, y, z) => { for (let i = 0; i < 12; i++) puff(x, y, z, { sp: 2, up: 4, g: 5, life: 1, s0: .2, s1: .16, a: 1, c: i % 2 ? 0x55c878 : 0xffc52e }); };
+export function boomFx(x, y, z) { for (let i = 0; i < 26; i++) puff(x, y + 1, z, { sp: 6, up: 8, life: .7, s0: 1.4, s1: 3.6, a: .95, c: i % 3 ? 0xff9a30 : 0xffe070 }); for (let i = 0; i < 22; i++) puff(x, y + 1, z, { sp: 3, up: 6, life: 2.2, s0: 1.5, s1: 5, a: .6, c: 0x2c2a2a }); sparks(x, y + 1, z, 26); }
+const tr = []; export const tracer = (a, b) => { tr.push({ a, b, t: .07 }); if (tr.length > 20) tr.shift(); };
+export function skidQuad(a, b) { const p = skidM.geometry.attributes.position, dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, w = .11, nx = -dz / l * w, nz = dx / l * w, k = si++ % SK * 4; p.setXYZ(k, a.x + nx, a.y, a.z + nz); p.setXYZ(k + 1, a.x - nx, a.y, a.z - nz); p.setXYZ(k + 2, b.x + nx, b.y, b.z + nz); p.setXYZ(k + 3, b.x - nx, b.y, b.z - nz); p.needsUpdate = true; }
+export function drawFx(dt, list, tgt, time, vh) {
+  const { position: P, color: C, sa: S } = pts.geometry.attributes; let n = 0;
+  for (let i = ps.length - 1; i >= 0; i--) { const p = ps[i]; p.l += dt; if (p.l > p.L) { ps.splice(i, 1); continue; } p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.g && p.y < .05) { p.y = .05; p.vy *= -.4; } const u = p.l / p.L; P.setXYZ(n, p.x, p.y, p.z); C.setXYZ(n, p.c.r, p.c.g, p.c.b); S.setXY(n, p.s0 + (p.s1 - p.s0) * u, p.a * (1 - u)); n++; }
+  pts.geometry.setDrawRange(0, n); P.needsUpdate = C.needsUpdate = S.needsUpdate = true; pts.material.uniforms.k.value = vh;
+  const T = trc.geometry.attributes.position; let k = 0; for (let i = tr.length - 1; i >= 0; i--) { const t = tr[i]; t.t -= dt; if (t.t < 0) { tr.splice(i, 1); continue; } T.setXYZ(k++, ...t.a); T.setXYZ(k++, ...t.b); } trc.geometry.setDrawRange(0, k); T.needsUpdate = true;
+  marks.forEach((m, i) => { const o = list[i]; m.visible = !!o; if (o) { const r = (o.r || 1.6) * (1 + Math.sin(time * 4) * .04); m.position.set(o.x, groundH(o.x, o.z) + .03, o.z); m.scale.set(r, o.hgt || 1.5, r); m.material.color.set(o.c || 0xffc52e); } });
+  arrow.visible = !!tgt; if (tgt) { arrow.position.set(tgt.x, tgt.y + Math.sin(time * 5) * .2, tgt.z); arrow.rotation.y = time * 2.5; arrow.material.color.set(tgt.c || 0xffc52e); }
+}
