@@ -1,0 +1,15 @@
+QACraft baseline 2026-12-17 (after SET2-STAND), all 59 attacks: avg 6.75 / 9
+fails: ease 25, onspeed 25, contra 24, strike 16, hold 13, antic 9, lead 9, plane 2, pops 1
+move score  failed checks
+Slash1 8 ease | Slash2 8 contra | Slash3 7 contra,hold | Slash4 6 contra,ease,strike | Slash5 6 contra,ease,onspeed
+Heavy1 7 ease,onspeed | Heavy2 6 lead,onspeed,strike | Heavy3 8 contra | Heavy4 5 contra,ease,lead,onspeed
+Great1 9 | Great2 8 contra | Great3 8 onspeed | Great4 7 ease,onspeed | GreatH1 7 onspeed,strike | GreatH2 8 onspeed
+Swift1 5 antic,contra,hold,lead | Swift2 5 contra,ease,hold,onspeed | Swift3 4 antic,ease,hold,onspeed,strike | Swift4 7 hold,strike
+Swift5 8 ease | SwiftH1 4 contra,ease,lead,onspeed,strike | SwiftH2 9 | SwiftH3 9
+Axe1 8 onspeed | Axe2 8 contra | Axe3 5 contra,ease,onspeed,pops | AxeH1 7 onspeed,strike | AxeH2 9 | AxeThrow 7 ease,onspeed
+NSlash1 8 contra | NSlash2 6 contra,ease,onspeed | NSlash3 8 ease | NSlash4 9 | NSlash5 8 contra
+NHeavy1 8 contra | NHeavy2 5 antic,lead,onspeed,strike (whirlwind) | NHeavy3 8 lead | NHeavy4 9
+NGreat1 7 contra,ease | NGreat2 8 ease | NGreat3 6 ease,onspeed,strike | NGreat4 9 | NGreatH1 5 antic,ease,onspeed,strike (spin) | NGreatH2 5 contra,ease,plane,strike
+NSwift1 3 antic,contra,hold,lead,plane,strike | NSwift2 6 contra,hold,lead | NSwift3 4 antic,contra,hold,onspeed,strike
+NSwift4 5 ease,hold,lead,onspeed | NSwift5 7 contra,hold | NSwiftH1 6 antic,hold,strike | NSwiftH2 4 antic,contra,hold,onspeed,strike | NSwiftH3 7 contra,hold
+NAxe1 8 ease | NAxe2 8 ease | NAxe3 8 onspeed | NAxeH1 5 antic,ease,onspeed,strike (whirlwind) | NAxeH2 8 ease | NAxeThrow 7 ease,onspeed
