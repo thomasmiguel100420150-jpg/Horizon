@@ -54,7 +54,7 @@ for _, nome in { "Config", "Universo", "Calculos" } do
 	script("ModuleScript", nome, `comum/{nome}.luau`, comum)
 end
 local remotes = criar("Folder", "Remotes", comum)
-for _, nome in { "Estado", "Aviso", "Viagem", "Acao", "Minerar" } do
+for _, nome in { "Estado", "Aviso", "Viagem", "Acao", "Minerar", "Anuncio" } do
 	criar("RemoteEvent", nome, remotes)
 end
 require("./naves")(Config, criar("Folder", "Naves", comum))
@@ -71,7 +71,7 @@ inicio.CharacterJumpPower = 50
 inicio.CharacterWalkSpeed = 24
 local doPlayer = criar("StarterPlayerScripts", "StarterPlayerScripts", inicio)
 local cliente = script("LocalScript", "Cliente", "cliente/Cliente.client.luau", doPlayer)
-for _, nome in { "Sessao", "Visual", "Janelas", "Tela", "Voo", "Laser", "Ambiente" } do
+for _, nome in { "Sessao", "Visual", "Janelas", "Tela", "Voo", "Laser", "Guia", "Ambiente" } do
 	script("ModuleScript", nome, `cliente/{nome}.luau`, cliente)
 end
 

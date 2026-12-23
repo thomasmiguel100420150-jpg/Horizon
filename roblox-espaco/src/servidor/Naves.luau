@@ -93,6 +93,7 @@ local function decolar(player: Player, nave: Model)
 		raiz:SetNetworkOwner(player)
 	end
 	player:SetAttribute("Pilotando", true)
+	Dados.passo(player, 1)
 end
 
 local function pousar(player: Player, nave: Model)
@@ -180,6 +181,7 @@ local function ligarNave(player: Player, nave: Model)
 				estado.maquina[id] = (estado.maquina[id] or 0) + quantidade
 			end
 			estado.carga = {}
+			Dados.passo(player, 6)
 			Dados.mudou(player)
 			Naves.atualizarTela(player)
 			avisar:FireClient(player, "deposito", `{quantos} minérios na máquina. Aperta VENDER!`)
@@ -200,6 +202,7 @@ local function ligarNave(player: Player, nave: Model)
 			end
 			estado.maquina = {}
 			estado.dinheiro += total
+			Dados.passo(player, 7)
 			Dados.mudou(player)
 			Naves.atualizarTela(player)
 			avisar:FireClient(player, "venda", `+{Calculos.dinheiro(total)}`)
@@ -318,6 +321,7 @@ function Naves.viajar(player: Player, idPlaneta: string)
 		return
 	end
 	task.spawn(Planetas.ativar, planeta)
+	Dados.passo(player, 2)
 	teleportar(player, nave, chegadaEm(planeta), planeta.nome)
 end
 
@@ -359,6 +363,9 @@ function Naves.vigiar()
 				local perto, distancia = Universo.maisPerto(personagem.Position)
 				if distancia < 90 then
 					visitar(player, perto)
+					if not player:GetAttribute("Pilotando") then
+						Dados.passo(player, 3)
+					end
 				end
 				resgatar(player, nave, personagem, distancia)
 			end

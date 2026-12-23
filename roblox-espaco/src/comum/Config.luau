@@ -88,6 +88,33 @@ Config.Minerios = {
 }
 
 ------------------------------------------------------------------
+-- 3.5) TUTORIAL, DIÁRIO, PRESENTES E RENASCIMENTO
+--      Os prêmios em dinheiro crescem sozinhos conforme a melhor nave do player.
+------------------------------------------------------------------
+Config.Tutorial = {
+	"Siga as setas até a sua nave e sente no banco do piloto",
+	"Abra o MAPA e viaje pra Lua",
+	"Aperte POUSAR e deixa a nave descer",
+	"Siga as setas até um cristal e toque nele pra minerar",
+	"Junte 10 minérios na mochila",
+	"Volte pra nave e coloque os minérios na MÁQUINA",
+	"Agora aperte o botão vermelho VENDER",
+	"Abra a OFICINA e melhore o seu laser",
+}
+Config.PremioTutorial = 250
+Config.Escala = { 1, 6, 40, 250, 1300 } -- multiplica os prêmios, pelo salto da nave
+Config.Diario = { 200, 300, 450, 600, 800, 1000, 2500 } -- 7 dias seguidos, depois repete
+Config.Presentes = { -- tempo jogado no dia
+	{ minutos = 2, dinheiro = 100 },
+	{ minutos = 6, dinheiro = 200 },
+	{ minutos = 12, dinheiro = 350 },
+	{ minutos = 20, dinheiro = 600 },
+	{ minutos = 32, dinheiro = 1000 },
+	{ minutos = 50, dinheiro = 2000 },
+}
+Config.Renascimento = { precoBase = 50000, cresce = 4, bonus = 0.5 } -- cada um soma +50% em toda venda
+
+------------------------------------------------------------------
 -- 4) UNIVERSO: 5 galáxias > sistemas > planetas
 --    raio em studs (250 a 480) | gravidade: 1 = igual à Terra
 --    ceu = cor da atmosfera (sem ceu = astro sem ar, céu preto com estrelas)

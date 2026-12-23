@@ -33,6 +33,10 @@ local function novoEstado()
 		reliquias = {}, -- [idDoPlaneta] = quantas tem guardadas
 		descobertas = {}, -- [idDoPlaneta] = true, relíquias já achadas
 		visitados = {}, -- [idDoPlaneta] = true
+		renascimentos = 0,
+		tutorial = 1, -- passo atual; passou do último, acabou
+		diario = { dia = 0, seguidos = 0 },
+		presentes = { dia = 0, segundos = 0, pegos = {} },
 		recibos = {}, -- compras de Robux já entregues
 	}
 end
@@ -58,7 +62,8 @@ local function atualizarPlacar(player: Player, estado)
 		visitados += 1
 	end
 	(placar :: any).Dinheiro.Value = estado.dinheiro;
-	(placar :: any).Planetas.Value = visitados
+	(placar :: any).Planetas.Value = visitados;
+	(placar :: any).Renascimentos.Value = estado.renascimentos
 end
 
 function Dados.pegar(player: Player): any
@@ -80,6 +85,26 @@ function Dados.mudou(player: Player)
 			remotoEstado:FireClient(player, estado)
 		end
 	end)
+end
+
+-- Virou o dia? Os presentes por tempo de jogo começam de novo.
+function Dados.acertarDia(estado)
+	local hoje = os.time() // 86400
+	if estado.presentes.dia ~= hoje then
+		estado.presentes = { dia = hoje, segundos = 0, pegos = {} }
+		estado.relogio = os.time()
+	end
+end
+
+-- O player fez o passo do tutorial. Quem se adianta pula pra frente, nunca volta.
+function Dados.passo(player: Player, numero: number): boolean
+	local estado = Dados.pegar(player)
+	if not estado or estado.tutorial > numero then
+		return false
+	end
+	estado.tutorial = numero + 1
+	Dados.mudou(player)
+	return true
 end
 
 function Dados.carregar(player: Player): boolean
@@ -106,11 +131,13 @@ function Dados.carregar(player: Player): boolean
 			end
 		end
 	end
+	estado.relogio = os.time() - estado.presentes.segundos -- hora em que "começou a jogar" hoje
+	Dados.acertarDia(estado)
 	estado.passes = {} -- conferidos com o Roblox a cada entrada, não vão pro save
 
 	local placar = Instance.new("Folder")
 	placar.Name = "leaderstats"
-	for _, nome in { "Dinheiro", "Planetas" } do
+	for _, nome in { "Dinheiro", "Planetas", "Renascimentos" } do
 		local valor = Instance.new("IntValue")
 		valor.Name = nome
 		valor.Parent = placar
@@ -129,6 +156,9 @@ function Dados.salvar(player: Player): boolean
 	end
 	local copia = table.clone(perfil.estado)
 	copia.passes = nil
+	copia.relogio = nil
+	copia.presentes = table.clone(copia.presentes)
+	copia.presentes.segundos = os.time() - perfil.estado.relogio
 	copia.versao = Config.VersaoDoSave
 
 	salvando += 1

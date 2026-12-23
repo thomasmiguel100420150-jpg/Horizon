@@ -18,6 +18,8 @@ local acao = remotes:WaitForChild("Acao") :: RemoteEvent
 local minerar = remotes:WaitForChild("Minerar") :: RemoteEvent
 local avisar = remotes:WaitForChild("Aviso") :: RemoteEvent
 
+local anuncio = remotes:WaitForChild("Anuncio") :: RemoteEvent
+
 local NO_STUDIO = RunService:IsStudio()
 local ultimaAcao: { [Player]: number } = {}
 local ultimoTiro: { [Player]: number } = {}
@@ -61,6 +63,10 @@ minerar.OnServerEvent:Connect(function(player: Player, alvo: unknown)
 	local ganho = math.min(modelo:GetAttribute("Quantidade") :: number, livre)
 	Planetas.quebrarMinerio(modelo)
 	estado.carga[id] = (estado.carga[id] or 0) + ganho
+	Dados.passo(player, 4)
+	if Calculos.contar(estado.carga) >= 10 then
+		Dados.passo(player, 5)
+	end
 	Dados.mudou(player)
 	avisar:FireClient(player, "minerio", `+{ganho} {Config.Minerios[id].nome}`, id)
 end)
@@ -77,6 +83,9 @@ Planetas.aoPegarReliquia = function(player: Player, planeta): boolean
 	Dados.mudou(player)
 	Naves.atualizarTela(player)
 	avisar:FireClient(player, "reliquia", `{planeta.reliquia[2]} {planeta.reliquia[1]}` .. (if nova then "  (+2% em toda venda!)" else ""))
+	if nova then
+		anuncio:FireAllClients(`{planeta.reliquia[2]} {player.DisplayName} achou {planeta.reliquia[1]} em {planeta.nome}!`)
+	end
 	return true
 end
 
@@ -178,6 +187,7 @@ function acoes.ComprarNave(player: Player, id: string)
 		estado.naves[id] = true
 		Dados.mudou(player)
 		avisar:FireClient(player, "compra", nave.nome .. " comprada! Aperta USAR.")
+		anuncio:FireAllClients(`🚀 {player.DisplayName} comprou a nave {nave.nome}!`)
 	end
 end
 
@@ -232,6 +242,66 @@ function acoes.Melhorar(player: Player, tipo: string)
 	estado[tipo] += 1
 	Dados.mudou(player)
 	avisar:FireClient(player, "compra", `{Config.Melhorias[tipo].nome} no nível {estado[tipo]}!`)
+	if estado.tutorial == #Config.Tutorial and Dados.passo(player, #Config.Tutorial) then
+		estado.dinheiro += Config.PremioTutorial
+		avisar:FireClient(player, "venda", `Tutorial completo! +{Calculos.dinheiro(Config.PremioTutorial)}`)
+	end
+end
+
+function acoes.PegarDiario(player: Player)
+	local estado = Dados.pegar(player)
+	local dia, pode = Calculos.diario(estado)
+	if not pode then
+		avisarErro(player, "Você já pegou o de hoje. Volta amanhã!")
+		return
+	end
+	local premio = Config.Diario[dia] * Calculos.escala(estado)
+	estado.diario = { dia = Calculos.hoje(), seguidos = dia }
+	estado.dinheiro += premio
+	Dados.mudou(player)
+	avisar:FireClient(player, "venda", `Dia {dia}: +{Calculos.dinheiro(premio)}`)
+end
+
+function acoes.PegarPresente(player: Player, qual: string)
+	local estado = Dados.pegar(player)
+	Dados.acertarDia(estado)
+	local numero = tonumber(qual)
+	if not numero or not Calculos.presentePronto(estado, numero) then
+		Dados.mudou(player)
+		return
+	end
+	estado.presentes.pegos[tostring(numero)] = true
+	local premio = Config.Presentes[numero].dinheiro * Calculos.escala(estado)
+	estado.dinheiro += premio
+	Dados.mudou(player)
+	avisar:FireClient(player, "venda", `🎁 +{Calculos.dinheiro(premio)}`)
+end
+
+function acoes.Renascer(player: Player)
+	local estado = Dados.pegar(player)
+	local preco = Calculos.precoRenascer(estado)
+	if estado.dinheiro < preco then
+		avisarErro(player, `Falta {Calculos.dinheiro(preco - estado.dinheiro)} pra renascer.`)
+		return
+	end
+	-- Volta pra nave inicial, a não ser que a atual seja paga com Robux
+	local antes, frota = estado.nave, estado.naves
+	estado.naves = {}
+	if not Calculos.temNave(estado, estado.nave) then
+		estado.nave = Config.NaveInicial
+	end
+	if not Naves.trocar(player) then
+		estado.nave, estado.naves = antes, frota
+		avisarErro(player, "Sai do banco do piloto pra renascer.")
+		return
+	end
+	estado.renascimentos += 1
+	estado.dinheiro, estado.laser, estado.mochila = 0, 1, 1
+	estado.carga, estado.maquina = {}, {}
+	Dados.mudou(player)
+	Naves.atualizarTela(player)
+	avisar:FireClient(player, "reliquia", `🌟 Renascimento {estado.renascimentos}! Venda +{estado.renascimentos * Config.Renascimento.bonus * 100}%`)
+	anuncio:FireAllClients(`🌟 {player.DisplayName} renasceu pela {estado.renascimentos}ª vez!`)
 end
 
 function acoes.VenderReliquia(player: Player, id: string)
