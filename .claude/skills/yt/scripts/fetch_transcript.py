@@ -56,7 +56,7 @@ def fetch_transcript(video_id: str, languages: list | None = None):
     try:
         from youtube_transcript_api import YouTubeTranscriptApi
     except ImportError:
-        print("Error: youtube-transcript-api not installed. Use the virtual environment described in youtube-content/SKILL.md.",
+        print("Error: youtube-transcript-api not installed. Use the virtual environment described in yt/SKILL.md.",
               file=sys.stderr)
         sys.exit(1)
 

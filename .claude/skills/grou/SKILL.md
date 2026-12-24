@@ -1,5 +1,5 @@
 ---
-name: grounded-citations
+name: grou
 description: "Ground answers and documents in cited, verifiable sources."
 version: 1.3.0
 author: Hermes Agent + Teknium
@@ -9,7 +9,7 @@ metadata:
   hermes:
     tags: [Research, Citations, Grounding, Sources, Web, Reports]
     category: research
-    related_skills: [arxiv, pdf, reddit-reading, rss-feeds, youtube-content]
+    related_skills: [arxiv, pdf, reddit-reading, rss-feeds, yt]
 ---
 
 # Grounded Citations
@@ -61,7 +61,7 @@ written to disk gets its own ledger with `--report <dir>` (stored privately in
 ## How to Run
 
 ```bash
-S=.claude/skills/grounded-citations/scripts/sources.py
+S=.claude/skills/grou/scripts/sources.py
 
 python "$S" reset                                  # start a clean ledger
 python "$S" add https://example.com/a --title "A"  # prints: [1]
@@ -150,7 +150,7 @@ with every claim attributed to the platform it came from:
 | Open web | `web_search` → `web_extract` | official docs, articles, announcements |
 | Community discussion | `reddit-reading` (`search`, `thread`) | real user experience, complaints, workarounds |
 | Blogs / releases / changelogs | `rss-feeds` (`read`, `discover`) | dated primary posts, version history |
-| Video | `youtube-content` | walkthroughs, demos, talks |
+| Video | `yt` | walkthroughs, demos, talks |
 | Code | `terminal` with `gh search repos` / `gh search issues` | implementations, open bugs |
 | X/Twitter | `xurl` (needs API access) | announcements, developer chatter |
 

@@ -1,5 +1,5 @@
 ---
-name: youtube-content
+name: yt
 description: "YouTube transcripts to summaries, threads, blogs."
 version: 1.0.0
 author: Teknium (teknium1), Hermes Agent
@@ -24,11 +24,11 @@ Extract transcripts from YouTube videos and convert them into useful formats.
 The helper needs `youtube-transcript-api`. Install it in its own virtual environment, outside the repository:
 
 ```bash
-python3 -m venv ~/.cache/youtube-content-venv
-~/.cache/youtube-content-venv/bin/pip install 'youtube-transcript-api>=1,<2'
+python3 -m venv ~/.cache/yt-venv
+~/.cache/yt-venv/bin/pip install 'youtube-transcript-api>=1,<2'
 ```
 
-Run every command below with `~/.cache/youtube-content-venv/bin/python` in place of `python`.
+Run every command below with `~/.cache/yt-venv/bin/python` in place of `python`.
 The network must allow `www.youtube.com`. If it is blocked, ask the user to paste the transcript.
 
 ## Helper Script

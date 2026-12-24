@@ -10,7 +10,7 @@ them loads, lists, renders and verifies exactly as before.
 ## 1. Scope the ledger to the report
 
 ```bash
-S=.claude/skills/grounded-citations/scripts/sources.py
+S=.claude/skills/grou/scripts/sources.py
 R=~/reports/heat-pumps            # the report's own folder
 
 python "$S" --report "$R" add https://example.com/a --title "A"

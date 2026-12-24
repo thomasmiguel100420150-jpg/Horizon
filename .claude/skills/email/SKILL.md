@@ -1,5 +1,5 @@
 ---
-name: email-inbox-triage
+name: email
 description: "Triage an inbox: prioritize threads, draft replies safely."
 version: 0.2.0
 author: Ben Barclay (benbarclay), Hermes Agent
