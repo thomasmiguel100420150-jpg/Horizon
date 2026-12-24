@@ -4,6 +4,7 @@
       <string name="Name">Admin</string>
       <BinaryString name="AttributesSerialize">AQAAAAUAAABNb2RhbAMB</BinaryString>
       <int name="DisplayOrder">8</int>
+      <bool name="Enabled">false</bool>
       <token name="ScreenInsets">1</token>
       <bool name="ResetOnSpawn">false</bool>
       <token name="ZIndexBehavior">1</token>
@@ -3010,6 +3011,7 @@
                       <B>1</B>
                     </Color3>
                     <float name="TextSize">16</float>
+                    <token name="TextTruncate">1</token>
                     <token name="TextXAlignment">0</token>
                     <int name="ZIndex">8</int>
                   </Properties>
@@ -10933,7 +10935,7 @@
           </Properties>
           <Item class="Frame" referent="439">
             <Properties>
-              <string name="Name">Stats</string>
+              <string name="Name">ServerStats</string>
               <Vector2 name="AnchorPoint">
                 <X>0.5</X>
                 <Y>0.5</Y>
@@ -14770,7 +14772,7 @@
           </Properties>
           <Item class="Frame" referent="591">
             <Properties>
-              <string name="Name">Stats</string>
+              <string name="Name">EventsStats</string>
               <Vector2 name="AnchorPoint">
                 <X>0.5</X>
                 <Y>0.5</Y>

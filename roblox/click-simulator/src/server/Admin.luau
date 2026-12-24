@@ -314,10 +314,13 @@ function Admin.setup(player: Player)
 		return
 	end
 	admins[player] = RateLimiter.new(10, 1)
-	local screen = ServerStorage.Admin:Clone()
-	-- O cliente espera chegar tudo antes de ligar os botões.
-	screen:SetAttribute("Parts", #screen:GetDescendants())
-	screen.Parent = player:WaitForChild("PlayerGui")
+	-- Vão as duas telas; o cliente usa a que cabe no aparelho.
+	for _, template in { ServerStorage.Admin, ServerStorage.AdminPhone } do
+		local screen = template:Clone()
+		-- O cliente espera chegar tudo antes de ligar os botões.
+		screen:SetAttribute("Parts", #screen:GetDescendants())
+		screen.Parent = player:WaitForChild("PlayerGui")
+	end
 end
 
 function Admin.start()

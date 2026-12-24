@@ -1,4 +1,5 @@
 --!strict
+local GuiService = game:GetService("GuiService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
@@ -38,6 +39,8 @@ function Hud.start(gui: any, playerGui: Instance, open: (string) -> ())
 	end
 	playerGui:GetAttributeChangedSignal("MenuOpen"):Connect(function()
 		gui.Enabled = not menuOpen()
+		-- Sem isto o pulo e o direcional ficam por cima da janela no celular.
+		GuiService.TouchControlsEnabled = not menuOpen()
 	end)
 
 	local shortcuts: { [string]: any } = {
@@ -97,14 +100,24 @@ function Hud.start(gui: any, playerGui: Instance, open: (string) -> ())
 	end
 
 	Motion.press(bottom.ClickButton, click, 1.04)
+	local function bounce()
+		if not Motion.reduced() then
+			bottom.ClickButton.Press.Scale = 0.92
+			Motion.tw(bottom.ClickButton.Press, 0.2, { Scale = 1 }, Enum.EasingStyle.Back)
+		end
+	end
+	-- No celular, um toque em qualquer lugar livre da tela também é um clique.
+	UserInputService.TouchTapInWorld:Connect(function(_, processed)
+		if not processed and not menuOpen() then
+			click()
+			bounce()
+		end
+	end)
 	UserInputService.InputBegan:Connect(function(input, processed)
 		local pressed = input.UserInputType == Enum.UserInputType.MouseButton1 or input.KeyCode == Enum.KeyCode.ButtonR2
 		if pressed and not processed and not menuOpen() then
 			click()
-			if not Motion.reduced() then
-				bottom.ClickButton.Press.Scale = 0.92
-				Motion.tw(bottom.ClickButton.Press, 0.2, { Scale = 1 }, Enum.EasingStyle.Back)
-			end
+			bounce()
 		end
 	end)
 

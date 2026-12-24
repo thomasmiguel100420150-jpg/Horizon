@@ -166,7 +166,15 @@ end
 function methods.GetChildren(self)
 	return table.clone(self._children)
 end
-function methods.FindFirstChild(self, name)
+function methods.FindFirstChild(self, name, recursive)
+	if recursive then
+		for _, item in self:GetDescendants() do
+			if item.Name == name then
+				return item
+			end
+		end
+		return nil
+	end
 	for _, child in self._children do
 		if child.Name == name then
 			return child
@@ -257,7 +265,7 @@ local function convert(s, real)
 		node._attrs[name] = value
 	end
 	for _, child in real:GetChildren() do
-		if child.Name ~= "Decor" then -- 4 mil peças que nenhum script olha
+		if child.Name ~= "Decor" and child.Parent.Name ~= "Full" and child.Parent.Name ~= "MapLite" then -- 4 mil peças que nenhum script olha
 			convert(s, child).Parent = node
 		end
 	end
@@ -419,6 +427,8 @@ function Sim.newServer(cloud, options)
 	}
 	services.UserInputService = {
 		InputBegan = newSignal(s),
+		TouchTapInWorld = newSignal(s),
+		TouchEnabled = options.touch == true,
 		GetMouseLocation = function()
 			return roblox.Vector2.new(0, 0)
 		end,
@@ -626,5 +636,6 @@ function Sim.economy()
 	return server.require(shared.Core.Economy), server.require(shared.Config)
 end
 
+Sim.Vector2 = roblox.Vector2
 Sim.Vector3 = roblox.Vector3
 return Sim

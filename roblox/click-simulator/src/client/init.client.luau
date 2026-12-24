@@ -9,6 +9,7 @@ local Notice = require(script.Notice)
 local World = require(script.World)
 local Hud = require(script.Hud)
 local Shop = require(script.Shop)
+local Quality = require(script.Quality)
 local Rebirth = require(script.Rebirth)
 local Settings = require(script.Settings)
 
@@ -26,6 +27,7 @@ local function open(name: string)
 	end
 end
 
+Quality.start()
 local renders = {
 	Settings.start(screens.Settings),
 	Shop.start(screens.Shop, open),
@@ -39,16 +41,18 @@ ReplicatedStorage.Remotes.Notice.OnClientEvent:Connect(function(text: string)
 	Notice.show(notice, text)
 end)
 
+local adminName = if Quality.phone() then "AdminPhone" else "Admin"
+
 -- O servidor só entrega esta tela para o admin, e depois de o jogador carregar.
 local function onScreen(gui: Instance)
-	if gui.Name == "Admin" and gui:IsA("ScreenGui") and not screens.Admin then
+	if gui.Name == adminName and gui:IsA("ScreenGui") and not screens.Admin then
 		screens.Admin = gui
 		Admin.start(gui)
 		playerGui:WaitForChild("Hud"):WaitForChild("Side").Visible = true
 	end
 end
 playerGui.ChildAdded:Connect(onScreen)
-local early = playerGui:FindFirstChild("Admin")
+local early = playerGui:FindFirstChild(adminName)
 if early then
 	onScreen(early)
 end

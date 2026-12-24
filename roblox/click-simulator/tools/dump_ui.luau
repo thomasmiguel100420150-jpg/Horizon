@@ -98,7 +98,10 @@ for _, view in VIEWPORTS do
 			local cloud = Sim.newCloud()
 			cloud.data.Player_7 = { data = data }
 			local name, adminTab = table.unpack(screen:split("-"))
-			local sv = Sim.newServer(cloud, { creator = 7, viewport = roblox.Vector2.new(view[2], view[3]) }).start()
+			local sv = Sim.newServer(
+				cloud,
+				{ creator = 7, touch = view[1] ~= "pc", viewport = roblox.Vector2.new(view[2], view[3]) }
+			).start()
 			local player = sv.join(7, "DonoDoJogo")
 			if adminTab then
 				for id, friend in { "Bia_Gamer", "Caua2015", "NomeCompridoDeVinteL", "Zeca" } do
@@ -119,10 +122,14 @@ for _, view in VIEWPORTS do
 				gui.Hud.Bottom.ClickButton.Activated:Fire()
 				sv.s.advance(0.25)
 			else
-				gui[name]:SetAttribute("Open", true)
+				if adminTab then
+					gui.Hud.Side.OpenAdmin.Activated:Fire()
+				else
+					gui[name]:SetAttribute("Open", true)
+				end
 				sv.s.advance(2)
 				if adminTab then
-					local pop = gui.Admin_3D.Window.Pop
+					local pop = (gui:FindFirstChild("AdminPhone_3D") or gui.Admin_3D).Window.Pop
 					pop["Tab" .. adminTab].Activated:Fire()
 					if stage == "fim" then
 						pop.PlayersPage.List.Scroll.Row4.Activated:Fire()
@@ -140,7 +147,9 @@ for _, view in VIEWPORTS do
 				h = view[3],
 				notch = view[4],
 				hud = screen == "Hud",
-				tree = dump(if screen == "Hud" then gui.Hud else gui[name .. "_3D"]),
+				tree = dump(
+					if screen == "Hud" then gui.Hud else gui:FindFirstChild(name .. "Phone_3D") or gui[name .. "_3D"]
+				),
 			})
 			if screen == "Hud" and stage == "fim" then
 				table.insert(out, {

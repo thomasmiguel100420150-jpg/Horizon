@@ -45,7 +45,7 @@ class Kit:
         return k
 
     def add(self, shape, size, pos, color, rot=None, **o):
-        o = {"mat": "smooth", "tr": 0, "solid": True, "shadow": True, "name": "Part", "gui": None, "jit": 0, **self.opts, **o}
+        o = {"mat": "smooth", "tr": 0, "solid": True, "shadow": True, "name": "Part", "gui": None, "jit": 0, "set": "decor", **self.opts, **o}
         c = [int(color[i:i + 2], 16) / 255 for i in (0, 2, 4)]
         if o["jit"]:
             f = 1 + self.rng.uniform(-o["jit"], o["jit"])

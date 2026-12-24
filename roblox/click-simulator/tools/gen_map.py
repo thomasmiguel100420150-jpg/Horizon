@@ -16,6 +16,8 @@ from partkit import Kit, euler, folder_xml, look, ngon, part_xml, unit, v
 rng = random.Random(29)
 K = Kit(rng)
 SOFT = {"solid": False}  # decoração que ninguém pode travar em cima
+# FULL some no modo leve (celular); LITE entra no lugar.
+FULL, LITE = {**SOFT, "set": "full"}, {**SOFT, "set": "lite", "shadow": False}
 
 INK, WOOD, WOOD_D, STONE, STONE_D = "262B45", "9A5F35", "6E4126", "C9CCDA", "7D7F9C"
 GOLD, GOLD_D, PURPLE, WHITE, CREAM = "FFC52E", "E8961E", "7B4FD6", "F7F7FB", "F3DDB3"
@@ -162,7 +164,9 @@ def tree(x, z, s, color):
     k.box((2.2 * s, 9 * s, 2.2 * s), (0, 4 * s, 0), WOOD_D)
     vs, fs = ico()
     pts = [p * v(7.2, 6.2, 7.2) * s * rng.uniform(0.93, 1.07) + v(0, 12.5 * s, 0) for p in vs]
-    k.shell(pts, fs, color, 0.5, jit=0.06, **SOFT)
+    k.shell(pts, fs, color, 0.5, jit=0.06, **FULL)
+    for i in range(3):
+        k.box((9.6 * s, 8.6 * s, 9.6 * s), (0, 12.5 * s, 0), color, euler(20 + i * 25, i * 33, 15 + i * 20), jit=0.06, **LITE)
 
 
 def pine(x, z, s, color="2F8F5B"):
@@ -176,8 +180,11 @@ def pine(x, z, s, color="2F8F5B"):
             pa, pb = v(a[0], y * s, a[1]), v(b[0], y * s, b[1])
             n = np.cross(pb - tip, pa - tip)
             out = v(a[0] + b[0], 0, a[1] + b[1])
-            k.tri(tip, *((pa, pb) if n @ out > 0 else (pb, pa)), 0.5, color, offset=-0.25, jit=0.07, **SOFT)
-        k.disc(r * s * 0.84, 0.4, (0, y * s + 0.3, 0), "23714A", **SOFT, shadow=False)
+            k.tri(tip, *((pa, pb) if n @ out > 0 else (pb, pa)), 0.5, color, offset=-0.25, jit=0.07, **FULL)
+        k.disc(r * s * 0.84, 0.4, (0, y * s + 0.3, 0), "23714A", **FULL, shadow=False)
+        for lift, width in ((0.14, 0.86), (0.5, 0.5)):
+            k.disc(r * s * width, h * s * 0.36, (0, (y + h * (lift + 0.04)) * s, 0), color, jit=0.05, **LITE)
+    k.disc(0.9 * s, 2.4 * s, (0, 19.6 * s, 0), color, **LITE)
 
 
 def rock(x, z, s, y=None, color="8F90AF"):
@@ -189,14 +196,14 @@ def rock(x, z, s, y=None, color="8F90AF"):
 def bush(x, z, s, color="3FA653"):
     k = K.at(x, height(x, z), z, euler(y=rng.uniform(0, 360)))
     for i in range(3):
-        k.box((3 * s, 2.5 * s, 3 * s), (0, 0.9 * s, 0), color, euler(rng.uniform(15, 45), i * 40, rng.uniform(15, 45)), jit=0.07, **SOFT)
+        k.box((3 * s, 2.5 * s, 3 * s), (0, 0.9 * s, 0), color, euler(rng.uniform(15, 45), i * 40, rng.uniform(15, 45)), jit=0.07, **FULL)
 
 
 def flower(x, z):
     y = height(x, z)
-    K.box((0.25, 1.6, 0.25), (x, y + 0.7, z), "3E9A48", shadow=False, **SOFT)
-    K.disc(0.75, 0.4, (x, y + 1.6, z), rng.choice(["FF6FA3", "FFFFFF", "A974FF", "FF5A4D", "FFD23F"]), shadow=False, **SOFT)
-    K.disc(0.3, 0.5, (x, y + 1.65, z), "FFD23F", shadow=False, **SOFT)
+    K.box((0.25, 1.6, 0.25), (x, y + 0.7, z), "3E9A48", shadow=False, **FULL)
+    K.disc(0.75, 0.4, (x, y + 1.6, z), rng.choice(["FF6FA3", "FFFFFF", "A974FF", "FF5A4D", "FFD23F"]), shadow=False, **FULL)
+    K.disc(0.3, 0.5, (x, y + 1.65, z), "FFD23F", shadow=False, **FULL)
 
 
 def lamp(x, z):
@@ -575,16 +582,19 @@ zones.box((14, 14, 14), (front[0], 7, front[2]), GOLD, name="ShopZone", **ghost)
 zones.box((13, 14, 13), (HILL[0], TOP_H + 7, HILL[2]), GOLD, name="RebirthZone", **ghost)
 
 coins = [p for p in K.parts if p["name"] == "Coin"]
-decor = [p for p in K.parts if p["name"] != "Coin"]
+decor = [p for p in K.parts if p["name"] != "Coin" and p["set"] == "decor"]
+full = [p for p in K.parts if p["set"] == "full"]
+lite = [p for p in K.parts if p["set"] == "lite"]
 xml = lambda ps: "".join(part_xml(p) for p in ps)
 out = Path(__file__).resolve().parent.parent / "src/map/Map.rbxmx"
 # Decor e Coins ficam em pastas próprias: o jogo só procura pelas zonas e pelas moedas.
-out.write_text('<roblox version="4">' + folder_xml("Map", xml(spawn_parts + zones.parts) + folder_xml("Coins", xml(coins)) + folder_xml("Decor", xml(decor))) + "</roblox>", encoding="utf-8")
-total = len(decor) + len(coins)
-print(f"ok {out.name}: {total} peças, {out.stat().st_size // 1024} KB")
-if total > 6000:
-    sys.exit("peças demais para celular (limite 6000)")
+out.write_text('<roblox version="4">' + folder_xml("Map", xml(spawn_parts + zones.parts) + folder_xml("Coins", xml(coins)) + folder_xml("Decor", xml(decor)) + folder_xml("Full", xml(full))) + "</roblox>", encoding="utf-8")
+out.with_name("MapLite.rbxmx").write_text('<roblox version="4">' + folder_xml("MapLite", xml(lite)) + "</roblox>", encoding="utf-8")
+total, light = len(decor) + len(coins) + len(full), len(decor) + len(coins) + len(lite)
+print(f"ok {out.name}: {total} peças ({light} no modo leve), {out.stat().st_size // 1024} KB")
+if total > 6000 or light > 2800:
+    sys.exit("peças demais (limites: 6000 no PC, 2800 no modo leve)")
 if len(sys.argv) > 1:
-    keep = ("shape", "size", "color", "mat", "tr", "solid", "name", "gui")
+    keep = ("shape", "size", "color", "mat", "tr", "solid", "name", "gui", "set")
     data = [{**{k: p[k] for k in keep}, "pos": list(p["pos"]), "rot": [list(r) for r in p["rot"]]} for p in K.parts + spawn_parts + zones.parts]
     Path(sys.argv[1]).write_text(json.dumps(data))

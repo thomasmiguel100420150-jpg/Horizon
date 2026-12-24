@@ -298,7 +298,8 @@ function S.window(gui, design, onOpen)
 	-- Mudado do kit original: desconta a barra do Roblox no topo, senão a janela fica embaixo dela no celular.
 	local function refit()
 		local v, top = cam.ViewportSize, GS:GetGuiInset().Y
-		local k = math.min(v.X / design.X, (v.Y - top) / design.Y, 1.4) * 0.98
+		local notch = if v.X > v.Y * 2 then 100 else 0 -- telas compridas assim têm recorte dos lados
+		local k = math.min((v.X - notch) / design.X, (v.Y - top) / design.Y, 1.4) * 0.98
 		fit.Scale = k; wsh.Fit.Scale = k
 		win.Position = UDim2.new(0.5, 0, 0.5, top / 2); wsh.Position = win.Position + UDim2.fromOffset(0, 14 * k)
 		win:SetAttribute("BasePos", win.Position); wsh:SetAttribute("BasePos", wsh.Position)

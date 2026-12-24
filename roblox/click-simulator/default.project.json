@@ -27,6 +27,7 @@
     },
     "ReplicatedStorage": {
       "Shared": { "$path": "src/shared" },
+      "MapLite": { "$path": "src/map/MapLite.rbxmx" },
       "Remotes": {
         "$className": "Folder",
         "Click": { "$className": "RemoteEvent" },
@@ -38,7 +39,7 @@
       }
     },
     "Players": { "$properties": { "BanningEnabled": true } },
-    "ServerStorage": { "Admin": { "$path": "src/admin/Admin.rbxmx" } },
+    "ServerStorage": { "Admin": { "$path": "src/admin/Admin.rbxmx" }, "AdminPhone": { "$path": "src/admin/AdminPhone.rbxmx" } },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
     "StarterGui": {
       "$properties": { "ScreenOrientation": "LandscapeSensor" },

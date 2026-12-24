@@ -78,7 +78,7 @@ for (const s of JSON.parse(readFileSync(dumpPath))) {
     ${touch && s.hud ? `<div id=jump style="position:absolute;left:${jump[0]}px;top:${jump[1]}px;width:${jump[2]}px;height:${jump[2]}px;border-radius:50%;border:3px dashed #fffa;box-sizing:border-box"></div>` : ""}
     <div id=area style="position:absolute;${area}">${s.tree.kids.map(html).join("")}</div>`);
   await page.evaluate(() => document.fonts.ready);
-  const issues = await page.evaluate(({ hud, touch, notch, s_id }) => {
+  const issues = await page.evaluate(({ hud, touch, notch }) => {
     const found = [], box = (e) => e.getBoundingClientRect(), all = (q) => [...document.querySelectorAll(q)];
     const cross = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
     for (const e of all(".t")) {
@@ -93,7 +93,7 @@ for (const s of JSON.parse(readFileSync(dumpPath))) {
     }
     if (touch) for (const e of all('[data-c="TextButton"]')) {
       const b = box(e);
-      if (!/Tag|Warning/.test(e.dataset.n) && Math.min(b.width, b.height) < (s_id.includes("Admin") ? 27 : 43)) found.push(`botão pequeno: ${e.dataset.n} ${Math.round(b.width)}x${Math.round(b.height)}`);
+      if (!/Tag|Warning/.test(e.dataset.n) && Math.min(b.width, b.height) < 43) found.push(`botão pequeno: ${e.dataset.n} ${Math.round(b.width)}x${Math.round(b.height)}`);
     }
     const names = hud ? ["CoinBar", "Goal", "SaveWarning", "EventTag", "Banner", "OpenAdmin", "ClickButton", "TrainingTag", "OpenShop", "OpenSettings"] : ["Window"];
     const items = names.map((n) => [n, document.querySelector(`[data-n="${n}"]`)]).filter((x) => x[1]).map(([n, e]) => [n, box(e)]);
@@ -104,7 +104,7 @@ for (const s of JSON.parse(readFileSync(dumpPath))) {
       if (pair !== "ClickButton x TrainingTag" && cross(items[i][1], items[k][1])) found.push("sobrepõe: " + pair);
     }
     return [...new Set(found)];
-  }, { hud: s.hud, touch, notch: s.notch, s_id: s.id });
+  }, { hud: s.hud, touch, notch: s.notch });
   bad += issues.length;
   console.log(issues.length ? "FALHA" : "ok   ", s.id, issues.join("; "));
   await page.screenshot({ path: `${out}/${s.id}.png` });

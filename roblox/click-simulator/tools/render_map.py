@@ -3,6 +3,7 @@
     blender -b --factory-startup --python tools/render_map.py -- peças.json fonte.ttf pasta [câmera ...]
 """
 import json
+import os
 import math
 import sys
 
@@ -10,7 +11,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 parts_file, font_file, out, *wanted = sys.argv[sys.argv.index("--") + 1:]
-parts = json.load(open(parts_file))
+HIDDEN = "full" if os.environ.get("LITE") else "lite"  # LITE=1 desenha o modo leve
+parts = [p for p in json.load(open(parts_file)) if p["set"] != HIDDEN]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 S = bpy.context.scene
 B = lambda p: Vector((p[0], -p[2], p[1]))  # Roblox (Y cima) -> Blender (Z cima)

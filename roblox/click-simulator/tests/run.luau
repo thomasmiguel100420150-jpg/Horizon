@@ -719,6 +719,79 @@ test("painel de verdade: abre, escolhe jogador, dá moedas, pede confirmação p
 	noErrors(sv)
 end)
 
+print("-- celular")
+
+local PHONE = { viewport = Sim.Vector2.new(667, 375), touch = true }
+
+test("celular: toque na tela vale clique, e janela aberta esconde pulo e direcional", function()
+	local sv, p, gui = client(save(0, 0), table.clone(PHONE))
+	local tap, touch = sv.services.UserInputService.TouchTapInWorld, sv.services.GuiService
+	tap:Fire(nil, false)
+	eq(p:GetAttribute("Coins"), 1)
+	tap:Fire(nil, true) -- o toque foi num botão
+	eq(p:GetAttribute("Coins"), 1)
+	gui.Hud.Rail.OpenShop.Activated:Fire()
+	sv.s.advance(1)
+	eq(touch.TouchControlsEnabled, false)
+	tap:Fire(nil, false)
+	eq(p:GetAttribute("Coins"), 1)
+	windowOf(gui, "Shop").Pop.Close.Activated:Fire()
+	sv.s.advance(1)
+	eq(touch.TouchControlsEnabled, true)
+	noErrors(sv)
+end)
+
+test("modo leve: ligado no toque, desligado no PC, e o ajuste troca o mapa de volta", function()
+	local sv, _, gui = client(save(0, 0), table.clone(PHONE))
+	local map, lighting = sv.services.Workspace.Map, sv.services.Lighting
+	eq(map:FindFirstChild("Full"), nil)
+	assert(map:FindFirstChild("MapLite"))
+	eq(lighting.GlobalShadows, false)
+	gui.Hud.Rail.OpenSettings.Activated:Fire()
+	sv.s.advance(1)
+	local toggle = windowOf(gui, "Settings").Pop.Light.Toggle
+	eq(toggle.Label.Text, "SIM")
+	toggle.Activated:Fire()
+	eq(toggle.Label.Text, "NÃO")
+	assert(map:FindFirstChild("Full"))
+	eq(map:FindFirstChild("MapLite"), nil)
+	eq(lighting.GlobalShadows, true)
+	local pc = client(save(0, 0))
+	assert(pc.services.Workspace.Map:FindFirstChild("Full"))
+	eq(pc.services.Workspace.Map:FindFirstChild("MapLite"), nil)
+	noErrors(sv)
+end)
+
+test("Admin no celular: usa a tela de celular e tem todas as ações da tela de PC", function()
+	local options = table.clone(PHONE)
+	local sv, owner, other = adminServer(options)
+	local gui = sv.startClient(owner)
+	sv.s.advance(0.5)
+	gui.Hud.Side.OpenAdmin.Activated:Fire()
+	sv.s.advance(1)
+	eq(gui:FindFirstChild("Admin_3D"), nil)
+	local pop = gui.AdminPhone_3D.Window.Pop
+	pop.PlayersPage.List.Scroll.Row2.Activated:Fire()
+	pop.PlayersPage.Banner.Amount.Box.Text = "1k"
+	pop.PlayersPage.Actions.DoCoins.Activated:Fire()
+	sv.s.advance(0.1)
+	eq(other:GetAttribute("Coins"), 1050)
+	pop.TabEvents.Activated:Fire()
+	pop.EventsPage.Body.DoGift.Activated:Fire()
+	sv.s.advance(0.1)
+	eq(other:GetAttribute("Coins"), 2050)
+	local function actions(screen)
+		local names = {}
+		for _, item in screen:GetDescendants() do
+			table.insert(names, item:GetAttribute("Action"))
+		end
+		table.sort(names)
+		return table.concat(names, " ")
+	end
+	eq(actions(pop), actions(gui.Admin))
+	noErrors(sv)
+end)
+
 print("-- mapa")
 
 test("mapa: zonas certas, spawns livres e portal alto", function()

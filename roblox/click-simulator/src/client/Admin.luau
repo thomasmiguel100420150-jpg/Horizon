@@ -11,7 +11,6 @@ local Motion = require(ReplicatedStorage.Shared.Toybox.ScreenMotion)
 local State = require(script.Parent.State)
 local play = require(script.Parent.Sounds)
 
-local ROW = 74
 local BLUE = Kit.cs("5FB4FF", "2F80EE", "1B55C4")
 local TOGGLES: { [string]: string } =
 	{ Fly = "AdminFly", Speed = "AdminSpeed", Power = "AdminPower", Freeze = "AdminFrozen", Hide = "AdminHidden" }
@@ -29,8 +28,13 @@ function Admin.start(gui: any)
 		task.wait()
 	end
 	local pop = gui.Window.Pop
+	local function find(name: string): any -- as duas telas têm as mesmas peças em lugares diferentes
+		return pop:FindFirstChild(name, true)
+	end
 	local pages: { [string]: any } = { Players = pop.PlayersPage, Server = pop.ServerPage, Events = pop.EventsPage }
-	local banner, list = pages.Players.Banner, pages.Players.List
+	local banner, list = find("Banner"), find("List")
+	local rowStep = list.Scroll.Row.Size.Y.Offset + 8
+	local search = list:FindFirstChild("Search") -- não tem no celular
 	local selected = State.player.UserId
 	local window
 
@@ -48,13 +52,13 @@ function Admin.start(gui: any)
 			return amount(banner.Amount.Box)
 		end,
 		Gift = function()
-			return amount(pages.Events.GiftBox.Box)
+			return amount(find("GiftBox").Box)
 		end,
 		Announce = function()
-			return pages.Players.Notice.Message.Box.Text
+			return find("Message").Box.Text
 		end,
 		Unban = function()
-			return pages.Server.UnbanBox.Box.Text
+			return find("UnbanBox").Box.Text
 		end,
 	}
 	local buttons: { [string]: any } = {}
@@ -101,7 +105,7 @@ function Admin.start(gui: any)
 	for i = 1, Config.Admin.MaxRows do
 		local row = list.Scroll.Row:Clone()
 		row.Name = "Row" .. i
-		row.Position += UDim2.fromOffset(0, (i - 1) * ROW)
+		row.Position += UDim2.fromOffset(0, (i - 1) * rowStep)
 		row.Visible = false
 		row.Parent = list.Scroll
 		rows[i] = row
@@ -119,7 +123,7 @@ function Admin.start(gui: any)
 	list.Scroll.Row.Visible = false
 
 	local function refresh()
-		local filter = list.Search.Box.Text:lower()
+		local filter = if search then search.Box.Text:lower() else ""
 		table.clear(shown)
 		for _, player in Players:GetPlayers() do
 			local names = (player.Name .. " " .. player.DisplayName):lower()
@@ -140,7 +144,7 @@ function Admin.start(gui: any)
 				State.paint(row, if player.UserId == selected then Kit.C.gold else Kit.C.dark)
 			end
 		end
-		list.Scroll.CanvasSize = UDim2.fromOffset(0, #shown * ROW)
+		list.Scroll.CanvasSize = UDim2.fromOffset(0, #shown * rowStep)
 
 		local target = Players:GetPlayerByUserId(selected)
 		banner.Title.Text = if target then target.Name else "Escolha um jogador"
@@ -160,15 +164,17 @@ function Admin.start(gui: any)
 
 		local now = Workspace:GetServerTimeNow()
 		local minutes = (now - ((Workspace:GetAttribute("StartedAt") :: number?) or now)) // 60
-		pages.Server.Stats.Label.Text = `{#Players:GetPlayers()} jogador(es) aqui   |   no ar há {minutes} min`
+		find("ServerStats").Label.Text = `{#Players:GetPlayers()} jogador(es) aqui   |   no ar há {minutes} min`
 		local event = Workspace:GetAttribute("EventName") :: string?
-		pages.Events.Stats.Label.Text = if event then `Rolando agora: {event}` else "Nenhum evento rolando"
+		find("EventsStats").Label.Text = if event then `Rolando agora: {event}` else "Nenhum evento rolando"
 	end
 
-	window = Motion.window(gui, Vector2.new(1060, 636), refresh)
+	window = Motion.window(gui, Vector2.new(gui.Window.Size.X.Offset, gui.Window.Size.Y.Offset), refresh)
 	tab("Players")
 	gui:GetAttributeChangedSignal("Refresh"):Connect(refresh)
-	list.Search.Box:GetPropertyChangedSignal("Text"):Connect(refresh)
+	if search then
+		search.Box:GetPropertyChangedSignal("Text"):Connect(refresh)
+	end
 	ReplicatedStorage.Remotes.Admin.OnClientEvent:Connect(function(message: string)
 		pop.Status.Text = message
 		refresh()
