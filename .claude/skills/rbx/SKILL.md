@@ -61,10 +61,13 @@ Focused guides on one topic each. They need no `link.sh`.
 | UI that clips on phones, resets on respawn or loses gamepad focus | `roblox-ui-responsive` |
 | Where things go in Studio, editing an existing place, Studio MCP, how to playtest | `roblox-studio-workflow` |
 | Simulator economy: costs, multipliers, rebirths, pets, odds, balance | `roblox-simulator-economy` |
+| Luau basics, a script that does not run or errors, typing, modules, selene or luau-lsp errors | `roblox-luau` |
+| Raycasts, constraints, collision groups, network ownership, jitter, tunnelling, unreliable Touched | `roblox-physics` |
+| Character lifecycle, respawn bugs, Humanoid, Tools, animations that do not play or replicate | `roblox-characters` |
 
 ### When two fit
 
-- **Code**: a whole system or project is `roblox-code`; a question or bug only about remotes, saves or simulator numbers is
+- **Code**: a whole system or project is `roblox-code`; a question or bug only about remotes, saves, simulator numbers, Luau, physics or characters is
   the matching gamedev-skills guide. Load both when building one of those systems.
 
 - **UI**: a described Folk look wins; otherwise `roblox-ui`. `roblox-ui-responsive` fixes layout and input, it is not a look. Never mix UI looks in one game unless asked.
@@ -76,8 +79,9 @@ Focused guides on one topic each. They need no `link.sh`.
   textures, animation, UI, VFX and SFX, cutscene, launch. Keep one palette and theme.
 - **Whole game**: `create-roblox-game` drives. When it reaches an asset stage, use a Folk skill there if the look the user
   wants matches one.
-- **Nothing here fits** (ragdoll or gravity physics, for example): use another available skill that does, such as
-  `roblox-fisica` or `roblox-luau` if they are installed, or do the work normally. Do not force a skill.
+- **Physics**: ragdoll, fling, traps and custom gravity fit the `roblox-fisica` plugin if it is installed; otherwise
+  `roblox-physics`.
+- **Nothing here fits**: use another available skill that does, or do the work normally. Do not force a skill.
 
 If the choice still depends on something only the user knows, ask one short question. Otherwise pick and go.
 
