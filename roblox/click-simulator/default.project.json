@@ -1,0 +1,33 @@
+{
+  "name": "ClickSimulator",
+  "tree": {
+    "$className": "DataModel",
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false, "Gravity": 196.2 },
+      "Map": { "$path": "src/map/Map.model.json" }
+    },
+    "Lighting": {
+      "$properties": {
+        "Ambient": [0.55, 0.55, 0.6],
+        "OutdoorAmbient": [0.55, 0.55, 0.6],
+        "Brightness": 2.5,
+        "ClockTime": 14,
+        "GlobalShadows": true
+      }
+    },
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" },
+      "Remotes": {
+        "$className": "Folder",
+        "Click": { "$className": "RemoteEvent" },
+        "BuyUpgrade": { "$className": "RemoteEvent" },
+        "Rebirth": { "$className": "RemoteEvent" }
+      }
+    },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "StarterGui": { "Hud": { "$path": "src/gui/Hud.model.json" } },
+    "StarterPlayer": {
+      "StarterPlayerScripts": { "Client": { "$path": "src/client/Client.client.luau" } }
+    }
+  }
+}

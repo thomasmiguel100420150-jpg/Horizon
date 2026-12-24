@@ -1,0 +1,2620 @@
+{
+ "className": "Folder",
+ "children": [
+  {
+   "name": "Ground",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     160,
+     4,
+     160
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       -2,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.37254901960784315,
+      0.7137254901960784,
+      0.3254901960784314
+     ]
+    },
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Path",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     12,
+     0.3,
+     46
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       0.05,
+       -2
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.8509803921568627,
+      0.7529411764705882,
+      0.5607843137254902
+     ]
+    },
+    "Material": "Sand",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "SpawnPad",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     20,
+     0.4,
+     20
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       0.1,
+       30
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.9098039215686274,
+      0.9254901960784314,
+      0.9568627450980393
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Spawn",
+   "className": "SpawnLocation",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     10,
+     0.6,
+     10
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       0.5,
+       30
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.24705882352941178,
+      0.6549019607843137,
+      1.0
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "Neutral": true,
+    "Duration": 0
+   },
+   "children": []
+  },
+  {
+   "name": "TrainingFloor",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     40,
+     0.4,
+     40
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       0.1,
+       -45
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.20392156862745098,
+      0.25098039215686274,
+      0.4196078431372549
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "TrainingRing",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     28,
+     0.4,
+     28
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       0.2,
+       -45
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      1.0,
+      0.788235294117647,
+      0.23529411764705882
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "TrainingCore",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     26,
+     0.4,
+     26
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       0.3,
+       -45
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.2901960784313726,
+      0.35294117647058826,
+      0.5803921568627451
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "TrainingZone",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     40,
+     20,
+     40
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       10,
+       -45
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      1.0,
+      0.788235294117647,
+      0.23529411764705882
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "Transparency": 1,
+    "CanCollide": false,
+    "CanTouch": false,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Post1",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2,
+     10,
+     2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -19,
+       5,
+       -64
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.16470588235294117,
+      0.2,
+      0.34509803921568627
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Lamp1",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.5,
+     1.5,
+     2.5
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -19,
+       10.75,
+       -64
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      1.0,
+      0.788235294117647,
+      0.23529411764705882
+     ]
+    },
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Post2",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2,
+     10,
+     2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       19,
+       5,
+       -64
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.16470588235294117,
+      0.2,
+      0.34509803921568627
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Lamp2",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.5,
+     1.5,
+     2.5
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       19,
+       10.75,
+       -64
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      1.0,
+      0.788235294117647,
+      0.23529411764705882
+     ]
+    },
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Post3",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2,
+     10,
+     2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -19,
+       5,
+       -26
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.16470588235294117,
+      0.2,
+      0.34509803921568627
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Lamp3",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.5,
+     1.5,
+     2.5
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -19,
+       10.75,
+       -26
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      1.0,
+      0.788235294117647,
+      0.23529411764705882
+     ]
+    },
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Post4",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2,
+     10,
+     2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       19,
+       5,
+       -26
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.16470588235294117,
+      0.2,
+      0.34509803921568627
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Lamp4",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.5,
+     1.5,
+     2.5
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       19,
+       10.75,
+       -26
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      1.0,
+      0.788235294117647,
+      0.23529411764705882
+     ]
+    },
+    "Material": "Neon",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "DummyBase1",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     4,
+     0.8,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -9,
+       0.9,
+       -53
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.16470588235294117,
+      0.2,
+      0.34509803921568627
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "DummyBody1",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.4,
+     5,
+     2.4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -9,
+       3.8,
+       -53
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.8941176470588236,
+      0.3411764705882353,
+      0.2980392156862745
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "DummyBand1",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.6,
+     0.8,
+     2.6
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -9,
+       4.3,
+       -53
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "DummyBase2",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     4,
+     0.8,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       0.9,
+       -53
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.16470588235294117,
+      0.2,
+      0.34509803921568627
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "DummyBody2",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.4,
+     5,
+     2.4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       3.8,
+       -53
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.8941176470588236,
+      0.3411764705882353,
+      0.2980392156862745
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "DummyBand2",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.6,
+     0.8,
+     2.6
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       4.3,
+       -53
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "DummyBase3",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     4,
+     0.8,
+     4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       9,
+       0.9,
+       -53
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.16470588235294117,
+      0.2,
+      0.34509803921568627
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "DummyBody3",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.4,
+     5,
+     2.4
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       9,
+       3.8,
+       -53
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.8941176470588236,
+      0.3411764705882353,
+      0.2980392156862745
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "DummyBand3",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2.6,
+     0.8,
+     2.6
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       9,
+       4.3,
+       -53
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "SignBoard",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     36,
+     7,
+     1
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       9,
+       -64
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.16470588235294117,
+      0.2,
+      0.34509803921568627
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": [
+    {
+     "name": "Sign",
+     "className": "SurfaceGui",
+     "properties": {
+      "Face": "Back",
+      "SizingMode": "PixelsPerStud",
+      "PixelsPerStud": 30
+     },
+     "children": [
+      {
+       "name": "Label",
+       "className": "TextLabel",
+       "properties": {
+        "Size": {
+         "UDim2": [
+          [
+           1,
+           0
+          ],
+          [
+           1,
+           0
+          ]
+         ]
+        },
+        "BackgroundTransparency": 1,
+        "Text": "ÁREA DE TREINO\nCliques valem x2",
+        "TextColor3": {
+         "Color3": [
+          1.0,
+          1.0,
+          1.0
+         ]
+        },
+        "TextScaled": true,
+        "FontFace": {
+         "Font": {
+          "family": "rbxasset://fonts/families/FredokaOne.json",
+          "weight": "Regular",
+          "style": "Normal"
+         }
+        }
+       },
+       "children": []
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "WallNorth",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     160,
+     3,
+     2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       1.5,
+       -79
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.5411764705882353,
+      0.35294117647058826,
+      0.23137254901960785
+     ]
+    },
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "BarrierNorth",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     160,
+     50,
+     2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       25,
+       -79
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "Transparency": 1,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "WallSouth",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     160,
+     3,
+     2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       1.5,
+       79
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.5411764705882353,
+      0.35294117647058826,
+      0.23137254901960785
+     ]
+    },
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "BarrierSouth",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     160,
+     50,
+     2
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       0,
+       25,
+       79
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "Transparency": 1,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "WallWest",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2,
+     3,
+     156
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -79,
+       1.5,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.5411764705882353,
+      0.35294117647058826,
+      0.23137254901960785
+     ]
+    },
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "BarrierWest",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2,
+     50,
+     156
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -79,
+       25,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "Transparency": 1,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "WallEast",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2,
+     3,
+     156
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       79,
+       1.5,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.5411764705882353,
+      0.35294117647058826,
+      0.23137254901960785
+     ]
+    },
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "BarrierEast",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     2,
+     50,
+     156
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       79,
+       25,
+       0
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "Material": "SmoothPlastic",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth",
+    "Transparency": 1,
+    "CanQuery": false,
+    "CastShadow": false
+   },
+   "children": []
+  },
+  {
+   "name": "Trunk1",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     3,
+     8,
+     3
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -55,
+       4,
+       40
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.47843137254901963,
+      0.3058823529411765,
+      0.19607843137254902
+     ]
+    },
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Leaves1",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     11,
+     8,
+     11
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -55,
+       11,
+       40
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.24313725490196078,
+      0.5803921568627451,
+      0.2784313725490196
+     ]
+    },
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "LeavesTop1",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     7,
+     5,
+     7
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -55,
+       16.5,
+       40
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.2980392156862745,
+      0.6666666666666666,
+      0.3333333333333333
+     ]
+    },
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Trunk2",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     3,
+     8,
+     3
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       55,
+       4,
+       45
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.47843137254901963,
+      0.3058823529411765,
+      0.19607843137254902
+     ]
+    },
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Leaves2",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     11,
+     8,
+     11
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       55,
+       11,
+       45
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.24313725490196078,
+      0.5803921568627451,
+      0.2784313725490196
+     ]
+    },
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "LeavesTop2",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     7,
+     5,
+     7
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       55,
+       16.5,
+       45
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.2980392156862745,
+      0.6666666666666666,
+      0.3333333333333333
+     ]
+    },
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Trunk3",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     3,
+     8,
+     3
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -60,
+       4,
+       -10
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.47843137254901963,
+      0.3058823529411765,
+      0.19607843137254902
+     ]
+    },
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Leaves3",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     11,
+     8,
+     11
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -60,
+       11,
+       -10
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.24313725490196078,
+      0.5803921568627451,
+      0.2784313725490196
+     ]
+    },
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "LeavesTop3",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     7,
+     5,
+     7
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -60,
+       16.5,
+       -10
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.2980392156862745,
+      0.6666666666666666,
+      0.3333333333333333
+     ]
+    },
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Trunk4",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     3,
+     8,
+     3
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       60,
+       4,
+       -5
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.47843137254901963,
+      0.3058823529411765,
+      0.19607843137254902
+     ]
+    },
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Leaves4",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     11,
+     8,
+     11
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       60,
+       11,
+       -5
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.24313725490196078,
+      0.5803921568627451,
+      0.2784313725490196
+     ]
+    },
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "LeavesTop4",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     7,
+     5,
+     7
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       60,
+       16.5,
+       -5
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.2980392156862745,
+      0.6666666666666666,
+      0.3333333333333333
+     ]
+    },
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Trunk5",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     3,
+     8,
+     3
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -50,
+       4,
+       -62
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.47843137254901963,
+      0.3058823529411765,
+      0.19607843137254902
+     ]
+    },
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Leaves5",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     11,
+     8,
+     11
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -50,
+       11,
+       -62
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.24313725490196078,
+      0.5803921568627451,
+      0.2784313725490196
+     ]
+    },
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "LeavesTop5",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     7,
+     5,
+     7
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       -50,
+       16.5,
+       -62
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.2980392156862745,
+      0.6666666666666666,
+      0.3333333333333333
+     ]
+    },
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Trunk6",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     3,
+     8,
+     3
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       52,
+       4,
+       -60
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.47843137254901963,
+      0.3058823529411765,
+      0.19607843137254902
+     ]
+    },
+    "Material": "Wood",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "Leaves6",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     11,
+     8,
+     11
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       52,
+       11,
+       -60
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.24313725490196078,
+      0.5803921568627451,
+      0.2784313725490196
+     ]
+    },
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  },
+  {
+   "name": "LeavesTop6",
+   "className": "Part",
+   "properties": {
+    "Anchored": true,
+    "Size": [
+     7,
+     5,
+     7
+    ],
+    "CFrame": {
+     "CFrame": {
+      "position": [
+       52,
+       16.5,
+       -60
+      ],
+      "orientation": [
+       [
+        1,
+        0,
+        0
+       ],
+       [
+        0,
+        1,
+        0
+       ],
+       [
+        0,
+        0,
+        1
+       ]
+      ]
+     }
+    },
+    "Color": {
+     "Color3": [
+      0.2980392156862745,
+      0.6666666666666666,
+      0.3333333333333333
+     ]
+    },
+    "Material": "Grass",
+    "TopSurface": "Smooth",
+    "BottomSurface": "Smooth"
+   },
+   "children": []
+  }
+ ]
+}
