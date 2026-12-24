@@ -1,0 +1,21 @@
+PASSOU chão sem buraco | 0 furos em 46610 pontos (1 por stud)
+PASSOU chão grosso (não atravessa) | mínimo 1.0 stud
+nós 74505 1 s
+PASSOU spawn > Treino só andando em até 10 s | 4.5 s
+PASSOU spawn > Loja só andando em até 10 s | 5.6 s
+PASSOU spawn > Rebirth só andando em até 10 s | 7.7 s
+PASSOU spawn > Ovos só andando em até 10 s | 5.1 s
+PASSOU spawn > Deserto só andando em até 10 s | 5.3 s
+PASSOU spawn > Neve só andando em até 10 s | 5.1 s
+PASSOU spawn > Vulcao só andando em até 10 s | 5.3 s
+PASSOU caminhos livres (faixa de 6 studs) | []
+PASSOU ninguém fica preso | 66972 posições alcançáveis, 0 sem volta []
+PASSOU só andando também dá pra circular | 65745 posições
+PASSOU portão Deserto fechado | 0 posições além, 0 frestas laterais
+PASSOU portão Neve fechado | 0 posições além, 0 frestas laterais
+PASSOU portão Vulcao fechado | 0 posições além, 0 frestas laterais
+PASSOU quem sai da borda cai livre até y -25 (ponto do resgate) | 0 batidas em 1440 quedas
+PASSOU sem faces coladas piscando | [(('Portoes/PortaoNeve/IlhaNeve', 'Penhasco', 'Penhasco', 'IlhaNeve'), 1)]
+PASSOU peso de celular | 6846 peças, ~118 mil triângulos, 2697 com sombra, 0 malhas/texturas baixadas
+PASSOU 4 pontos de nascer com espaço
+RESULTADO TUDO PASSOU 2 s
