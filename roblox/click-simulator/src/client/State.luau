@@ -13,6 +13,11 @@ function State.number(name: string): number
 	return (State.player:GetAttribute(name) :: number?) or 0
 end
 
+-- Multiplicador passageiro (evento ou poder do Admin).
+function State.boost(): number
+	return math.max(State.number("Boost"), 1)
+end
+
 function State.setting(key: string): boolean
 	return State.player:GetAttribute("Setting" .. key) ~= false
 end

@@ -4,15 +4,25 @@
     "$className": "DataModel",
     "Workspace": {
       "$properties": { "StreamingEnabled": false, "Gravity": 196.2 },
-      "Map": { "$path": "src/map/Map.model.json" }
+      "Map": { "$path": "src/map/Map.rbxmx" }
     },
     "Lighting": {
       "$properties": {
-        "Ambient": [0.55, 0.55, 0.6],
-        "OutdoorAmbient": [0.55, 0.55, 0.6],
-        "Brightness": 2.5,
-        "ClockTime": 14,
+        "Ambient": [0.5, 0.52, 0.6],
+        "OutdoorAmbient": [0.58, 0.62, 0.72],
+        "Brightness": 2.6,
+        "ClockTime": 14.5,
+        "GeographicLatitude": 25,
+        "EnvironmentDiffuseScale": 0.4,
         "GlobalShadows": true
+      },
+      "Atmosphere": {
+        "$className": "Atmosphere",
+        "$properties": { "Density": 0.22, "Offset": 0.1, "Color": [0.78, 0.88, 0.96], "Decay": [0.55, 0.7, 0.85], "Haze": 0.6, "Glare": 0 }
+      },
+      "Bloom": {
+        "$className": "BloomEffect",
+        "$properties": { "Intensity": 0.35, "Size": 24, "Threshold": 1.6 }
       }
     },
     "ReplicatedStorage": {
@@ -22,9 +32,13 @@
         "Click": { "$className": "RemoteEvent" },
         "BuyUpgrade": { "$className": "RemoteEvent" },
         "Rebirth": { "$className": "RemoteEvent" },
-        "SetSetting": { "$className": "RemoteEvent" }
+        "SetSetting": { "$className": "RemoteEvent" },
+        "Admin": { "$className": "RemoteEvent" },
+        "Notice": { "$className": "RemoteEvent" }
       }
     },
+    "Players": { "$properties": { "BanningEnabled": true } },
+    "ServerStorage": { "Admin": { "$path": "src/admin/Admin.rbxmx" } },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
     "StarterGui": {
       "$properties": { "ScreenOrientation": "LandscapeSensor" },

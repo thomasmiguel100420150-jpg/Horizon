@@ -7,7 +7,9 @@ local Workspace = game:GetService("Workspace")
 local Config = require(ReplicatedStorage.Shared.Config)
 local Economy = require(ReplicatedStorage.Shared.Core.Economy)
 local RateLimiter = require(ReplicatedStorage.Shared.Core.RateLimiter)
+local Admin = require(script.Parent.Admin)
 local DataService = require(script.Parent.DataService)
+local PlayerService = require(script.Parent.PlayerService)
 
 local Remotes = ReplicatedStorage.Remotes
 local trainingZone = Workspace.Map.TrainingZone :: BasePart
@@ -15,41 +17,15 @@ local trainingZone = Workspace.Map.TrainingZone :: BasePart
 type Limits = { click: RateLimiter.Limiter, menu: RateLimiter.Limiter }
 local limits: { [Player]: Limits } = {}
 
+-- A área de treino é um círculo.
 local function isInTraining(player: Player): boolean
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not root or not root:IsA("BasePart") then
+	local root = PlayerService.root(player)
+	if not root then
 		return false
 	end
-	local offset = trainingZone.CFrame:PointToObjectSpace(root.Position)
-	local half = trainingZone.Size / 2
-	return math.abs(offset.X) <= half.X and math.abs(offset.Y) <= half.Y and math.abs(offset.Z) <= half.Z
-end
-
-local function applySpeed(player: Player)
-	local session = DataService.get(player)
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if session and humanoid then
-		humanoid.WalkSpeed = Economy.walkSpeed(session.profile.levels.Speed)
-	end
-end
-
--- Atributos do Player replicam sozinhos; o cliente lê daqui e nunca escreve de volta.
-local function publish(player: Player, profile: Economy.Profile)
-	player:SetAttribute("Coins", profile.coins)
-	player:SetAttribute("Rebirths", profile.rebirths)
-	for id, level in profile.levels do
-		player:SetAttribute("Level" .. id, level)
-	end
-	for key, value in profile.settings do
-		player:SetAttribute("Setting" .. key, value)
-	end
-	local stats = player:FindFirstChild("leaderstats")
-	if stats then
-		(stats:FindFirstChild("Moedas") :: IntValue).Value = profile.coins;
-		(stats:FindFirstChild("Rebirths") :: IntValue).Value = profile.rebirths
-	end
+	local offset = root.Position - trainingZone.Position
+	local radius = trainingZone.Size.X / 2
+	return offset.X ^ 2 + offset.Z ^ 2 <= radius ^ 2 and math.abs(offset.Y) <= trainingZone.Size.Y / 2
 end
 
 local function createLeaderstats(player: Player)
@@ -64,14 +40,15 @@ local function createLeaderstats(player: Player)
 end
 
 local function onCharacter(player: Player, character: Model)
-	-- O personagem nasce de novo com a velocidade padrão, então reaplica a cada respawn.
-	if character:WaitForChild("Humanoid", 10) and player.Character == character then
-		applySpeed(player)
+	-- O personagem nasce de novo com a velocidade padrão, então reaplica tudo a cada respawn.
+	local ready = character:WaitForChild("HumanoidRootPart", 10) and character:WaitForChild("Humanoid", 10)
+	if ready and player.Character == character then
+		PlayerService.watchCharacter(player, character)
 	end
 end
 
 local function onPlayer(player: Player)
-	if limits[player] then
+	if limits[player] or not Admin.mayJoin(player) then
 		return
 	end
 	limits[player] = {
@@ -87,9 +64,10 @@ local function onPlayer(player: Player)
 		return
 	end
 	createLeaderstats(player)
-	publish(player, session.profile)
-	applySpeed(player) -- o personagem pode ter nascido antes do load terminar
+	PlayerService.publish(player, session.profile)
+	PlayerService.applySpeed(player) -- o personagem pode ter nascido antes do load terminar
 	player:SetAttribute("Loaded", true)
+	Admin.setup(player)
 end
 
 Remotes.Click.OnServerEvent:Connect(function(player: Player)
@@ -98,8 +76,9 @@ Remotes.Click.OnServerEvent:Connect(function(player: Player)
 		return
 	end
 	local profile = session.profile
-	Economy.addCoins(profile, Economy.coinsPerClick(profile.levels.Click, profile.rebirths, isInTraining(player)))
-	publish(player, profile)
+	local coins = Economy.coinsPerClick(profile.levels.Click, profile.rebirths, isInTraining(player))
+	Economy.addCoins(profile, coins * PlayerService.boost(player))
+	PlayerService.publish(player, profile)
 end)
 
 Remotes.BuyUpgrade.OnServerEvent:Connect(function(player: Player, id: unknown)
@@ -108,8 +87,8 @@ Remotes.BuyUpgrade.OnServerEvent:Connect(function(player: Player, id: unknown)
 		return
 	end
 	if type(id) == "string" and Economy.buy(session.profile, id) then
-		publish(player, session.profile)
-		applySpeed(player)
+		PlayerService.publish(player, session.profile)
+		PlayerService.applySpeed(player)
 	end
 end)
 
@@ -119,8 +98,8 @@ Remotes.Rebirth.OnServerEvent:Connect(function(player: Player)
 		return
 	end
 	if Economy.rebirth(session.profile) then
-		publish(player, session.profile)
-		applySpeed(player)
+		PlayerService.publish(player, session.profile)
+		PlayerService.applySpeed(player)
 	end
 end)
 
@@ -130,11 +109,12 @@ Remotes.SetSetting.OnServerEvent:Connect(function(player: Player, key: unknown, 
 		return
 	end
 	if type(key) == "string" and type(value) == "boolean" and Economy.setSetting(session.profile, key, value) then
-		publish(player, session.profile)
+		PlayerService.publish(player, session.profile)
 	end
 end)
 
 DataService.start()
+Admin.start()
 Players.PlayerAdded:Connect(onPlayer)
 Players.PlayerRemoving:Connect(function(player)
 	limits[player] = nil
@@ -151,8 +131,8 @@ task.spawn(function()
 			local profile = session.profile
 			local income = Economy.autoPerSecond(profile.levels.Click, profile.levels.Auto, profile.rebirths)
 			if income > 0 then
-				Economy.addCoins(profile, income)
-				publish(player, profile)
+				Economy.addCoins(profile, income * PlayerService.boost(player))
+				PlayerService.publish(player, profile)
 			end
 		end
 	end

@@ -15,7 +15,7 @@ return function(K, I)
 		return frame
 	end
 
-	local top = holder("Top", 420, 182)
+	local top = holder("Top", 420, 222)
 	local bar = K.panel(top, "CoinBar", UDim2.fromOffset(20, 6), Vector2.new(380, 88), K.C.body, 3, 0.9)
 	K.icon(bar, I.Coins, 78, UDim2.fromOffset(50, 44), 6, -8).Name = "Icon"
 	M.text(bar, "...", 42, {
@@ -49,10 +49,14 @@ return function(K, I)
 	K.grad(fill, K.cs("E8B8FF", "B26CF0", "7A2FC8"))
 	M.text(goal, "Rebirth 0%", 18, { name = "Label", z = 7, w = 1.5 })
 
-	local warning = K.button(top, "SaveWarning", UDim2.fromOffset(0, 144), Vector2.new(420, 34), K.C.close, "", 16, 5)
+	local warning = K.button(top, "SaveWarning", UDim2.fromOffset(0, 184), Vector2.new(420, 34), K.C.close, "", 16, 5)
 	warning.Studs:Destroy()
 	warning.Active = false
 	warning.Visible = false
+
+	local event = K.button(top, "EventTag", UDim2.fromOffset(50, 142), Vector2.new(320, 36), K.C.gold, "", 20, 5)
+	event.Active = false
+	event.Visible = false
 
 	local bottom = holder("Bottom", 340, 200)
 	local button = K.button(
@@ -138,12 +142,37 @@ return function(K, I)
 		M.text(badge, "!", 22, { name = "Label", z = 31, w = 1.5 })
 	end
 
+	-- Escondido: só aparece para quem recebeu a tela do Admin do servidor.
+	local side = holder("Side", 112, 112)
+	local admin = K.button(
+		side,
+		"OpenAdmin",
+		UDim2.fromOffset(4, 4),
+		Vector2.new(104, 104),
+		K.cs("FF9AB8", "FF4F7E", "C81E4E"),
+		nil,
+		nil,
+		2
+	)
+	admin.Base:Destroy()
+	K.icon(admin, I.Gear, 94, UDim2.new(0.5, 0, 0, 46), 6, -6).Name = "Icon"
+	M.text(admin, "ADMIN", 23, {
+		name = "Label",
+		pos = UDim2.new(0.5, 0, 1, -18),
+		size = UDim2.new(1, 0, 0, 30),
+		anchor = Vector2.new(0.5, 0.5),
+		z = 9,
+	})
+	M.hudStuds(admin)
+	side.Visible = false
+
 	K.finish(gui)
 	-- K.finish centraliza as âncoras; os blocos precisam ficar presos na borda da tela.
 	for name, place in
 		{
 			Top = { Vector2.new(0.5, 0), UDim2.fromScale(0.5, 0) },
 			Bottom = { Vector2.new(0.5, 1), UDim2.new(0.5, 0, 1, -4) },
+			Side = { Vector2.new(0, 0.5), UDim2.new(0, 10, 0.5, -26) },
 			Rail = { Vector2.new(1, 0.5), UDim2.new(1, -10, 0.5, -26) },
 		}
 	do

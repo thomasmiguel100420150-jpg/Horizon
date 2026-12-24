@@ -38,6 +38,21 @@ return {
 	-- Ajustes do jogador e o valor inicial de cada um. Salvos junto com o progresso.
 	Settings = { Sound = true, Effects = true, Motion = true } :: { [string]: boolean },
 
+	Gravity = 196.2,
+	DayClock = 14.5,
+
+	-- O dono do jogo (ou do grupo) já é admin sozinho.
+	Admin = {
+		ExtraUserIds = {} :: { number }, -- ids de outras pessoas em quem você confia
+		PowerBoost = 10,
+		SpeedBoost = 3,
+		FlySpeed = 70,
+		EventSeconds = 300,
+		MoonGravity = 45,
+		MaxMessage = 120,
+		MaxRows = 60, -- jogadores que cabem na lista
+	},
+
 	MaxCoins = 1e15, -- abaixo de 2^53, onde os números ainda são exatos
 
 	Data = {

@@ -1,6 +1,12 @@
 --!strict
 -- Só mostra o estado e avisa intenções. Nada aqui vale moeda.
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
 local State = require(script.State)
+local Admin = require(script.Admin)
+local Fly = require(script.Fly)
+local Notice = require(script.Notice)
+local World = require(script.World)
 local Hud = require(script.Hud)
 local Shop = require(script.Shop)
 local Rebirth = require(script.Rebirth)
@@ -26,6 +32,26 @@ local renders = {
 	Rebirth.start(screens.Rebirth),
 	Hud.start(playerGui:WaitForChild("Hud"), playerGui, open),
 }
+World.start(playerGui, open)
+Fly.start()
+local notice = playerGui:WaitForChild("Notice")
+ReplicatedStorage.Remotes.Notice.OnClientEvent:Connect(function(text: string)
+	Notice.show(notice, text)
+end)
+
+-- O servidor só entrega esta tela para o admin, e depois de o jogador carregar.
+local function onScreen(gui: Instance)
+	if gui.Name == "Admin" and gui:IsA("ScreenGui") and not screens.Admin then
+		screens.Admin = gui
+		Admin.start(gui)
+		playerGui:WaitForChild("Hud"):WaitForChild("Side").Visible = true
+	end
+end
+playerGui.ChildAdded:Connect(onScreen)
+local early = playerGui:FindFirstChild("Admin")
+if early then
+	onScreen(early)
+end
 
 local function render()
 	if State.loaded() then

@@ -19,13 +19,13 @@ local SAVE_WARNINGS: { [string]: string } = {
 local Hud = {}
 
 function Hud.start(gui: any, playerGui: Instance, open: (string) -> ())
-	local top, bottom, rail = gui.Top, gui.Bottom, gui.Rail
+	local top, bottom, rail, side = gui.Top, gui.Bottom, gui.Rail, gui.Side
 	local camera = Workspace.CurrentCamera :: Camera
 	Motion.grade(gui)
 
 	local function fit()
 		local scale = math.clamp(camera.ViewportSize.Y / 800, 0.55, 1.4)
-		for _, block in { top, bottom, rail } do
+		for _, block in { top, bottom, rail, side } do
 			block.Fit.Scale = scale
 		end
 	end
@@ -40,8 +40,14 @@ function Hud.start(gui: any, playerGui: Instance, open: (string) -> ())
 		gui.Enabled = not menuOpen()
 	end)
 
-	for _, name in { "Shop", "Rebirth", "Settings" } do
-		Motion.press(rail["Open" .. name], function()
+	local shortcuts: { [string]: any } = {
+		Shop = rail.OpenShop,
+		Rebirth = rail.OpenRebirth,
+		Settings = rail.OpenSettings,
+		Admin = side.OpenAdmin,
+	}
+	for name, button in shortcuts do
+		Motion.press(button, function()
 			play("Menu")
 			open(name)
 		end, 1.08)
@@ -84,7 +90,10 @@ function Hud.start(gui: any, playerGui: Instance, open: (string) -> ())
 		end
 		ReplicatedStorage.Remotes.Click:FireServer()
 		play("Click")
-		showGain(Economy.coinsPerClick(State.number("LevelClick"), State.number("Rebirths"), State.inTraining()))
+		showGain(
+			Economy.coinsPerClick(State.number("LevelClick"), State.number("Rebirths"), State.inTraining())
+				* State.boost()
+		)
 	end
 
 	Motion.press(bottom.ClickButton, click, 1.04)
@@ -99,12 +108,27 @@ function Hud.start(gui: any, playerGui: Instance, open: (string) -> ())
 		end
 	end)
 
+	-- Evento do servidor, com contagem regressiva.
+	task.spawn(function()
+		while true do
+			local name = Workspace:GetAttribute("EventName") :: string?
+			top.EventTag.Visible = name ~= nil
+			if name then
+				local left = ((Workspace:GetAttribute("EventEnds") :: number?) or 0) - Workspace:GetServerTimeNow()
+				left = math.max(0, math.ceil(left))
+				top.EventTag.Label.Text = string.format("%s   %d:%02d", name, left // 60, left % 60)
+			end
+			task.wait(0.5)
+		end
+	end)
+
 	return function()
 		local coins, rebirths = State.number("Coins"), State.number("Rebirths")
 		local clickLevel, inTraining = State.number("LevelClick"), State.inTraining()
 		top.CoinBar.Coins.Text = Economy.format(coins)
-		top.CoinBar.Rate.Text = `+{Economy.format(Economy.coinsPerClick(clickLevel, rebirths, inTraining))} por clique`
-			.. `   +{Economy.format(Economy.autoPerSecond(clickLevel, State.number("LevelAuto"), rebirths))}/s`
+		local perClick = Economy.coinsPerClick(clickLevel, rebirths, inTraining) * State.boost()
+		local perSecond = Economy.autoPerSecond(clickLevel, State.number("LevelAuto"), rebirths) * State.boost()
+		top.CoinBar.Rate.Text = `+{Economy.format(perClick)} por clique   +{Economy.format(perSecond)}/s`
 
 		local ratio = State.rebirthGoal()
 		State.fill(top.Goal, ratio)

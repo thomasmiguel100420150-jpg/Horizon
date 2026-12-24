@@ -47,9 +47,12 @@ end
 
 local kit, icons = env.require("ScreenKit"), load("tools/ui/Icons.luau")
 fs.writeDir("src/gui")
-for _, name in { "Hud", "Shop", "Rebirth", "Settings" } do
+fs.writeDir("src/admin")
+-- A tela do Admin fica no ServerStorage: o servidor só entrega para quem pode usar.
+local folders = { Hud = "gui", Shop = "gui", Rebirth = "gui", Settings = "gui", Notice = "gui", Admin = "admin" }
+for name, folder in folders do
 	local gui = load(`tools/ui/{name}.luau`)(kit, icons)
-	fs.writeFile(`src/gui/{name}.rbxmx`, roblox.serializeModel({ gui }, true))
+	fs.writeFile(`src/{folder}/{name}.rbxmx`, roblox.serializeModel({ gui }, true))
 	print("ok", name, #gui:GetDescendants())
 end
 assert(warnings == 0, "o construtor avisou de elementos fora do centro")

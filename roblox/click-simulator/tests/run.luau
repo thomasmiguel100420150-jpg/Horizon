@@ -23,7 +23,7 @@ local function eq(got, want, what)
 	end
 end
 
-local TRAINING = Sim.Vector3.new(0, 3, -45)
+local TRAINING = Sim.Vector3.new(-108, 3, -58)
 local KEY = "Player_7"
 
 local function started(cloud, options)
@@ -381,6 +381,7 @@ local function client(record, options)
 	local gui = sv.startClient(p)
 	eq(gui.Hud.Top.CoinBar.Coins.Text, "...")
 	sv.s.advance(0.5)
+	noErrors(sv)
 	return sv, p, gui
 end
 -- Depois de aberta, a janela vive num SurfaceGui.
@@ -478,13 +479,291 @@ end)
 
 test("nenhuma tela some quando o jogador morre", function()
 	local screens = started().services.StarterGui:GetChildren()
-	eq(#screens, 4)
+	eq(#screens, 5)
 	for _, screen in screens do
 		eq(screen.ResetOnSpawn, false, screen.Name)
 	end
 end)
 
+print("-- admin")
+
+-- Dono (id 7) e um jogador comum (id 8) no mesmo servidor.
+local function adminServer(options)
+	options = options or {}
+	options.creator = options.creator or 7
+	local cloud = cloudWith(save(100, 0))
+	cloud.data.Player_8 = save(50, 0)
+	local sv = started(cloud, options)
+	local owner, other = sv.join(7), sv.join(8)
+	sv.s.advance(1)
+	return sv, owner, other
+end
+
+test("só o dono recebe a tela, e pedido forjado de outro jogador não faz nada", function()
+	local sv, owner, other = adminServer()
+	assert(owner.PlayerGui:FindFirstChild("Admin"), "dono sem painel")
+	eq(other.PlayerGui:FindFirstChild("Admin"), nil, "painel vazou")
+	for _, action in
+		{ "Coins", "Rebirth", "MaxUpgrades", "Fly", "Speed", "Power", "Freeze", "Hide", "Bring", "Kick", "Ban" }
+	do
+		sv.fire("Admin", other, action, 8, 1000)
+		sv.fire("Admin", other, action, 7, 1000)
+	end
+	for _, action in { "Announce", "Lock", "Night", "Moon", "CloseServer", "Coins10", "Gift", "Unban", "SaveAll" } do
+		sv.fire("Admin", other, action, 8, "1")
+	end
+	sv.s.advance(1)
+	for player, coins in { [owner] = 100, [other] = 50 } do
+		eq(player:GetAttribute("Coins"), coins)
+		eq(player:GetAttribute("Rebirths"), 0)
+		eq(player:GetAttribute("LevelClick"), 0)
+		eq(player:GetAttribute("AdminFly"), nil)
+		eq(player:GetAttribute("Kicked"), nil)
+	end
+	for _, name in { "Locked", "Night", "Moon" } do
+		eq(sv.services.Workspace:GetAttribute(name), nil, name)
+	end
+	noErrors(sv)
+end)
+
+test("quem é admin: dono do grupo sim, membro não, ninguém por acaso no Studio publicado", function()
+	local group = started(nil, { creator = 999, groupOwner = 8 })
+	local member, boss = group.join(7), group.join(8)
+	group.s.advance(1)
+	eq(member.PlayerGui:FindFirstChild("Admin"), nil)
+	assert(boss.PlayerGui:FindFirstChild("Admin"))
+	local draft = started(nil, { studio = true })
+	local me = draft.join(7)
+	draft.s.advance(1)
+	assert(me.PlayerGui:FindFirstChild("Admin"), "lugar nunca publicado, no Studio")
+	local published = started(nil, { studio = true, creator = 1 })
+	local guest = published.join(7)
+	published.s.advance(1)
+	eq(guest.PlayerGui:FindFirstChild("Admin"), nil)
+	noErrors(group)
+end)
+
+test("dar moedas, rebirth e upgrades cai no save do jogador; valor ruim é recusado", function()
+	local sv, owner, other = adminServer()
+	for _, bad in { -5, 0 / 0, 0, "1000", {}, true } do
+		sv.fire("Admin", owner, "Coins", 8, bad)
+	end
+	sv.s.advance(1.1)
+	eq(other:GetAttribute("Coins"), 50)
+	sv.fire("Admin", owner, "Coins", 8, 1000)
+	sv.fire("Admin", owner, "Rebirth", 8)
+	sv.fire("Admin", owner, "MaxUpgrades", 8)
+	sv.fire("Admin", owner, "Coins", 12345, 5)
+	sv.fire("Admin", owner, "Nope", 8)
+	sv.fire("Admin", owner, { "Coins" }, 8)
+	eq(other:GetAttribute("Coins"), 1050)
+	eq(other:GetAttribute("LevelSpeed"), 10)
+	sv.leave(other)
+	sv.s.advance(1)
+	eq(sv.cloud.data.Player_8.data.rebirths, 1)
+	eq(sv.cloud.data.Player_8.data.levels.Click, 100)
+	sv.fire("Admin", owner, "Coins", 7, math.huge)
+	eq(owner:GetAttribute("Coins"), 1e15, "teto")
+	noErrors(sv)
+end)
+
+test("velocidade, congelar e invisível continuam depois de morrer e desligam limpo", function()
+	local sv, owner, other = adminServer()
+	sv.spawnCharacter(other)
+	for _, action in { "Speed", "Freeze", "Hide" } do
+		sv.fire("Admin", owner, action, 8)
+	end
+	local humanoid, root = sv.spawnCharacter(other)
+	eq(humanoid.WalkSpeed, 48)
+	eq(root.Anchored, true)
+	eq(root.Transparency, 1)
+	for _, action in { "Speed", "Freeze", "Hide" } do
+		sv.fire("Admin", owner, action, 8)
+	end
+	eq(humanoid.WalkSpeed, 16)
+	eq(root.Anchored, false)
+	eq(root.Transparency, 0)
+	sv.fire("Admin", owner, "Power", 8)
+	sv.fire("Click", other)
+	eq(other:GetAttribute("Coins"), 60, "clique x10")
+	noErrors(sv)
+end)
+
+test("trazer e ir até", function()
+	local sv, owner, other = adminServer()
+	sv.spawnCharacter(owner, Sim.Vector3.new(10, 3, 0))
+	local _, root = sv.spawnCharacter(other, Sim.Vector3.new(90, 3, 0))
+	sv.fire("Admin", owner, "Bring", 8)
+	assert((root.Position - Sim.Vector3.new(10, 3, 0)).Magnitude < 6)
+	root._props.CFrame = root.CFrame + Sim.Vector3.new(-100, 0, 0)
+	sv.fire("Admin", owner, "Goto", 8)
+	local mine = owner.Character.HumanoidRootPart
+	assert((mine.Position - root.CFrame.Position).Magnitude < 6)
+	noErrors(sv)
+end)
+
+test("expulsar salva antes de sair; banir e desbanir; admin não se expulsa", function()
+	local sv, owner, other = adminServer()
+	sv.fire("Admin", owner, "Kick", 7)
+	sv.fire("Admin", owner, "Ban", 7)
+	eq(owner:GetAttribute("Kicked"), nil)
+	sv.fire("Click", other)
+	sv.fire("Admin", owner, "Kick", 8)
+	assert(other:GetAttribute("Kicked"))
+	sv.s.advance(1)
+	eq(sv.cloud.data.Player_8.data.coins, 51)
+	eq(sv.cloud.data.Player_8.lock, nil, "trava")
+	sv.join(8)
+	sv.s.advance(1)
+	sv.fire("Admin", owner, "Ban", 8)
+	eq(sv.banned[8], true)
+	sv.fire("Admin", owner, "Unban", nil, "Player8")
+	eq(sv.banned[8], nil)
+	noErrors(sv)
+end)
+
+test("eventos multiplicam as moedas de todos e acabam sozinhos em 5 min", function()
+	local sv, owner, other = adminServer()
+	sv.fire("Admin", owner, "Coins5")
+	sv.s.advance(100)
+	sv.fire("Admin", owner, "Coins2") -- troca: o fim do primeiro não pode derrubar o segundo
+	sv.fire("Click", other)
+	eq(other:GetAttribute("Coins"), 52)
+	sv.s.advance(250)
+	eq(sv.services.Workspace:GetAttribute("EventCoins"), 2)
+	sv.s.advance(60)
+	eq(sv.services.Workspace:GetAttribute("EventName"), nil)
+	sv.fire("Click", other)
+	eq(other:GetAttribute("Coins"), 53)
+	sv.fire("Admin", owner, "Gift", nil, 500)
+	eq(other:GetAttribute("Coins"), 553)
+	eq(owner:GetAttribute("Coins"), 600)
+	noErrors(sv)
+end)
+
+test("servidor: trancar barra só quem não é admin, salvar todos e fechar", function()
+	local sv, owner = adminServer()
+	sv.fire("Admin", owner, "Lock")
+	local late = sv.join(9)
+	assert(late:GetAttribute("Kicked"))
+	sv.leave(owner)
+	sv.s.advance(1)
+	owner = sv.join(7)
+	sv.s.advance(1)
+	eq(owner:GetAttribute("Loaded"), true)
+	sv.fire("Click", owner)
+	sv.fire("Admin", owner, "SaveAll")
+	sv.s.advance(1)
+	eq(sv.cloud.data[KEY].data.coins, 101)
+	sv.fire("Admin", owner, "CloseServer")
+	sv.s.advance(1)
+	eq(#sv.services.Players:GetPlayers(), 0)
+	eq(sv.cloud.data[KEY].lock, nil, "trava")
+	noErrors(sv)
+end)
+
+test("anúncio passa pelo filtro, chega no outro servidor e não repete no primeiro", function()
+	local bus = {}
+	local sv, owner = adminServer({ bus = bus })
+	local far = started(nil, { bus = bus })
+	local shown = 0
+	sv.services.ReplicatedStorage.Remotes.Notice.OnClientEvent:Connect(function()
+		shown += 1
+	end)
+	sv.fire("Admin", owner, "Announce", nil, "  oi   palavrão ")
+	eq(shown, 1)
+	eq(sv.services.ReplicatedStorage.Remotes.Notice.last, "oi ########")
+	eq(far.services.ReplicatedStorage.Remotes.Notice.last, "oi ########")
+	for _, bad in { "", "   ", ("a"):rep(121), 5, "\xff" } do
+		sv.fire("Admin", owner, "Announce", nil, bad)
+	end
+	eq(shown, 1)
+	noErrors(sv)
+end)
+
+test("painel de verdade: abre, escolhe jogador, dá moedas, pede confirmação para expulsar", function()
+	local sv, owner, other = adminServer()
+	local gui = sv.startClient(owner)
+	sv.s.advance(0.5)
+	eq(gui.Hud.Side.Visible, true)
+	gui.Hud.Side.OpenAdmin.Activated:Fire()
+	sv.s.advance(1)
+	local pop = windowOf(gui, "Admin").Pop
+	local page = pop.PlayersPage
+	eq(page.Banner.Title.Text, "Player7")
+	page.List.Scroll.Row2.Activated:Fire()
+	sv.s.advance(0.6)
+	eq(page.Banner.Title.Text, "Player8")
+	page.Banner.Amount.Box.Text = "2,5k"
+	page.DoCoins.Activated:Fire()
+	sv.s.advance(0.1)
+	eq(other:GetAttribute("Coins"), 2550)
+	eq(pop.Status.Text, "Player8 ganhou 2.5K moedas.")
+	page.DoFly.Activated:Fire()
+	sv.s.advance(0.1)
+	eq(other:GetAttribute("AdminFly"), true)
+	eq(page.DoFly.On.Visible, true)
+	page.DoKick.Activated:Fire()
+	sv.s.advance(0.1)
+	eq(other:GetAttribute("Kicked"), nil, "um toque só não expulsa")
+	page.DoKick.Activated:Fire()
+	sv.s.advance(1)
+	assert(other:GetAttribute("Kicked"))
+	pop.TabEvents.Activated:Fire()
+	eq(pop.EventsPage.Visible, true)
+	eq(page.Visible, false)
+	pop.EventsPage.DoCoins2.Activated:Fire()
+	sv.s.advance(3)
+	eq(gui.Hud.Top.EventTag.Visible, true)
+	eq(gui.Hud.Top.EventTag.Label.Text:match("^MOEDAS x2   4:5%d$") ~= nil, true)
+	noErrors(sv)
+end)
+
+print("-- mapa")
+
+test("mapa: zonas certas, spawns livres e portal alto", function()
+	local map = started().services.Workspace.Map
+	eq(map.TrainingZone.Position.X, -108)
+	local spawns = 0
+	for _, item in map:GetChildren() do
+		if item.ClassName == "SpawnLocation" then
+			spawns += 1
+			eq(item.Anchored, true)
+			eq(item.Neutral, true)
+		end
+	end
+	eq(spawns, 4)
+	assert(#map.Coins:GetChildren() > 0)
+end)
+
+test("entrar na loja do mapa abre a janela uma vez só", function()
+	local sv, p, gui = client(save(0, 0))
+	local zone = sv.services.Workspace.Map.ShopZone
+	local _, root = sv.spawnCharacter(p, zone.Position)
+	sv.s.advance(1.5)
+	local win = windowOf(gui, "Shop")
+	eq(win.Visible, true)
+	win.Pop.Close.Activated:Fire()
+	sv.s.advance(2)
+	eq(win.Visible, false, "não pode reabrir sozinha")
+	root._props.Position = Sim.Vector3.new(0, 3, 30)
+	sv.s.advance(1)
+	root._props.Position = zone.Position
+	sv.s.advance(1.5)
+	eq(win.Visible, true)
+	noErrors(sv)
+end)
+
 print("-- números")
+
+test("ler quantia digitada", function()
+	for text, want in { ["500"] = 500, ["10K"] = 10000, ["2,5m"] = 2.5e6, [" 1 b "] = 1e9, ["1qa"] = 1e15 } do
+		eq(Balance.economy.parse(text), want, text)
+	end
+	for _, text in { "", "abc", "10x", "-5", "1e9", "1.2.3" } do
+		eq(Balance.economy.parse(text), nil, text)
+	end
+end)
 
 test("formatação", function()
 	for value, want in

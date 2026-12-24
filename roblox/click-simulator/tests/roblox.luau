@@ -108,6 +108,7 @@ local SIGNALS = {
 	MouseButton1Down = true,
 	MouseButton1Up = true,
 	RenderStepped = true,
+	ChildAdded = true,
 }
 local methods = {}
 
@@ -126,6 +127,8 @@ local function wrap(s, real)
 				return nil -- jogador ainda sem personagem
 			elseif key == "AbsolutePosition" or key == "AbsoluteSize" then
 				return roblox.Vector2.new(100, 100) -- não há layout aqui
+			elseif key == "Position" and real:IsA("BasePart") then
+				return self.CFrame.Position -- no arquivo só existe o CFrame
 			elseif SIGNALS[key] then
 				self._signals[key] = self._signals[key] or newSignal(s)
 				return self._signals[key]
@@ -145,6 +148,9 @@ local function wrap(s, real)
 				rawset(self, "_parent", value or false)
 				if value then
 					table.insert(value._children, self)
+					if value._signals.ChildAdded then
+						value._signals.ChildAdded:Fire(self)
+					end
 				end
 			else
 				if type(value) ~= "table" then
@@ -228,10 +234,18 @@ function methods.Play(self)
 end
 function methods.Clone(self)
 	local copy = wrap(self._s, self._real:Clone())
+	for key, value in self._props do
+		copy._props[key] = value
+	end
+	copy._attrs = table.clone(self._attrs)
 	for _, child in self._children do
 		child:Clone().Parent = copy
 	end
 	return copy
+end
+function methods.PivotTo(self, cframe)
+	self.HumanoidRootPart._props.Position = cframe.Position
+	self.HumanoidRootPart._props.CFrame = cframe
 end
 function methods.Destroy(self)
 	self.Parent = nil
@@ -239,8 +253,13 @@ end
 
 local function convert(s, real)
 	local node = wrap(s, real)
+	for name, value in real:GetAttributes() do
+		node._attrs[name] = value
+	end
 	for _, child in real:GetChildren() do
-		convert(s, child).Parent = node
+		if child.Name ~= "Decor" then -- 4 mil peças que nenhum script olha
+			convert(s, child).Parent = node
+		end
 	end
 	return node
 end
@@ -281,6 +300,32 @@ function Sim.newServer(cloud, options)
 	local Players = services.Players
 	server.services = services
 	methods.GetPlayers = methods.GetChildren
+	Players._props.GetPlayerByUserId = function(_, id)
+		for _, player in Players:GetChildren() do
+			if player.UserId == id then
+				return player
+			end
+		end
+		return nil
+	end
+	-- Ban de verdade só existe em jogo publicado: no Studio a chamada dá erro.
+	server.banned = {}
+	Players._props.BanAsync = function(_, config)
+		assert(not options.studio, "BanAsync não funciona no Studio")
+		for _, id in config.UserIds do
+			server.banned[id] = true
+			server.leave(Players:GetPlayerByUserId(id))
+		end
+	end
+	Players._props.UnbanAsync = function(_, config)
+		assert(not options.studio, "UnbanAsync não funciona no Studio")
+		for _, id in config.UserIds do
+			server.banned[id] = nil
+		end
+	end
+	Players._props.GetUserIdFromNameAsync = function(_, name)
+		return tonumber(name:match("^Player(%d+)$")) or error("usuário não existe")
+	end
 
 	local guid = 0
 	services.HttpService = {
@@ -325,7 +370,40 @@ function Sim.newServer(cloud, options)
 		end,
 	}
 
+	services.TextService = {
+		FilterStringAsync = function(_, text)
+			return {
+				GetNonChatStringForBroadcastAsync = function()
+					return (text:gsub("palavrão", "########"))
+				end,
+			}
+		end,
+	}
+	services.GroupService = {
+		GetGroupInfoAsync = function()
+			return { Owner = { Id = options.groupOwner } }
+		end,
+	}
+	-- Um "tópico" pode ser dividido entre dois servidores do teste.
+	local bus = options.bus or {}
+	services.MessagingService = {
+		SubscribeAsync = function(_, _topic, f)
+			table.insert(bus, f)
+		end,
+		PublishAsync = function(_, _topic, data)
+			for _, f in bus do
+				f({ Data = data })
+			end
+		end,
+	}
+	services.Lighting = services.Lighting or wrap(s, roblox.Instance.new("Folder"))
+	services.Workspace._props.GetServerTimeNow = function()
+		return s.now
+	end
+
 	local game = {
+		CreatorId = options.creator or 0,
+		CreatorType = if options.groupOwner then "Group" else "User",
 		GetService = function(_, name)
 			return services[name] or error("serviço não simulado: " .. name)
 		end,
@@ -373,6 +451,17 @@ function Sim.newServer(cloud, options)
 
 	local loaded = {}
 	local run
+	for _, remote in services.ReplicatedStorage.Remotes:GetChildren() do
+		remote._props.FireClient = function(_, player, ...)
+			if player == Players._props.LocalPlayer then
+				remote.OnClientEvent:Fire(...)
+			end
+		end
+		remote._props.FireAllClients = function(_, ...)
+			remote._props.last = ...
+			remote.OnClientEvent:Fire(...)
+		end
+	end
 	function server.require(module)
 		if loaded[module] == nil then
 			loaded[module] = run(module)
@@ -397,6 +486,7 @@ function Sim.newServer(cloud, options)
 					return math.floor(s.now)
 				end,
 			},
+			utf8 = utf8,
 			warn = function(...)
 				local parts = { ... }
 				for i, part in parts do
@@ -406,6 +496,9 @@ function Sim.newServer(cloud, options)
 			end,
 			Enum = setmetatable({}, {
 				__index = function(_, enum)
+					if enum == "CreatorType" then
+						return { User = "User", Group = "Group" }
+					end
 					local ok, value = pcall(function()
 						return roblox.Enum[enum]
 					end)
@@ -437,7 +530,7 @@ function Sim.newServer(cloud, options)
 			Color3 = roblox.Color3,
 		}
 		env.require = server.require
-		local name = script.Name
+		local name = script._real:GetFullName()
 		source[name] = source[name] or script._real.Source
 		return luau.load(source[name], { debugName = name, environment = env })()
 	end
@@ -456,6 +549,10 @@ function Sim.newServer(cloud, options)
 			player._attrs.Kicked = reason
 			server.leave(player)
 		end
+		player._props.DisplayName = player.Name
+		local gui = wrap(s, roblox.Instance.new("Folder"))
+		gui.Name = "PlayerGui"
+		gui.Parent = player
 		player.Parent = Players
 		Players.PlayerAdded:Fire(player)
 		return player
@@ -474,6 +571,7 @@ function Sim.newServer(cloud, options)
 		local root = wrap(s, roblox.Instance.new("Part"))
 		root.Name = "HumanoidRootPart"
 		root._props.Position = position or roblox.Vector3.new(0, 3, 30)
+		root._props.CFrame = roblox.CFrame.new(root._props.Position)
 		root.Parent = character
 		player._props.Character = character
 		player.CharacterAdded:Fire(character)
@@ -499,9 +597,7 @@ function Sim.newServer(cloud, options)
 
 	-- Cliente: roda o LocalScript de verdade contra as telas de verdade, ligado a este servidor.
 	function server.startClient(player)
-		local gui = wrap(s, roblox.Instance.new("Folder"))
-		gui.Name = "PlayerGui"
-		gui.Parent = player
+		local gui = player.PlayerGui
 		for _, screen in services.StarterGui:GetChildren() do
 			screen:Clone().Parent = gui
 		end

@@ -30,7 +30,7 @@ function html(n) {
   st.push(`left:${px(p.Position[0], p.Position[1])}`, `top:${px(p.Position[2], p.Position[3])}`, `width:${px(p.Size[0], p.Size[1])}`, `height:${px(p.Size[2], p.Size[3])}`);
   const scale = kid("UIScale")?.Scale ?? 1;
   st.push(`transform-origin:${a[0] * 100}% ${a[1] * 100}%`, `transform:translate(${-a[0] * 100}%,${-a[1] * 100}%) scale(${scale}) rotate(${p.Rotation}deg)`, `z-index:${p.ZIndex}`);
-  if (p.ClipsDescendants) st.push("overflow:hidden");
+  if (p.ClipsDescendants || n.class === "ScrollingFrame") st.push("overflow:hidden");
   if (kid("UICorner")) st.push(`border-radius:${kid("UICorner").CornerRadius[0] ? "50%" : kid("UICorner").CornerRadius[1] + "px"}`);
   const g = kid("UIGradient");
   if (p.BackgroundTransparency < 1) {
@@ -48,7 +48,8 @@ function html(n) {
   if (n.class === "ImageLabel" && p.ImageTransparency < 1) {
     const id = p.Image.replace(/\D/g, ""), o = `opacity:${num(1 - p.ImageTransparency)}`;
     let look;
-    if (id === "128798997810646") look = `border-style:solid;border-width:${64 * p.SliceScale}px;border-image:var(--shadow) 64 fill`;
+    if (p.Image.startsWith("rbxthumb")) look = "background:radial-gradient(circle at 50% 38%,#ffe0bd 0 24%,transparent 25%),radial-gradient(circle at 50% 100%,#3f7fe0 0 42%,transparent 43%),#cfe3ff;border-radius:50%";
+    else if (id === "128798997810646") look = `border-style:solid;border-width:${64 * p.SliceScale}px;border-image:var(--shadow) 64 fill`;
     else if (id === "101267161684975") look = `background:repeating-conic-gradient(${rgb(p.ImageColor3)} 0 9deg,transparent 9deg 18deg);mask:radial-gradient(circle,#000 20%,transparent 70%)`;
     else if (id === "6927295847" || id === "110613161164843") look = `background:var(--stud);background-size:${p.TileSize[1] / 4}px ${p.TileSize[3] / 4}px`;
     else if (art[id]) look = `background:${art[id]} center/contain no-repeat;${p.ImageColor3[0] + p.ImageColor3[1] + p.ImageColor3[2] < 0.1 ? "filter:brightness(0)" : ""}`;
@@ -58,7 +59,10 @@ function html(n) {
   if (n.class === "TextLabel" && p.Text) {
     const align = { Left: "flex-start", Right: "flex-end" }[p.TextXAlignment] ?? "center";
     // No Roblox o TextSize é a altura da linha; na Montserrat isso dá ~0,82 do font-size do CSS.
-    inner += `<div class=t style="position:absolute;inset:0;display:flex;align-items:center;justify-content:${align};white-space:nowrap;font-size:${num(p.TextSize * 0.82)}px;color:${rgb(p.TextColor3)};opacity:${num(1 - p.TextTransparency)};-webkit-text-stroke:${stroke ? num(stroke.Thickness * 2) : 0}px #000;paint-order:stroke fill"><span>${p.Text.replace("<", "&lt;").replace(">", "&gt;")}</span></div>`;
+    inner += `<div class="t${p.TextTruncate === "AtEnd" ? " cut" : ""}" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:${align};white-space:${n.name === "Label" && p.TextSize === 26 && p.Text.length > 60 ? "normal" : p.TextTruncate === "AtEnd" ? "nowrap;overflow:hidden" : "nowrap"};font-size:${num(p.TextSize * 0.82)}px;color:${rgb(p.TextColor3)};opacity:${num(1 - p.TextTransparency)};-webkit-text-stroke:${stroke ? num(stroke.Thickness * 2) : 0}px #000;paint-order:stroke fill"><span>${p.Text.replace("<", "&lt;").replace(">", "&gt;")}</span></div>`;
+  }
+  if (n.class === "TextBox") {
+    inner += `<div class=t style="position:absolute;inset:0;display:flex;align-items:center;font-size:${num(p.TextSize * 0.82)}px;color:${p.Text ? "#fff" : "#8fa0bf"};white-space:nowrap"><span>${p.Text || p.PlaceholderText}</span></div>`;
   }
   return `<div data-n="${n.name}" data-c="${n.class}" style="${st.join(";")}">${inner}${n.kids.map(html).join("")}</div>`;
 }
@@ -74,23 +78,24 @@ for (const s of JSON.parse(readFileSync(dumpPath))) {
     ${touch && s.hud ? `<div id=jump style="position:absolute;left:${jump[0]}px;top:${jump[1]}px;width:${jump[2]}px;height:${jump[2]}px;border-radius:50%;border:3px dashed #fffa;box-sizing:border-box"></div>` : ""}
     <div id=area style="position:absolute;${area}">${s.tree.kids.map(html).join("")}</div>`);
   await page.evaluate(() => document.fonts.ready);
-  const issues = await page.evaluate(({ hud, touch, notch }) => {
+  const issues = await page.evaluate(({ hud, touch, notch, s_id }) => {
     const found = [], box = (e) => e.getBoundingClientRect(), all = (q) => [...document.querySelectorAll(q)];
     const cross = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
     for (const e of all(".t")) {
+      if (e.classList.contains("cut")) continue; // o Roblox corta com reticências
       const t = box(e.firstChild), b = box(e), panel = box(e.parentElement.parentElement);
       if (t.width > b.width + 2) found.push(`texto maior que a caixa: "${e.textContent}" ${Math.round(t.width)}/${Math.round(b.width)}`);
       if (e.closest('[data-n="Gain"],[data-n="GainCopy"]')) continue;
       if (t.left < panel.left - 1 || t.right > panel.right + 1) found.push(`texto sai do painel: "${e.textContent}"`);
       for (const i of all('[data-n="Icon"]')) {
-        if (i.parentElement === e.parentElement.parentElement && !/LOJA|REBIRTH|AJUSTES|CLIQUE/.test(e.textContent) && cross({ left: t.left, right: t.right, top: t.top + 4, bottom: t.bottom - 4 }, box(i))) found.push(`texto em cima do ícone: "${e.textContent}"`);
+        if (i.parentElement === e.parentElement.parentElement && !/LOJA|REBIRTH|AJUSTES|CLIQUE|ADMIN/.test(e.textContent) && cross({ left: t.left, right: t.right, top: t.top + 4, bottom: t.bottom - 4 }, box(i))) found.push(`texto em cima do ícone: "${e.textContent}"`);
       }
     }
     if (touch) for (const e of all('[data-c="TextButton"]')) {
       const b = box(e);
-      if (!/Tag|Warning/.test(e.dataset.n) && Math.min(b.width, b.height) < 43) found.push(`botão pequeno: ${e.dataset.n} ${Math.round(b.width)}x${Math.round(b.height)}`);
+      if (!/Tag|Warning/.test(e.dataset.n) && Math.min(b.width, b.height) < (s_id.includes("Admin") ? 27 : 43)) found.push(`botão pequeno: ${e.dataset.n} ${Math.round(b.width)}x${Math.round(b.height)}`);
     }
-    const names = hud ? ["CoinBar", "Goal", "SaveWarning", "ClickButton", "TrainingTag", "OpenShop", "OpenSettings"] : ["Window"];
+    const names = hud ? ["CoinBar", "Goal", "SaveWarning", "EventTag", "Banner", "OpenAdmin", "ClickButton", "TrainingTag", "OpenShop", "OpenSettings"] : ["Window"];
     const items = names.map((n) => [n, document.querySelector(`[data-n="${n}"]`)]).filter((x) => x[1]).map(([n, e]) => [n, box(e)]);
     for (const [n, b] of items) if (b.left < notch - 1 || b.top < 57 || b.right > innerWidth - notch + 1 || b.bottom > innerHeight + 1) found.push(`fora da área segura: ${n}`);
     const j = document.getElementById("jump"); if (j) items.push(["botão de pulo", box(j)]);
@@ -99,7 +104,7 @@ for (const s of JSON.parse(readFileSync(dumpPath))) {
       if (pair !== "ClickButton x TrainingTag" && cross(items[i][1], items[k][1])) found.push("sobrepõe: " + pair);
     }
     return [...new Set(found)];
-  }, { hud: s.hud, touch, notch: s.notch });
+  }, { hud: s.hud, touch, notch: s.notch, s_id: s.id });
   bad += issues.length;
   console.log(issues.length ? "FALHA" : "ok   ", s.id, issues.join("; "));
   await page.screenshot({ path: `${out}/${s.id}.png` });

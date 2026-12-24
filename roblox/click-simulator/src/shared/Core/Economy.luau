@@ -107,4 +107,19 @@ function Economy.format(value: number): string
 	return (string.format("%.1f", rounded):gsub("%.0$", "")) .. SUFFIXES[tier]
 end
 
+-- O contrário de format: "10K" -> 10000, "2,5m" -> 2500000. nil se não der para entender.
+function Economy.parse(text: string): number?
+	local digits, suffix = text:gsub("%s", ""):gsub(",", "."):match("^(%d*%.?%d+)(%a*)$")
+	local value = tonumber(digits)
+	if not value or suffix == "" then
+		return value
+	end
+	for tier, name in SUFFIXES do
+		if name:lower() == (suffix :: string):lower() then
+			return value * 1000 ^ tier
+		end
+	end
+	return nil
+end
+
 return Economy

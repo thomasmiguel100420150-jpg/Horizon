@@ -17,10 +17,12 @@ local PROPS = {
 	"BackgroundColor3",
 	"BackgroundTransparency",
 	"Text",
+	"PlaceholderText",
 	"TextSize",
 	"TextColor3",
 	"TextXAlignment",
 	"TextTransparency",
+	"TextTruncate",
 	"Image",
 	"ImageColor3",
 	"ImageTransparency",
@@ -73,7 +75,7 @@ local function dump(node)
 		end
 	end
 	if node.ClassName == "ImageLabel" then
-		out.p.Image = node._real.ImageContent.Uri -- é assim que a imagem fica gravada no arquivo
+		out.p.Image = node._props.Image or node._real.ImageContent.Uri -- é assim que a imagem fica gravada no arquivo
 	end
 	for _, child in node:GetChildren() do
 		table.insert(out.kids, dump(child))
@@ -92,24 +94,44 @@ local LATE = { coins = 999.9e12, rebirths = 23, levels = { Click = 87, Auto = 50
 local out = {}
 for _, view in VIEWPORTS do
 	for stage, data in { inicio = EARLY, fim = LATE } do
-		for _, screen in { "Hud", "Shop", "Rebirth", "Settings" } do
+		for _, screen in { "Hud", "Shop", "Rebirth", "Settings", "Admin-Players", "Admin-Server", "Admin-Events" } do
 			local cloud = Sim.newCloud()
 			cloud.data.Player_7 = { data = data }
-			local sv = Sim.newServer(cloud, { viewport = roblox.Vector2.new(view[2], view[3]) }).start()
-			local player = sv.join(7)
+			local name, adminTab = table.unpack(screen:split("-"))
+			local sv = Sim.newServer(cloud, { creator = 7, viewport = roblox.Vector2.new(view[2], view[3]) }).start()
+			local player = sv.join(7, "DonoDoJogo")
+			if adminTab then
+				for id, friend in { "Bia_Gamer", "Caua2015", "NomeCompridoDeVinteL", "Zeca" } do
+					cloud.data["Player_" .. id] = { data = LATE }
+					sv.join(id, friend)
+				end
+			end
 			local gui = sv.startClient(player)
 			sv.s.advance(0.5)
 			if screen == "Hud" then
 				if stage == "fim" then
-					sv.spawnCharacter(player, Sim.Vector3.new(0, 3, -45))
+					sv.spawnCharacter(player, Sim.Vector3.new(-108, 3, -58))
 					player:SetAttribute("SaveStatus", "off")
+					sv.fire("Admin", player, "Rush")
+					sv.fire("Admin", player, "Announce", nil, ("Mano "):rep(23) .. "fim!")
 					sv.s.advance(0.4)
 				end
 				gui.Hud.Bottom.ClickButton.Activated:Fire()
 				sv.s.advance(0.25)
 			else
-				gui[screen]:SetAttribute("Open", true)
+				gui[name]:SetAttribute("Open", true)
 				sv.s.advance(2)
+				if adminTab then
+					local pop = gui.Admin_3D.Window.Pop
+					pop["Tab" .. adminTab].Activated:Fire()
+					if stage == "fim" then
+						pop.PlayersPage.List.Scroll.Row4.Activated:Fire()
+						for _, action in { "Fly", "Freeze", "Coins10", "Lock", "Announce" } do
+							sv.fire("Admin", player, action, 3)
+						end
+					end
+					sv.s.advance(1)
+				end
 			end
 			assert(not sv.s.errors[1], sv.s.errors[1])
 			table.insert(out, {
@@ -118,8 +140,18 @@ for _, view in VIEWPORTS do
 				h = view[3],
 				notch = view[4],
 				hud = screen == "Hud",
-				tree = dump(if screen == "Hud" then gui.Hud else gui[screen .. "_3D"]),
+				tree = dump(if screen == "Hud" then gui.Hud else gui[name .. "_3D"]),
 			})
+			if screen == "Hud" and stage == "fim" then
+				table.insert(out, {
+					id = `{view[1]}-Notice`,
+					w = view[2],
+					h = view[3],
+					notch = view[4],
+					hud = true,
+					tree = dump(gui.Notice),
+				})
+			end
 		end
 	end
 end

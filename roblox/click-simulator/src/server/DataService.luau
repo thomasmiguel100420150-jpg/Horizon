@@ -126,6 +126,18 @@ function DataService.all(): { [Player]: Session }
 	return sessions
 end
 
+-- Salva todo mundo agora, sem soltar as travas (yield). Devolve quantos deram certo e o total.
+function DataService.saveAll(): (number, number)
+	local saved, total = 0, 0
+	for _, session in table.clone(sessions) do
+		total += 1
+		if session.persistent and write(session, false) == "ok" then
+			saved += 1
+		end
+	end
+	return saved, total
+end
+
 -- Carrega o jogador (yield). Devolve nil se ele saiu ou foi expulso.
 function DataService.load(player: Player): Session?
 	local session: Session = {

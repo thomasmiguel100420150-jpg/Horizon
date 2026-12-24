@@ -3,7 +3,9 @@
 # Precisa de rojo, lune, stylua e python3. luau-lsp é opcional (RBX_DEFS = globalTypes.d.luau).
 set -euo pipefail
 cd "$(dirname "$0")"
-python3 tools/gen_assets.py
+parts=$(mktemp)
+python3 tools/gen_map.py "$parts"
+python3 tools/walk_map.py "$parts"
 lune run tools/build_ui
 rojo build -o ClickSimulator.rbxlx
 stylua --check src/client src/server src/shared/Core src/shared/Config.luau tests tools
