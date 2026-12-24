@@ -1,6 +1,6 @@
 ---
 name: rbx
-description: 'Front door for making Roblox games with every Roblox skill in this repo (the 18 SyphoDev skills plus the Folk skills). Reads the request, finds the best skill or set of skills for it (whole game, idea, market research, code, UI, map, 3D model, texture, animation, VFX, SFX, cutscene, launch, analytics, memory) and does the work with them in the right order. Use when the user types /rbx, or asks for something in a Roblox game without naming a skill, or when a Roblox request needs several skills together.'
+description: 'Front door for making Roblox games with every Roblox skill in this repo (the 18 SyphoDev skills, the Folk skills and the gamedev-skills pack). Reads the request, finds the best skill or set of skills for it (whole game, idea, market research, code, UI, map, 3D model, texture, animation, VFX, SFX, cutscene, launch, analytics, memory) and does the work with them in the right order. Use when the user types /rbx, or asks for something in a Roblox game without naming a skill, or when a Roblox request needs several skills together.'
 argument-hint: '[o que você quer criar]'
 ---
 
@@ -50,9 +50,24 @@ Choose the narrowest row that covers the request. Take a whole-game row only whe
 | Pet, mob, boss, vehicle or object in stud / voxel / LEGO style | `lihfolk-stud-voxel` |
 | A decorated, good-looking map, lobby, hub or world made in Blender | `roblox-map-builder` |
 
+### gamedev-skills pack
+
+Focused guides on one topic each. They need no `link.sh`.
+
+| The user wants | Skill |
+|---|---|
+| Remotes, server authority, rate limits, anti-exploit, hit validation | `roblox-networking` |
+| Saves: DataStore, session locks, data loss, limits, leaderboards | `roblox-datastores` |
+| UI that clips on phones, resets on respawn or loses gamepad focus | `roblox-ui-responsive` |
+| Where things go in Studio, editing an existing place, Studio MCP, how to playtest | `roblox-studio-workflow` |
+| Simulator economy: costs, multipliers, rebirths, pets, odds, balance | `roblox-simulator-economy` |
+
 ### When two fit
 
-- **UI**: a described Folk look wins; otherwise `roblox-ui`. Never mix UI looks in one game unless asked.
+- **Code**: a whole system or project is `roblox-code`; a question or bug only about remotes, saves or simulator numbers is
+  the matching gamedev-skills guide. Load both when building one of those systems.
+
+- **UI**: a described Folk look wins; otherwise `roblox-ui`. `roblox-ui-responsive` fixes layout and input, it is not a look. Never mix UI looks in one game unless asked.
 - **Map**: layout and playability is `roblox-map`; visual world and props is `roblox-map-builder`. For both, prove the
   layout first, then dress it.
 - **Animation**: R6 combat and movement is `folk-combat-animation`; R15, or a pose spec, is `roblox-animation`.
