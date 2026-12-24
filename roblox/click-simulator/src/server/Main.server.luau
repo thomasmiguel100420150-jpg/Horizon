@@ -42,6 +42,9 @@ local function publish(player: Player, profile: Economy.Profile)
 	for id, level in profile.levels do
 		player:SetAttribute("Level" .. id, level)
 	end
+	for key, value in profile.settings do
+		player:SetAttribute("Setting" .. key, value)
+	end
 	local stats = player:FindFirstChild("leaderstats")
 	if stats then
 		(stats:FindFirstChild("Moedas") :: IntValue).Value = profile.coins;
@@ -118,6 +121,16 @@ Remotes.Rebirth.OnServerEvent:Connect(function(player: Player)
 	if Economy.rebirth(session.profile) then
 		publish(player, session.profile)
 		applySpeed(player)
+	end
+end)
+
+Remotes.SetSetting.OnServerEvent:Connect(function(player: Player, key: unknown, value: unknown)
+	local session, limit = DataService.get(player), limits[player]
+	if not session or not limit or not RateLimiter.take(limit.menu, os.clock()) then
+		return
+	end
+	if type(key) == "string" and type(value) == "boolean" and Economy.setSetting(session.profile, key, value) then
+		publish(player, session.profile)
 	end
 end)
 

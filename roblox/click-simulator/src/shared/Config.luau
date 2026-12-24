@@ -35,6 +35,9 @@ return {
 		MultiplierPerRebirth = 1, -- 1 rebirth = x2, 2 = x3, 3 = x4...
 	},
 
+	-- Ajustes do jogador e o valor inicial de cada um. Salvos junto com o progresso.
+	Settings = { Sound = true, Effects = true, Motion = true } :: { [string]: boolean },
+
 	MaxCoins = 1e15, -- abaixo de 2^53, onde os números ainda são exatos
 
 	Data = {

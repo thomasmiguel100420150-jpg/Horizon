@@ -1,0 +1,3193 @@
+<roblox version="4">
+  <Item class="ScreenGui" referent="0">
+    <Properties>
+      <string name="Name">Settings</string>
+      <BinaryString name="AttributesSerialize">AQAAAAUAAABNb2RhbAMB</BinaryString>
+      <int name="DisplayOrder">7</int>
+      <token name="ScreenInsets">1</token>
+      <bool name="ResetOnSpawn">false</bool>
+      <token name="ZIndexBehavior">1</token>
+    </Properties>
+    <Item class="Frame" referent="1">
+      <Properties>
+        <string name="Name">Window</string>
+        <Vector2 name="AnchorPoint">
+          <X>0.5</X>
+          <Y>0.5</Y>
+        </Vector2>
+        <Color3 name="BackgroundColor3">
+          <R>1</R>
+          <G>1</G>
+          <B>1</B>
+        </Color3>
+        <float name="BackgroundTransparency">0.08</float>
+        <int name="BorderSizePixel">0</int>
+        <UDim2 name="Position">
+          <XS>0.5</XS>
+          <XO>0</XO>
+          <YS>0.5</YS>
+          <YO>0</YO>
+        </UDim2>
+        <UDim2 name="Size">
+          <XS>0</XS>
+          <XO>520</XO>
+          <YS>0</YS>
+          <YO>430</YO>
+        </UDim2>
+        <int name="ZIndex">1</int>
+      </Properties>
+      <Item class="UIGradient" referent="2">
+        <Properties>
+          <string name="Name">UIGradient</string>
+          <ColorSequence name="Color">0 0.16470589 0.24705882 0.38431373 0 0.5 0.12156863 0.1882353 0.3137255 0 1 0.08627451 0.13725491 0.23921569 0 </ColorSequence>
+          <float name="Rotation">90</float>
+        </Properties>
+      </Item>
+      <Item class="UIScale" referent="3">
+        <Properties>
+          <string name="Name">Fit</string>
+        </Properties>
+      </Item>
+      <Item class="ImageLabel" referent="4">
+        <Properties>
+          <string name="Name">Studs</string>
+          <Vector2 name="AnchorPoint">
+            <X>0.5</X>
+            <Y>0.5</Y>
+          </Vector2>
+          <float name="BackgroundTransparency">1</float>
+          <Content name="ImageContent">
+            <uri>rbxassetid://6927295847</uri>
+          </Content>
+          <float name="ImageTransparency">0.93</float>
+          <UDim2 name="Position">
+            <XS>0.5</XS>
+            <XO>0</XO>
+            <YS>0.5</YS>
+            <YO>51</YO>
+          </UDim2>
+          <token name="ScaleType">2</token>
+          <UDim2 name="Size">
+            <XS>1</XS>
+            <XO>0</XO>
+            <YS>1</YS>
+            <YO>-102</YO>
+          </UDim2>
+          <UDim2 name="TileSize">
+            <XS>0</XS>
+            <XO>130</XO>
+            <YS>0</YS>
+            <YO>131</YO>
+          </UDim2>
+          <int name="ZIndex">0</int>
+        </Properties>
+      </Item>
+      <Item class="Frame" referent="5">
+        <Properties>
+          <string name="Name">Pop</string>
+          <Vector2 name="AnchorPoint">
+            <X>0.5</X>
+            <Y>0.5</Y>
+          </Vector2>
+          <float name="BackgroundTransparency">1</float>
+          <UDim2 name="Position">
+            <XS>0.5</XS>
+            <XO>0</XO>
+            <YS>0.5</YS>
+            <YO>0</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>1</XS>
+            <XO>0</XO>
+            <YS>1</YS>
+            <YO>0</YO>
+          </UDim2>
+          <int name="ZIndex">1</int>
+        </Properties>
+        <Item class="UIScale" referent="6">
+          <Properties>
+            <string name="Name">PopScale</string>
+          </Properties>
+        </Item>
+        <Item class="Frame" referent="7">
+          <Properties>
+            <string name="Name">Header</string>
+            <Vector2 name="AnchorPoint">
+              <X>0.5</X>
+              <Y>0.5</Y>
+            </Vector2>
+            <Color3 name="BackgroundColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <int name="BorderSizePixel">0</int>
+            <bool name="ClipsDescendants">true</bool>
+            <UDim2 name="Position">
+              <XS>0.5</XS>
+              <XO>0</XO>
+              <YS>0</YS>
+              <YO>51</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>1</XS>
+              <XO>0</XO>
+              <YS>0</YS>
+              <YO>102</YO>
+            </UDim2>
+            <int name="ZIndex">2</int>
+          </Properties>
+          <Item class="UIGradient" referent="8">
+            <Properties>
+              <string name="Name">UIGradient</string>
+              <ColorSequence name="Color">0 0.7882353 0.827451 0.8784314 0 0.5 0.5411765 0.60784316 0.7058824 0 1 0.3529412 0.41568628 0.5254902 0 </ColorSequence>
+              <float name="Rotation">90</float>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="9">
+            <Properties>
+              <string name="Name">Studs</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://6927295847</uri>
+              </Content>
+              <float name="ImageTransparency">0.8</float>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <token name="ScaleType">2</token>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <UDim2 name="TileSize">
+                <XS>0</XS>
+                <XO>138</XO>
+                <YS>0</YS>
+                <YO>136</YO>
+              </UDim2>
+              <int name="ZIndex">2</int>
+            </Properties>
+          </Item>
+          <Item class="Frame" referent="10">
+            <Properties>
+              <string name="Name">Band1</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <Color3 name="BackgroundColor3">
+                <R>1</R>
+                <G>1</G>
+                <B>1</B>
+              </Color3>
+              <float name="BackgroundTransparency">0.78</float>
+              <int name="BorderSizePixel">0</int>
+              <UDim2 name="Position">
+                <XS>0.22</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <float name="Rotation">18</float>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>46</XO>
+                <YS>1.6</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">2</int>
+            </Properties>
+          </Item>
+          <Item class="Frame" referent="11">
+            <Properties>
+              <string name="Name">Band2</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <Color3 name="BackgroundColor3">
+                <R>1</R>
+                <G>1</G>
+                <B>1</B>
+              </Color3>
+              <float name="BackgroundTransparency">0.78</float>
+              <int name="BorderSizePixel">0</int>
+              <UDim2 name="Position">
+                <XS>0.31</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <float name="Rotation">18</float>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>18</XO>
+                <YS>1.6</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">2</int>
+            </Properties>
+          </Item>
+          <Item class="Frame" referent="12">
+            <Properties>
+              <string name="Name">Band3</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <Color3 name="BackgroundColor3">
+                <R>1</R>
+                <G>1</G>
+                <B>1</B>
+              </Color3>
+              <float name="BackgroundTransparency">0.78</float>
+              <int name="BorderSizePixel">0</int>
+              <UDim2 name="Position">
+                <XS>0.62</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <float name="Rotation">18</float>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>30</XO>
+                <YS>1.6</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">2</int>
+            </Properties>
+          </Item>
+          <Item class="Frame" referent="13">
+            <Properties>
+              <string name="Name">TopLine</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <Color3 name="BackgroundColor3">
+                <R>1</R>
+                <G>1</G>
+                <B>1</B>
+              </Color3>
+              <float name="BackgroundTransparency">0.45</float>
+              <int name="BorderSizePixel">0</int>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>0</XO>
+                <YS>0</YS>
+                <YO>1</YO>
+              </UDim2>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>0</YS>
+                <YO>3</YO>
+              </UDim2>
+              <int name="ZIndex">2</int>
+            </Properties>
+          </Item>
+        </Item>
+        <Item class="Frame" referent="14">
+          <Properties>
+            <string name="Name">Divider</string>
+            <Vector2 name="AnchorPoint">
+              <X>0.5</X>
+              <Y>0.5</Y>
+            </Vector2>
+            <Color3 name="BackgroundColor3">
+              <R>0</R>
+              <G>0</G>
+              <B>0</B>
+            </Color3>
+            <int name="BorderSizePixel">0</int>
+            <UDim2 name="Position">
+              <XS>0.5</XS>
+              <XO>0</XO>
+              <YS>0</YS>
+              <YO>104</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>1</XS>
+              <XO>0</XO>
+              <YS>0</YS>
+              <YO>4</YO>
+            </UDim2>
+            <int name="ZIndex">3</int>
+          </Properties>
+        </Item>
+        <Item class="ImageLabel" referent="15">
+          <Properties>
+            <string name="Name">TitleIcon</string>
+            <Vector2 name="AnchorPoint">
+              <X>0.5</X>
+              <Y>0.5</Y>
+            </Vector2>
+            <float name="BackgroundTransparency">1</float>
+            <Content name="ImageContent">
+              <uri>rbxassetid://124331924736766</uri>
+            </Content>
+            <float name="ImageTransparency">1</float>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>60</XO>
+              <YS>0</YS>
+              <YO>52</YO>
+            </UDim2>
+            <float name="Rotation">-6</float>
+            <token name="ScaleType">3</token>
+            <UDim2 name="Size">
+              <XS>0</XS>
+              <XO>88</XO>
+              <YS>0</YS>
+              <YO>88</YO>
+            </UDim2>
+            <int name="ZIndex">5</int>
+          </Properties>
+          <Item class="ImageLabel" referent="16">
+            <Properties>
+              <string name="Name">Ink1</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://124331924736766</uri>
+              </Content>
+              <Color3 name="ImageColor3">
+                <R>0</R>
+                <G>0</G>
+                <B>0</B>
+              </Color3>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>2</XO>
+                <YS>0.5</YS>
+                <YO>2</YO>
+              </UDim2>
+              <token name="ScaleType">3</token>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">5</int>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="17">
+            <Properties>
+              <string name="Name">Ink2</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://124331924736766</uri>
+              </Content>
+              <Color3 name="ImageColor3">
+                <R>0</R>
+                <G>0</G>
+                <B>0</B>
+              </Color3>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>3</YO>
+              </UDim2>
+              <token name="ScaleType">3</token>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">5</int>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="18">
+            <Properties>
+              <string name="Name">Ink3</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://124331924736766</uri>
+              </Content>
+              <Color3 name="ImageColor3">
+                <R>0</R>
+                <G>0</G>
+                <B>0</B>
+              </Color3>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>-2</XO>
+                <YS>0.5</YS>
+                <YO>2</YO>
+              </UDim2>
+              <token name="ScaleType">3</token>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">5</int>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="19">
+            <Properties>
+              <string name="Name">Ink4</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://124331924736766</uri>
+              </Content>
+              <Color3 name="ImageColor3">
+                <R>0</R>
+                <G>0</G>
+                <B>0</B>
+              </Color3>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>-3</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <token name="ScaleType">3</token>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">5</int>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="20">
+            <Properties>
+              <string name="Name">Ink5</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://124331924736766</uri>
+              </Content>
+              <Color3 name="ImageColor3">
+                <R>0</R>
+                <G>0</G>
+                <B>0</B>
+              </Color3>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>-2</XO>
+                <YS>0.5</YS>
+                <YO>-2</YO>
+              </UDim2>
+              <token name="ScaleType">3</token>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">5</int>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="21">
+            <Properties>
+              <string name="Name">Ink6</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://124331924736766</uri>
+              </Content>
+              <Color3 name="ImageColor3">
+                <R>0</R>
+                <G>0</G>
+                <B>0</B>
+              </Color3>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>-3</YO>
+              </UDim2>
+              <token name="ScaleType">3</token>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">5</int>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="22">
+            <Properties>
+              <string name="Name">Ink7</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://124331924736766</uri>
+              </Content>
+              <Color3 name="ImageColor3">
+                <R>0</R>
+                <G>0</G>
+                <B>0</B>
+              </Color3>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>2</XO>
+                <YS>0.5</YS>
+                <YO>-2</YO>
+              </UDim2>
+              <token name="ScaleType">3</token>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">5</int>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="23">
+            <Properties>
+              <string name="Name">Ink8</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://124331924736766</uri>
+              </Content>
+              <Color3 name="ImageColor3">
+                <R>0</R>
+                <G>0</G>
+                <B>0</B>
+              </Color3>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>3</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <token name="ScaleType">3</token>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">5</int>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="24">
+            <Properties>
+              <string name="Name">Art</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://124331924736766</uri>
+              </Content>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <token name="ScaleType">3</token>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">5</int>
+            </Properties>
+          </Item>
+        </Item>
+        <Item class="TextLabel" referent="25">
+          <Properties>
+            <string name="Name">Title</string>
+            <Vector2 name="AnchorPoint">
+              <X>0.5</X>
+              <Y>0.5</Y>
+            </Vector2>
+            <float name="BackgroundTransparency">1</float>
+            <Font name="FontFace">
+              <Family>
+                <url>rbxasset://fonts/families/Montserrat.json</url>
+              </Family>
+              <Weight>900</Weight>
+              <Style>Normal</Style>
+            </Font>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>264</XO>
+              <YS>0</YS>
+              <YO>51</YO>
+            </UDim2>
+            <float name="Rotation">0</float>
+            <UDim2 name="Size">
+              <XS>0</XS>
+              <XO>300</XO>
+              <YS>0</YS>
+              <YO>90</YO>
+            </UDim2>
+            <string name="Text">Ajustes</string>
+            <Color3 name="TextColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <float name="TextSize">56</float>
+            <token name="TextXAlignment">0</token>
+            <int name="ZIndex">5</int>
+          </Properties>
+          <Item class="UIStroke" referent="26">
+            <Properties>
+              <string name="Name">UIStroke</string>
+              <token name="ApplyStrokeMode">0</token>
+              <Color3 name="Color">
+                <R>0</R>
+                <G>0</G>
+                <B>0</B>
+              </Color3>
+              <token name="LineJoinMode">0</token>
+              <float name="Thickness">4.5</float>
+              <float name="Transparency">0</float>
+            </Properties>
+          </Item>
+        </Item>
+        <Item class="TextButton" referent="27">
+          <Properties>
+            <string name="Name">Close</string>
+            <Vector2 name="AnchorPoint">
+              <X>0.5</X>
+              <Y>0.5</Y>
+            </Vector2>
+            <bool name="AutoButtonColor">false</bool>
+            <Color3 name="BackgroundColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <int name="BorderSizePixel">0</int>
+            <bool name="ClipsDescendants">true</bool>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>466</XO>
+              <YS>0</YS>
+              <YO>51</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>0</XS>
+              <XO>82</XO>
+              <YS>0</YS>
+              <YO>78</YO>
+            </UDim2>
+            <string name="Text"></string>
+            <int name="ZIndex">5</int>
+          </Properties>
+          <Item class="UIGradient" referent="28">
+            <Properties>
+              <string name="Name">UIGradient</string>
+              <ColorSequence name="Color">0 1 0.27058825 0.27058825 0 0.5 1 0.12156863 0.12156863 0 1 0.8784314 0 0 0 </ColorSequence>
+              <float name="Rotation">90</float>
+            </Properties>
+          </Item>
+          <Item class="TextLabel" referent="29">
+            <Properties>
+              <string name="Name">Label</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Font name="FontFace">
+                <Family>
+                  <url>rbxasset://fonts/families/Montserrat.json</url>
+                </Family>
+                <Weight>900</Weight>
+                <Style>Normal</Style>
+              </Font>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <float name="Rotation">0</float>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <string name="Text">X</string>
+              <Color3 name="TextColor3">
+                <R>1</R>
+                <G>1</G>
+                <B>1</B>
+              </Color3>
+              <float name="TextSize">50</float>
+              <token name="TextXAlignment">2</token>
+              <int name="ZIndex">7</int>
+            </Properties>
+            <Item class="UIStroke" referent="30">
+              <Properties>
+                <string name="Name">UIStroke</string>
+                <token name="ApplyStrokeMode">0</token>
+                <Color3 name="Color">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <token name="LineJoinMode">0</token>
+                <float name="Thickness">4</float>
+                <float name="Transparency">0</float>
+              </Properties>
+            </Item>
+          </Item>
+          <Item class="UIScale" referent="31">
+            <Properties>
+              <string name="Name">Press</string>
+            </Properties>
+          </Item>
+          <Item class="Frame" referent="32">
+            <Properties>
+              <string name="Name">Edge</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">8</int>
+            </Properties>
+            <Item class="UIStroke" referent="33">
+              <Properties>
+                <string name="Name">UIStroke</string>
+                <token name="ApplyStrokeMode">1</token>
+                <token name="BorderStrokePosition">2</token>
+                <Color3 name="Color">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <token name="LineJoinMode">0</token>
+                <float name="Thickness">4</float>
+                <float name="Transparency">0</float>
+              </Properties>
+            </Item>
+          </Item>
+        </Item>
+        <Item class="Frame" referent="34">
+          <Properties>
+            <string name="Name">Sound</string>
+            <Vector2 name="AnchorPoint">
+              <X>0.5</X>
+              <Y>0.5</Y>
+            </Vector2>
+            <Color3 name="BackgroundColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <int name="BorderSizePixel">0</int>
+            <bool name="ClipsDescendants">true</bool>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>260</XO>
+              <YS>0</YS>
+              <YO>168</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>0</XS>
+              <XO>480</XO>
+              <YS>0</YS>
+              <YO>88</YO>
+            </UDim2>
+            <int name="ZIndex">3</int>
+          </Properties>
+          <Item class="UIGradient" referent="35">
+            <Properties>
+              <string name="Name">UIGradient</string>
+              <ColorSequence name="Color">0 0.22745098 0.2901961 0.4 0 0.5 0.17254902 0.22745098 0.32941177 0 1 0.13333334 0.1764706 0.26666668 0 </ColorSequence>
+              <float name="Rotation">90</float>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="36">
+            <Properties>
+              <string name="Name">Studs</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://6927295847</uri>
+              </Content>
+              <float name="ImageTransparency">0.9</float>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <token name="ScaleType">2</token>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <UDim2 name="TileSize">
+                <XS>0</XS>
+                <XO>120</XO>
+                <YS>0</YS>
+                <YO>117</YO>
+              </UDim2>
+              <int name="ZIndex">3</int>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="37">
+            <Properties>
+              <string name="Name">Icon</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://94659535052457</uri>
+              </Content>
+              <float name="ImageTransparency">1</float>
+              <UDim2 name="Position">
+                <XS>0</XS>
+                <XO>48</XO>
+                <YS>0</YS>
+                <YO>44</YO>
+              </UDim2>
+              <float name="Rotation">-6</float>
+              <token name="ScaleType">3</token>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>64</XO>
+                <YS>0</YS>
+                <YO>64</YO>
+              </UDim2>
+              <int name="ZIndex">6</int>
+            </Properties>
+            <Item class="ImageLabel" referent="38">
+              <Properties>
+                <string name="Name">Ink1</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://94659535052457</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>1</XO>
+                  <YS>0.5</YS>
+                  <YO>1</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="39">
+              <Properties>
+                <string name="Name">Ink2</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://94659535052457</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>2</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="40">
+              <Properties>
+                <string name="Name">Ink3</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://94659535052457</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>-1</XO>
+                  <YS>0.5</YS>
+                  <YO>1</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="41">
+              <Properties>
+                <string name="Name">Ink4</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://94659535052457</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>-2</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="42">
+              <Properties>
+                <string name="Name">Ink5</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://94659535052457</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>-1</XO>
+                  <YS>0.5</YS>
+                  <YO>-1</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="43">
+              <Properties>
+                <string name="Name">Ink6</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://94659535052457</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>-2</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="44">
+              <Properties>
+                <string name="Name">Ink7</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://94659535052457</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>1</XO>
+                  <YS>0.5</YS>
+                  <YO>-1</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="45">
+              <Properties>
+                <string name="Name">Ink8</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://94659535052457</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>2</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="46">
+              <Properties>
+                <string name="Name">Art</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://94659535052457</uri>
+                </Content>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+          </Item>
+          <Item class="TextLabel" referent="47">
+            <Properties>
+              <string name="Name">Title</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Font name="FontFace">
+                <Family>
+                  <url>rbxasset://fonts/families/Montserrat.json</url>
+                </Family>
+                <Weight>900</Weight>
+                <Style>Normal</Style>
+              </Font>
+              <UDim2 name="Position">
+                <XS>0</XS>
+                <XO>212</XO>
+                <YS>0</YS>
+                <YO>27</YO>
+              </UDim2>
+              <float name="Rotation">0</float>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>240</XO>
+                <YS>0</YS>
+                <YO>38</YO>
+              </UDim2>
+              <string name="Text">Sons</string>
+              <Color3 name="TextColor3">
+                <R>1</R>
+                <G>1</G>
+                <B>1</B>
+              </Color3>
+              <float name="TextSize">28</float>
+              <token name="TextXAlignment">0</token>
+              <int name="ZIndex">7</int>
+            </Properties>
+            <Item class="UIStroke" referent="48">
+              <Properties>
+                <string name="Name">UIStroke</string>
+                <token name="ApplyStrokeMode">0</token>
+                <Color3 name="Color">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <token name="LineJoinMode">0</token>
+                <float name="Thickness">2.38</float>
+                <float name="Transparency">0</float>
+              </Properties>
+            </Item>
+          </Item>
+          <Item class="TextLabel" referent="49">
+            <Properties>
+              <string name="Name">Hint</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Font name="FontFace">
+                <Family>
+                  <url>rbxasset://fonts/families/Montserrat.json</url>
+                </Family>
+                <Weight>900</Weight>
+                <Style>Normal</Style>
+              </Font>
+              <UDim2 name="Position">
+                <XS>0</XS>
+                <XO>212</XO>
+                <YS>0</YS>
+                <YO>59</YO>
+              </UDim2>
+              <float name="Rotation">0</float>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>240</XO>
+                <YS>0</YS>
+                <YO>26</YO>
+              </UDim2>
+              <string name="Text">Cliques e compras</string>
+              <Color3 name="TextColor3">
+                <R>0.7254902</R>
+                <G>0.7764706</G>
+                <B>0.8666667</B>
+              </Color3>
+              <float name="TextSize">18</float>
+              <token name="TextXAlignment">0</token>
+              <int name="ZIndex">7</int>
+            </Properties>
+            <Item class="UIStroke" referent="50">
+              <Properties>
+                <string name="Name">UIStroke</string>
+                <token name="ApplyStrokeMode">0</token>
+                <Color3 name="Color">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <token name="LineJoinMode">0</token>
+                <float name="Thickness">1.5</float>
+                <float name="Transparency">0</float>
+              </Properties>
+            </Item>
+          </Item>
+          <Item class="TextButton" referent="51">
+            <Properties>
+              <string name="Name">Toggle</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <bool name="AutoButtonColor">false</bool>
+              <Color3 name="BackgroundColor3">
+                <R>1</R>
+                <G>1</G>
+                <B>1</B>
+              </Color3>
+              <int name="BorderSizePixel">0</int>
+              <bool name="ClipsDescendants">true</bool>
+              <UDim2 name="Position">
+                <XS>0</XS>
+                <XO>410</XO>
+                <YS>0</YS>
+                <YO>44</YO>
+              </UDim2>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>112</XO>
+                <YS>0</YS>
+                <YO>62</YO>
+              </UDim2>
+              <string name="Text"></string>
+              <int name="ZIndex">7</int>
+            </Properties>
+            <Item class="UIGradient" referent="52">
+              <Properties>
+                <string name="Name">UIGradient</string>
+                <ColorSequence name="Color">0 0.7882353 1 0.57254905 0 0.5 0.4 0.9019608 0.23529412 0 1 0.18431373 0.69803923 0.12156863 0 </ColorSequence>
+                <float name="Rotation">90</float>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="53">
+              <Properties>
+                <string name="Name">Studs</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://6927295847</uri>
+                </Content>
+                <float name="ImageTransparency">0.8</float>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <token name="ScaleType">2</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <UDim2 name="TileSize">
+                  <XS>0</XS>
+                  <XO>112</XO>
+                  <YS>0</YS>
+                  <YO>124</YO>
+                </UDim2>
+                <int name="ZIndex">7</int>
+              </Properties>
+            </Item>
+            <Item class="Frame" referent="54">
+              <Properties>
+                <string name="Name">Hi</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <Color3 name="BackgroundColor3">
+                  <R>1</R>
+                  <G>1</G>
+                  <B>1</B>
+                </Color3>
+                <int name="BorderSizePixel">0</int>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.225</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>0.45</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">7</int>
+              </Properties>
+              <Item class="UIGradient" referent="55">
+                <Properties>
+                  <string name="Name">UIGradient</string>
+                  <float name="Rotation">90</float>
+                  <NumberSequence name="Transparency">0 0.7 0 1 0.7 0 </NumberSequence>
+                </Properties>
+              </Item>
+            </Item>
+            <Item class="Frame" referent="56">
+              <Properties>
+                <string name="Name">Base</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <Color3 name="BackgroundColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <float name="BackgroundTransparency">0.72</float>
+                <int name="BorderSizePixel">0</int>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>-3</YO>
+                </UDim2>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>0</YS>
+                  <YO>7</YO>
+                </UDim2>
+                <int name="ZIndex">7</int>
+              </Properties>
+            </Item>
+            <Item class="TextLabel" referent="57">
+              <Properties>
+                <string name="Name">Label</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Font name="FontFace">
+                  <Family>
+                    <url>rbxasset://fonts/families/Montserrat.json</url>
+                  </Family>
+                  <Weight>900</Weight>
+                  <Style>Normal</Style>
+                </Font>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <float name="Rotation">0</float>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <string name="Text">SIM</string>
+                <Color3 name="TextColor3">
+                  <R>1</R>
+                  <G>1</G>
+                  <B>1</B>
+                </Color3>
+                <float name="TextSize">28</float>
+                <token name="TextXAlignment">2</token>
+                <int name="ZIndex">9</int>
+              </Properties>
+              <Item class="UIStroke" referent="58">
+                <Properties>
+                  <string name="Name">UIStroke</string>
+                  <token name="ApplyStrokeMode">0</token>
+                  <Color3 name="Color">
+                    <R>0</R>
+                    <G>0</G>
+                    <B>0</B>
+                  </Color3>
+                  <token name="LineJoinMode">0</token>
+                  <float name="Thickness">2.38</float>
+                  <float name="Transparency">0</float>
+                </Properties>
+              </Item>
+            </Item>
+            <Item class="UIScale" referent="59">
+              <Properties>
+                <string name="Name">Press</string>
+              </Properties>
+            </Item>
+            <Item class="Frame" referent="60">
+              <Properties>
+                <string name="Name">Edge</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">10</int>
+              </Properties>
+              <Item class="UIStroke" referent="61">
+                <Properties>
+                  <string name="Name">UIStroke</string>
+                  <token name="ApplyStrokeMode">1</token>
+                  <token name="BorderStrokePosition">2</token>
+                  <Color3 name="Color">
+                    <R>0</R>
+                    <G>0</G>
+                    <B>0</B>
+                  </Color3>
+                  <token name="LineJoinMode">0</token>
+                  <float name="Thickness">4</float>
+                  <float name="Transparency">0</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Frame" referent="62">
+            <Properties>
+              <string name="Name">Edge</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">10</int>
+            </Properties>
+            <Item class="UIStroke" referent="63">
+              <Properties>
+                <string name="Name">UIStroke</string>
+                <token name="ApplyStrokeMode">1</token>
+                <token name="BorderStrokePosition">2</token>
+                <Color3 name="Color">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <token name="LineJoinMode">0</token>
+                <float name="Thickness">4</float>
+                <float name="Transparency">0</float>
+              </Properties>
+            </Item>
+          </Item>
+        </Item>
+        <Item class="Frame" referent="64">
+          <Properties>
+            <string name="Name">Effects</string>
+            <Vector2 name="AnchorPoint">
+              <X>0.5</X>
+              <Y>0.5</Y>
+            </Vector2>
+            <Color3 name="BackgroundColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <int name="BorderSizePixel">0</int>
+            <bool name="ClipsDescendants">true</bool>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>260</XO>
+              <YS>0</YS>
+              <YO>266</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>0</XS>
+              <XO>480</XO>
+              <YS>0</YS>
+              <YO>88</YO>
+            </UDim2>
+            <int name="ZIndex">3</int>
+          </Properties>
+          <Item class="UIGradient" referent="65">
+            <Properties>
+              <string name="Name">UIGradient</string>
+              <ColorSequence name="Color">0 0.22745098 0.2901961 0.4 0 0.5 0.17254902 0.22745098 0.32941177 0 1 0.13333334 0.1764706 0.26666668 0 </ColorSequence>
+              <float name="Rotation">90</float>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="66">
+            <Properties>
+              <string name="Name">Studs</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://6927295847</uri>
+              </Content>
+              <float name="ImageTransparency">0.9</float>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <token name="ScaleType">2</token>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <UDim2 name="TileSize">
+                <XS>0</XS>
+                <XO>120</XO>
+                <YS>0</YS>
+                <YO>117</YO>
+              </UDim2>
+              <int name="ZIndex">3</int>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="67">
+            <Properties>
+              <string name="Name">Icon</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://135141386631584</uri>
+              </Content>
+              <float name="ImageTransparency">1</float>
+              <UDim2 name="Position">
+                <XS>0</XS>
+                <XO>48</XO>
+                <YS>0</YS>
+                <YO>44</YO>
+              </UDim2>
+              <float name="Rotation">-6</float>
+              <token name="ScaleType">3</token>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>64</XO>
+                <YS>0</YS>
+                <YO>64</YO>
+              </UDim2>
+              <int name="ZIndex">6</int>
+            </Properties>
+            <Item class="ImageLabel" referent="68">
+              <Properties>
+                <string name="Name">Ink1</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://135141386631584</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>1</XO>
+                  <YS>0.5</YS>
+                  <YO>1</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="69">
+              <Properties>
+                <string name="Name">Ink2</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://135141386631584</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>2</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="70">
+              <Properties>
+                <string name="Name">Ink3</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://135141386631584</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>-1</XO>
+                  <YS>0.5</YS>
+                  <YO>1</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="71">
+              <Properties>
+                <string name="Name">Ink4</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://135141386631584</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>-2</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="72">
+              <Properties>
+                <string name="Name">Ink5</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://135141386631584</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>-1</XO>
+                  <YS>0.5</YS>
+                  <YO>-1</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="73">
+              <Properties>
+                <string name="Name">Ink6</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://135141386631584</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>-2</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="74">
+              <Properties>
+                <string name="Name">Ink7</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://135141386631584</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>1</XO>
+                  <YS>0.5</YS>
+                  <YO>-1</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="75">
+              <Properties>
+                <string name="Name">Ink8</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://135141386631584</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>2</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="76">
+              <Properties>
+                <string name="Name">Art</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://135141386631584</uri>
+                </Content>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+          </Item>
+          <Item class="TextLabel" referent="77">
+            <Properties>
+              <string name="Name">Title</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Font name="FontFace">
+                <Family>
+                  <url>rbxasset://fonts/families/Montserrat.json</url>
+                </Family>
+                <Weight>900</Weight>
+                <Style>Normal</Style>
+              </Font>
+              <UDim2 name="Position">
+                <XS>0</XS>
+                <XO>212</XO>
+                <YS>0</YS>
+                <YO>27</YO>
+              </UDim2>
+              <float name="Rotation">0</float>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>240</XO>
+                <YS>0</YS>
+                <YO>38</YO>
+              </UDim2>
+              <string name="Text">Efeitos</string>
+              <Color3 name="TextColor3">
+                <R>1</R>
+                <G>1</G>
+                <B>1</B>
+              </Color3>
+              <float name="TextSize">28</float>
+              <token name="TextXAlignment">0</token>
+              <int name="ZIndex">7</int>
+            </Properties>
+            <Item class="UIStroke" referent="78">
+              <Properties>
+                <string name="Name">UIStroke</string>
+                <token name="ApplyStrokeMode">0</token>
+                <Color3 name="Color">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <token name="LineJoinMode">0</token>
+                <float name="Thickness">2.38</float>
+                <float name="Transparency">0</float>
+              </Properties>
+            </Item>
+          </Item>
+          <Item class="TextLabel" referent="79">
+            <Properties>
+              <string name="Name">Hint</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Font name="FontFace">
+                <Family>
+                  <url>rbxasset://fonts/families/Montserrat.json</url>
+                </Family>
+                <Weight>900</Weight>
+                <Style>Normal</Style>
+              </Font>
+              <UDim2 name="Position">
+                <XS>0</XS>
+                <XO>212</XO>
+                <YS>0</YS>
+                <YO>59</YO>
+              </UDim2>
+              <float name="Rotation">0</float>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>240</XO>
+                <YS>0</YS>
+                <YO>26</YO>
+              </UDim2>
+              <string name="Text">Números e confete</string>
+              <Color3 name="TextColor3">
+                <R>0.7254902</R>
+                <G>0.7764706</G>
+                <B>0.8666667</B>
+              </Color3>
+              <float name="TextSize">18</float>
+              <token name="TextXAlignment">0</token>
+              <int name="ZIndex">7</int>
+            </Properties>
+            <Item class="UIStroke" referent="80">
+              <Properties>
+                <string name="Name">UIStroke</string>
+                <token name="ApplyStrokeMode">0</token>
+                <Color3 name="Color">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <token name="LineJoinMode">0</token>
+                <float name="Thickness">1.5</float>
+                <float name="Transparency">0</float>
+              </Properties>
+            </Item>
+          </Item>
+          <Item class="TextButton" referent="81">
+            <Properties>
+              <string name="Name">Toggle</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <bool name="AutoButtonColor">false</bool>
+              <Color3 name="BackgroundColor3">
+                <R>1</R>
+                <G>1</G>
+                <B>1</B>
+              </Color3>
+              <int name="BorderSizePixel">0</int>
+              <bool name="ClipsDescendants">true</bool>
+              <UDim2 name="Position">
+                <XS>0</XS>
+                <XO>410</XO>
+                <YS>0</YS>
+                <YO>44</YO>
+              </UDim2>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>112</XO>
+                <YS>0</YS>
+                <YO>62</YO>
+              </UDim2>
+              <string name="Text"></string>
+              <int name="ZIndex">7</int>
+            </Properties>
+            <Item class="UIGradient" referent="82">
+              <Properties>
+                <string name="Name">UIGradient</string>
+                <ColorSequence name="Color">0 0.7882353 1 0.57254905 0 0.5 0.4 0.9019608 0.23529412 0 1 0.18431373 0.69803923 0.12156863 0 </ColorSequence>
+                <float name="Rotation">90</float>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="83">
+              <Properties>
+                <string name="Name">Studs</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://6927295847</uri>
+                </Content>
+                <float name="ImageTransparency">0.8</float>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <token name="ScaleType">2</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <UDim2 name="TileSize">
+                  <XS>0</XS>
+                  <XO>112</XO>
+                  <YS>0</YS>
+                  <YO>124</YO>
+                </UDim2>
+                <int name="ZIndex">7</int>
+              </Properties>
+            </Item>
+            <Item class="Frame" referent="84">
+              <Properties>
+                <string name="Name">Hi</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <Color3 name="BackgroundColor3">
+                  <R>1</R>
+                  <G>1</G>
+                  <B>1</B>
+                </Color3>
+                <int name="BorderSizePixel">0</int>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.225</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>0.45</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">7</int>
+              </Properties>
+              <Item class="UIGradient" referent="85">
+                <Properties>
+                  <string name="Name">UIGradient</string>
+                  <float name="Rotation">90</float>
+                  <NumberSequence name="Transparency">0 0.7 0 1 0.7 0 </NumberSequence>
+                </Properties>
+              </Item>
+            </Item>
+            <Item class="Frame" referent="86">
+              <Properties>
+                <string name="Name">Base</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <Color3 name="BackgroundColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <float name="BackgroundTransparency">0.72</float>
+                <int name="BorderSizePixel">0</int>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>-3</YO>
+                </UDim2>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>0</YS>
+                  <YO>7</YO>
+                </UDim2>
+                <int name="ZIndex">7</int>
+              </Properties>
+            </Item>
+            <Item class="TextLabel" referent="87">
+              <Properties>
+                <string name="Name">Label</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Font name="FontFace">
+                  <Family>
+                    <url>rbxasset://fonts/families/Montserrat.json</url>
+                  </Family>
+                  <Weight>900</Weight>
+                  <Style>Normal</Style>
+                </Font>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <float name="Rotation">0</float>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <string name="Text">SIM</string>
+                <Color3 name="TextColor3">
+                  <R>1</R>
+                  <G>1</G>
+                  <B>1</B>
+                </Color3>
+                <float name="TextSize">28</float>
+                <token name="TextXAlignment">2</token>
+                <int name="ZIndex">9</int>
+              </Properties>
+              <Item class="UIStroke" referent="88">
+                <Properties>
+                  <string name="Name">UIStroke</string>
+                  <token name="ApplyStrokeMode">0</token>
+                  <Color3 name="Color">
+                    <R>0</R>
+                    <G>0</G>
+                    <B>0</B>
+                  </Color3>
+                  <token name="LineJoinMode">0</token>
+                  <float name="Thickness">2.38</float>
+                  <float name="Transparency">0</float>
+                </Properties>
+              </Item>
+            </Item>
+            <Item class="UIScale" referent="89">
+              <Properties>
+                <string name="Name">Press</string>
+              </Properties>
+            </Item>
+            <Item class="Frame" referent="90">
+              <Properties>
+                <string name="Name">Edge</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">10</int>
+              </Properties>
+              <Item class="UIStroke" referent="91">
+                <Properties>
+                  <string name="Name">UIStroke</string>
+                  <token name="ApplyStrokeMode">1</token>
+                  <token name="BorderStrokePosition">2</token>
+                  <Color3 name="Color">
+                    <R>0</R>
+                    <G>0</G>
+                    <B>0</B>
+                  </Color3>
+                  <token name="LineJoinMode">0</token>
+                  <float name="Thickness">4</float>
+                  <float name="Transparency">0</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Frame" referent="92">
+            <Properties>
+              <string name="Name">Edge</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">10</int>
+            </Properties>
+            <Item class="UIStroke" referent="93">
+              <Properties>
+                <string name="Name">UIStroke</string>
+                <token name="ApplyStrokeMode">1</token>
+                <token name="BorderStrokePosition">2</token>
+                <Color3 name="Color">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <token name="LineJoinMode">0</token>
+                <float name="Thickness">4</float>
+                <float name="Transparency">0</float>
+              </Properties>
+            </Item>
+          </Item>
+        </Item>
+        <Item class="Frame" referent="94">
+          <Properties>
+            <string name="Name">Motion</string>
+            <Vector2 name="AnchorPoint">
+              <X>0.5</X>
+              <Y>0.5</Y>
+            </Vector2>
+            <Color3 name="BackgroundColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <int name="BorderSizePixel">0</int>
+            <bool name="ClipsDescendants">true</bool>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>260</XO>
+              <YS>0</YS>
+              <YO>364</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>0</XS>
+              <XO>480</XO>
+              <YS>0</YS>
+              <YO>88</YO>
+            </UDim2>
+            <int name="ZIndex">3</int>
+          </Properties>
+          <Item class="UIGradient" referent="95">
+            <Properties>
+              <string name="Name">UIGradient</string>
+              <ColorSequence name="Color">0 0.22745098 0.2901961 0.4 0 0.5 0.17254902 0.22745098 0.32941177 0 1 0.13333334 0.1764706 0.26666668 0 </ColorSequence>
+              <float name="Rotation">90</float>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="96">
+            <Properties>
+              <string name="Name">Studs</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://6927295847</uri>
+              </Content>
+              <float name="ImageTransparency">0.9</float>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <token name="ScaleType">2</token>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <UDim2 name="TileSize">
+                <XS>0</XS>
+                <XO>120</XO>
+                <YS>0</YS>
+                <YO>117</YO>
+              </UDim2>
+              <int name="ZIndex">3</int>
+            </Properties>
+          </Item>
+          <Item class="ImageLabel" referent="97">
+            <Properties>
+              <string name="Name">Icon</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Content name="ImageContent">
+                <uri>rbxassetid://131389088670356</uri>
+              </Content>
+              <float name="ImageTransparency">1</float>
+              <UDim2 name="Position">
+                <XS>0</XS>
+                <XO>48</XO>
+                <YS>0</YS>
+                <YO>44</YO>
+              </UDim2>
+              <float name="Rotation">-6</float>
+              <token name="ScaleType">3</token>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>64</XO>
+                <YS>0</YS>
+                <YO>64</YO>
+              </UDim2>
+              <int name="ZIndex">6</int>
+            </Properties>
+            <Item class="ImageLabel" referent="98">
+              <Properties>
+                <string name="Name">Ink1</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://131389088670356</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>1</XO>
+                  <YS>0.5</YS>
+                  <YO>1</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="99">
+              <Properties>
+                <string name="Name">Ink2</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://131389088670356</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>2</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="100">
+              <Properties>
+                <string name="Name">Ink3</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://131389088670356</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>-1</XO>
+                  <YS>0.5</YS>
+                  <YO>1</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="101">
+              <Properties>
+                <string name="Name">Ink4</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://131389088670356</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>-2</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="102">
+              <Properties>
+                <string name="Name">Ink5</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://131389088670356</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>-1</XO>
+                  <YS>0.5</YS>
+                  <YO>-1</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="103">
+              <Properties>
+                <string name="Name">Ink6</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://131389088670356</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>-2</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="104">
+              <Properties>
+                <string name="Name">Ink7</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://131389088670356</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>1</XO>
+                  <YS>0.5</YS>
+                  <YO>-1</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="105">
+              <Properties>
+                <string name="Name">Ink8</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://131389088670356</uri>
+                </Content>
+                <Color3 name="ImageColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>2</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="106">
+              <Properties>
+                <string name="Name">Art</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://131389088670356</uri>
+                </Content>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <token name="ScaleType">3</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">6</int>
+              </Properties>
+            </Item>
+          </Item>
+          <Item class="TextLabel" referent="107">
+            <Properties>
+              <string name="Name">Title</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Font name="FontFace">
+                <Family>
+                  <url>rbxasset://fonts/families/Montserrat.json</url>
+                </Family>
+                <Weight>900</Weight>
+                <Style>Normal</Style>
+              </Font>
+              <UDim2 name="Position">
+                <XS>0</XS>
+                <XO>212</XO>
+                <YS>0</YS>
+                <YO>27</YO>
+              </UDim2>
+              <float name="Rotation">0</float>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>240</XO>
+                <YS>0</YS>
+                <YO>38</YO>
+              </UDim2>
+              <string name="Text">Menus 3D</string>
+              <Color3 name="TextColor3">
+                <R>1</R>
+                <G>1</G>
+                <B>1</B>
+              </Color3>
+              <float name="TextSize">28</float>
+              <token name="TextXAlignment">0</token>
+              <int name="ZIndex">7</int>
+            </Properties>
+            <Item class="UIStroke" referent="108">
+              <Properties>
+                <string name="Name">UIStroke</string>
+                <token name="ApplyStrokeMode">0</token>
+                <Color3 name="Color">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <token name="LineJoinMode">0</token>
+                <float name="Thickness">2.38</float>
+                <float name="Transparency">0</float>
+              </Properties>
+            </Item>
+          </Item>
+          <Item class="TextLabel" referent="109">
+            <Properties>
+              <string name="Name">Hint</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <Font name="FontFace">
+                <Family>
+                  <url>rbxasset://fonts/families/Montserrat.json</url>
+                </Family>
+                <Weight>900</Weight>
+                <Style>Normal</Style>
+              </Font>
+              <UDim2 name="Position">
+                <XS>0</XS>
+                <XO>212</XO>
+                <YS>0</YS>
+                <YO>59</YO>
+              </UDim2>
+              <float name="Rotation">0</float>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>240</XO>
+                <YS>0</YS>
+                <YO>26</YO>
+              </UDim2>
+              <string name="Text">Janelas que mexem</string>
+              <Color3 name="TextColor3">
+                <R>0.7254902</R>
+                <G>0.7764706</G>
+                <B>0.8666667</B>
+              </Color3>
+              <float name="TextSize">18</float>
+              <token name="TextXAlignment">0</token>
+              <int name="ZIndex">7</int>
+            </Properties>
+            <Item class="UIStroke" referent="110">
+              <Properties>
+                <string name="Name">UIStroke</string>
+                <token name="ApplyStrokeMode">0</token>
+                <Color3 name="Color">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <token name="LineJoinMode">0</token>
+                <float name="Thickness">1.5</float>
+                <float name="Transparency">0</float>
+              </Properties>
+            </Item>
+          </Item>
+          <Item class="TextButton" referent="111">
+            <Properties>
+              <string name="Name">Toggle</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <bool name="AutoButtonColor">false</bool>
+              <Color3 name="BackgroundColor3">
+                <R>1</R>
+                <G>1</G>
+                <B>1</B>
+              </Color3>
+              <int name="BorderSizePixel">0</int>
+              <bool name="ClipsDescendants">true</bool>
+              <UDim2 name="Position">
+                <XS>0</XS>
+                <XO>410</XO>
+                <YS>0</YS>
+                <YO>44</YO>
+              </UDim2>
+              <UDim2 name="Size">
+                <XS>0</XS>
+                <XO>112</XO>
+                <YS>0</YS>
+                <YO>62</YO>
+              </UDim2>
+              <string name="Text"></string>
+              <int name="ZIndex">7</int>
+            </Properties>
+            <Item class="UIGradient" referent="112">
+              <Properties>
+                <string name="Name">UIGradient</string>
+                <ColorSequence name="Color">0 0.7882353 1 0.57254905 0 0.5 0.4 0.9019608 0.23529412 0 1 0.18431373 0.69803923 0.12156863 0 </ColorSequence>
+                <float name="Rotation">90</float>
+              </Properties>
+            </Item>
+            <Item class="ImageLabel" referent="113">
+              <Properties>
+                <string name="Name">Studs</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Content name="ImageContent">
+                  <uri>rbxassetid://6927295847</uri>
+                </Content>
+                <float name="ImageTransparency">0.8</float>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <token name="ScaleType">2</token>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <UDim2 name="TileSize">
+                  <XS>0</XS>
+                  <XO>112</XO>
+                  <YS>0</YS>
+                  <YO>124</YO>
+                </UDim2>
+                <int name="ZIndex">7</int>
+              </Properties>
+            </Item>
+            <Item class="Frame" referent="114">
+              <Properties>
+                <string name="Name">Hi</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <Color3 name="BackgroundColor3">
+                  <R>1</R>
+                  <G>1</G>
+                  <B>1</B>
+                </Color3>
+                <int name="BorderSizePixel">0</int>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.225</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>0.45</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">7</int>
+              </Properties>
+              <Item class="UIGradient" referent="115">
+                <Properties>
+                  <string name="Name">UIGradient</string>
+                  <float name="Rotation">90</float>
+                  <NumberSequence name="Transparency">0 0.7 0 1 0.7 0 </NumberSequence>
+                </Properties>
+              </Item>
+            </Item>
+            <Item class="Frame" referent="116">
+              <Properties>
+                <string name="Name">Base</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <Color3 name="BackgroundColor3">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <float name="BackgroundTransparency">0.72</float>
+                <int name="BorderSizePixel">0</int>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>-3</YO>
+                </UDim2>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>0</YS>
+                  <YO>7</YO>
+                </UDim2>
+                <int name="ZIndex">7</int>
+              </Properties>
+            </Item>
+            <Item class="TextLabel" referent="117">
+              <Properties>
+                <string name="Name">Label</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <Font name="FontFace">
+                  <Family>
+                    <url>rbxasset://fonts/families/Montserrat.json</url>
+                  </Family>
+                  <Weight>900</Weight>
+                  <Style>Normal</Style>
+                </Font>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <float name="Rotation">0</float>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <string name="Text">SIM</string>
+                <Color3 name="TextColor3">
+                  <R>1</R>
+                  <G>1</G>
+                  <B>1</B>
+                </Color3>
+                <float name="TextSize">28</float>
+                <token name="TextXAlignment">2</token>
+                <int name="ZIndex">9</int>
+              </Properties>
+              <Item class="UIStroke" referent="118">
+                <Properties>
+                  <string name="Name">UIStroke</string>
+                  <token name="ApplyStrokeMode">0</token>
+                  <Color3 name="Color">
+                    <R>0</R>
+                    <G>0</G>
+                    <B>0</B>
+                  </Color3>
+                  <token name="LineJoinMode">0</token>
+                  <float name="Thickness">2.38</float>
+                  <float name="Transparency">0</float>
+                </Properties>
+              </Item>
+            </Item>
+            <Item class="UIScale" referent="119">
+              <Properties>
+                <string name="Name">Press</string>
+              </Properties>
+            </Item>
+            <Item class="Frame" referent="120">
+              <Properties>
+                <string name="Name">Edge</string>
+                <Vector2 name="AnchorPoint">
+                  <X>0.5</X>
+                  <Y>0.5</Y>
+                </Vector2>
+                <float name="BackgroundTransparency">1</float>
+                <UDim2 name="Position">
+                  <XS>0.5</XS>
+                  <XO>0</XO>
+                  <YS>0.5</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <UDim2 name="Size">
+                  <XS>1</XS>
+                  <XO>0</XO>
+                  <YS>1</YS>
+                  <YO>0</YO>
+                </UDim2>
+                <int name="ZIndex">10</int>
+              </Properties>
+              <Item class="UIStroke" referent="121">
+                <Properties>
+                  <string name="Name">UIStroke</string>
+                  <token name="ApplyStrokeMode">1</token>
+                  <token name="BorderStrokePosition">2</token>
+                  <Color3 name="Color">
+                    <R>0</R>
+                    <G>0</G>
+                    <B>0</B>
+                  </Color3>
+                  <token name="LineJoinMode">0</token>
+                  <float name="Thickness">4</float>
+                  <float name="Transparency">0</float>
+                </Properties>
+              </Item>
+            </Item>
+          </Item>
+          <Item class="Frame" referent="122">
+            <Properties>
+              <string name="Name">Edge</string>
+              <Vector2 name="AnchorPoint">
+                <X>0.5</X>
+                <Y>0.5</Y>
+              </Vector2>
+              <float name="BackgroundTransparency">1</float>
+              <UDim2 name="Position">
+                <XS>0.5</XS>
+                <XO>0</XO>
+                <YS>0.5</YS>
+                <YO>0</YO>
+              </UDim2>
+              <UDim2 name="Size">
+                <XS>1</XS>
+                <XO>0</XO>
+                <YS>1</YS>
+                <YO>0</YO>
+              </UDim2>
+              <int name="ZIndex">10</int>
+            </Properties>
+            <Item class="UIStroke" referent="123">
+              <Properties>
+                <string name="Name">UIStroke</string>
+                <token name="ApplyStrokeMode">1</token>
+                <token name="BorderStrokePosition">2</token>
+                <Color3 name="Color">
+                  <R>0</R>
+                  <G>0</G>
+                  <B>0</B>
+                </Color3>
+                <token name="LineJoinMode">0</token>
+                <float name="Thickness">4</float>
+                <float name="Transparency">0</float>
+              </Properties>
+            </Item>
+          </Item>
+        </Item>
+      </Item>
+      <Item class="Frame" referent="124">
+        <Properties>
+          <string name="Name">Edge</string>
+          <Vector2 name="AnchorPoint">
+            <X>0.5</X>
+            <Y>0.5</Y>
+          </Vector2>
+          <float name="BackgroundTransparency">1</float>
+          <UDim2 name="Position">
+            <XS>0.5</XS>
+            <XO>0</XO>
+            <YS>0.5</YS>
+            <YO>0</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>1</XS>
+            <XO>0</XO>
+            <YS>1</YS>
+            <YO>0</YO>
+          </UDim2>
+          <int name="ZIndex">10</int>
+        </Properties>
+        <Item class="UIStroke" referent="125">
+          <Properties>
+            <string name="Name">UIStroke</string>
+            <token name="ApplyStrokeMode">1</token>
+            <token name="BorderStrokePosition">2</token>
+            <Color3 name="Color">
+              <R>0</R>
+              <G>0</G>
+              <B>0</B>
+            </Color3>
+            <token name="LineJoinMode">0</token>
+            <float name="Thickness">5</float>
+            <float name="Transparency">0</float>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="ImageLabel" referent="126">
+      <Properties>
+        <string name="Name">Window_Shadow</string>
+        <Vector2 name="AnchorPoint">
+          <X>0.5</X>
+          <Y>0.5</Y>
+        </Vector2>
+        <float name="BackgroundTransparency">1</float>
+        <Content name="ImageContent">
+          <uri>rbxassetid://128798997810646</uri>
+        </Content>
+        <Color3 name="ImageColor3">
+          <R>0.019607844</R>
+          <G>0.03137255</G>
+          <B>0.101960786</B>
+        </Color3>
+        <float name="ImageTransparency">0.1</float>
+        <UDim2 name="Position">
+          <XS>0.5</XS>
+          <XO>0</XO>
+          <YS>0.5</YS>
+          <YO>14</YO>
+        </UDim2>
+        <float name="Rotation">0</float>
+        <token name="ScaleType">1</token>
+        <UDim2 name="Size">
+          <XS>0</XS>
+          <XO>648</XO>
+          <YS>0</YS>
+          <YO>558</YO>
+        </UDim2>
+        <Rect2D name="SliceCenter">
+          <min>
+            <X>64</X>
+            <Y>64</Y>
+          </min>
+          <max>
+            <X>192</X>
+            <Y>192</Y>
+          </max>
+        </Rect2D>
+        <float name="SliceScale">1</float>
+        <int name="ZIndex">0</int>
+      </Properties>
+      <Item class="UIScale" referent="127">
+        <Properties>
+          <string name="Name">Fit</string>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

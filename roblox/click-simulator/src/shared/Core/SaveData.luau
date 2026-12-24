@@ -28,6 +28,13 @@ function SaveData.deserialize(data: any): Economy.Profile
 			profile.levels[id] = wholeNumber(data.levels[id], upgrade.maxLevel)
 		end
 	end
+	if type(data.settings) == "table" then
+		for key in Config.Settings do
+			if type(data.settings[key]) == "boolean" then
+				profile.settings[key] = data.settings[key]
+			end
+		end
+	end
 	return profile
 end
 
@@ -38,6 +45,7 @@ function SaveData.serialize(profile: Economy.Profile)
 		coins = profile.coins,
 		rebirths = profile.rebirths,
 		levels = table.clone(profile.levels),
+		settings = table.clone(profile.settings),
 	}
 end
 

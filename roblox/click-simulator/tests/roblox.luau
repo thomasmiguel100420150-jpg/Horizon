@@ -74,6 +74,15 @@ local function newSignal(s)
 			table.insert(handlers, c)
 			return c
 		end,
+		Wait = function(self)
+			local thread = coroutine.running()
+			local connection
+			connection = self:Connect(function(...)
+				table.remove(handlers, table.find(handlers, connection))
+				s.task.spawn(thread, ...)
+			end)
+			return coroutine.yield()
+		end,
 		Fire = function(_, ...)
 			for _, c in table.clone(handlers) do
 				s.task.spawn(c.f, ...)
@@ -93,6 +102,12 @@ local SIGNALS = {
 	PlayerRemoving = true,
 	CharacterAdded = true,
 	InputBegan = true,
+	DescendantAdded = true,
+	MouseEnter = true,
+	MouseLeave = true,
+	MouseButton1Down = true,
+	MouseButton1Up = true,
+	RenderStepped = true,
 }
 local methods = {}
 
@@ -109,6 +124,8 @@ local function wrap(s, real)
 				return self._props[key]
 			elseif key == "Character" then
 				return nil -- jogador ainda sem personagem
+			elseif key == "AbsolutePosition" or key == "AbsoluteSize" then
+				return roblox.Vector2.new(100, 100) -- não há layout aqui
 			elseif SIGNALS[key] then
 				self._signals[key] = self._signals[key] or newSignal(s)
 				return self._signals[key]
@@ -130,7 +147,9 @@ local function wrap(s, real)
 					table.insert(value._children, self)
 				end
 			else
-				real[key] = value -- valida nome e tipo
+				if type(value) ~= "table" then
+					real[key] = value -- valida nome e tipo
+				end
 				self._props[key] = value
 			end
 		end,
@@ -180,7 +199,32 @@ function methods.SetAttribute(self, name, value)
 	if self._attrs[name] ~= value then
 		self._attrs[name] = value
 		self.AttributeChanged:Fire(name)
+		self:GetAttributeChangedSignal(name):Fire()
 	end
+end
+function methods.GetAttributeChangedSignal(self, name)
+	local key = "attribute " .. name
+	self._signals[key] = self._signals[key] or newSignal(self._s)
+	return self._signals[key]
+end
+function methods.GetPropertyChangedSignal(self, name)
+	local key = "property " .. name
+	self._signals[key] = self._signals[key] or newSignal(self._s)
+	return self._signals[key]
+end
+function methods.GetDescendants(self)
+	local out = {}
+	local function visit(node)
+		for _, child in node._children do
+			table.insert(out, child)
+			visit(child)
+		end
+	end
+	visit(self)
+	return out
+end
+function methods.Play(self)
+	self:SetAttribute("Plays", (self:GetAttribute("Plays") or 0) + 1)
 end
 function methods.Clone(self)
 	local copy = wrap(self._s, self._real:Clone())
@@ -289,15 +333,39 @@ function Sim.newServer(cloud, options)
 			table.insert(server.closeHandlers, f)
 		end,
 	}
-	services.GuiService = { ReducedMotionEnabled = false }
-	services.UserInputService = { InputBegan = newSignal(s), PreferredInput = "KeyboardAndMouse" }
+	services.GuiService = {
+		ReducedMotionEnabled = false,
+		GetGuiInset = function()
+			return roblox.Vector2.new(0, 58), roblox.Vector2.new(0, 0)
+		end,
+	}
+	services.UserInputService = {
+		InputBegan = newSignal(s),
+		GetMouseLocation = function()
+			return roblox.Vector2.new(0, 0)
+		end,
+	}
+	services.RunService.RenderStepped = newSignal(s)
+	services.ContentProvider = { PreloadAsync = function() end }
+	services.SoundService = wrap(s, roblox.Instance.new("Folder"))
+	local camera = wrap(s, roblox.Instance.new("Camera"))
+	camera._props.ViewportSize = options.viewport or roblox.Vector2.new(1920, 1080)
+	camera._props.FieldOfView = 70
+	camera.Parent = services.Workspace
+	services.Workspace._props.CurrentCamera = camera
+	-- Tween: chega no valor final depois do tempo pedido.
 	services.TweenService = {
-		Create = function(_, target, _, goal)
+		Create = function(_, target, info, goal)
+			local completed = newSignal(s)
 			return {
+				Completed = completed,
 				Play = function()
-					for key, value in goal do
-						target[key] = value
-					end
+					s.task.delay(info.time, function()
+						for key, value in goal do
+							target[key] = value
+						end
+						completed:Fire()
+					end)
 				end,
 			}
 		end,
@@ -351,10 +419,20 @@ function Sim.newServer(cloud, options)
 				end,
 			}),
 			TweenInfo = {
-				new = function()
-					return {}
+				new = function(time)
+					return { time = time }
 				end,
 			},
+			workspace = services.Workspace,
+			Vector2 = roblox.Vector2,
+			Vector3 = roblox.Vector3,
+			CFrame = roblox.CFrame,
+			Rect = roblox.Rect,
+			UDim = roblox.UDim,
+			Font = roblox.Font,
+			ColorSequence = roblox.ColorSequence,
+			ColorSequenceKeypoint = roblox.ColorSequenceKeypoint,
+			NumberSequence = roblox.NumberSequence,
 			UDim2 = roblox.UDim2,
 			Color3 = roblox.Color3,
 		}
@@ -419,12 +497,14 @@ function Sim.newServer(cloud, options)
 		return s.now - started
 	end
 
-	-- Cliente: roda o LocalScript de verdade contra a Hud de verdade, ligado a este servidor.
+	-- Cliente: roda o LocalScript de verdade contra as telas de verdade, ligado a este servidor.
 	function server.startClient(player)
 		local gui = wrap(s, roblox.Instance.new("Folder"))
 		gui.Name = "PlayerGui"
 		gui.Parent = player
-		services.StarterGui.Hud:Clone().Parent = gui
+		for _, screen in services.StarterGui:GetChildren() do
+			screen:Clone().Parent = gui
+		end
 		Players._props.LocalPlayer = player
 		for _, remote in services.ReplicatedStorage.Remotes:GetChildren() do
 			remote._props.FireServer = function(_, ...)
@@ -432,7 +512,13 @@ function Sim.newServer(cloud, options)
 			end
 		end
 		s.task.spawn(run, services.StarterPlayer.StarterPlayerScripts.Client)
-		return gui.Hud
+		s.task.spawn(function()
+			while true do
+				s.task.wait(0.05)
+				services.RunService.RenderStepped:Fire(0.05)
+			end
+		end)
+		return gui
 	end
 	return server
 end

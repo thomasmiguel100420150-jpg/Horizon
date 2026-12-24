@@ -1318,8 +1318,8 @@
         "TextScaled": true,
         "FontFace": {
          "Font": {
-          "family": "rbxasset://fonts/families/FredokaOne.json",
-          "weight": "Regular",
+          "family": "rbxasset://fonts/families/Montserrat.json",
+          "weight": "Heavy",
           "style": "Normal"
          }
         }

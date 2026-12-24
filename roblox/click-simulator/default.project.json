@@ -21,13 +21,17 @@
         "$className": "Folder",
         "Click": { "$className": "RemoteEvent" },
         "BuyUpgrade": { "$className": "RemoteEvent" },
-        "Rebirth": { "$className": "RemoteEvent" }
+        "Rebirth": { "$className": "RemoteEvent" },
+        "SetSetting": { "$className": "RemoteEvent" }
       }
     },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
-    "StarterGui": { "Hud": { "$path": "src/gui/Hud.model.json" } },
+    "StarterGui": {
+      "$properties": { "ScreenOrientation": "LandscapeSensor" },
+      "$path": "src/gui"
+    },
     "StarterPlayer": {
-      "StarterPlayerScripts": { "Client": { "$path": "src/client/Client.client.luau" } }
+      "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
     }
   }
 }

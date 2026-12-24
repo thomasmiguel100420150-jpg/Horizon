@@ -6,6 +6,7 @@ export type Profile = {
 	coins: number,
 	rebirths: number,
 	levels: { [string]: number },
+	settings: { [string]: boolean },
 }
 
 local Economy = {}
@@ -15,7 +16,7 @@ function Economy.newProfile(): Profile
 	for id in Config.Upgrades do
 		levels[id] = 0
 	end
-	return { coins = 0, rebirths = 0, levels = levels }
+	return { coins = 0, rebirths = 0, levels = levels, settings = table.clone(Config.Settings) }
 end
 
 function Economy.multiplier(rebirths: number): number
@@ -75,6 +76,14 @@ function Economy.rebirth(profile: Profile): boolean
 	for id in profile.levels do
 		profile.levels[id] = 0
 	end
+	return true
+end
+
+function Economy.setSetting(profile: Profile, key: string, value: boolean): boolean
+	if profile.settings[key] == nil then
+		return false
+	end
+	profile.settings[key] = value
 	return true
 end
 
