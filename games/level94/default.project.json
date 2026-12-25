@@ -1,0 +1,46 @@
+{
+  "name": "Level94",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" },
+      "Assets": { "$path": "assets/Assets.rbxm" }
+    },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "StarterPlayer": {
+      "$properties": {
+        "CameraMode": "LockFirstPerson",
+        "CharacterWalkSpeed": 10,
+        "CharacterUseJumpPower": false,
+        "CharacterJumpHeight": 5,
+        "EnableMouseLockOption": false
+      },
+      "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
+    },
+    "Players": { "$properties": { "CharacterAutoLoads": false } },
+    "StarterGui": { "$properties": { "ScreenOrientation": "LandscapeSensor" } },
+    "Workspace": {
+      "$properties": { "StreamingEnabled": false, "FallenPartsDestroyHeight": -200 },
+      "Mapa": { "$path": "assets/Map.rbxm" },
+      "Terrain": {
+        "$className": "Terrain",
+        "$properties": { "Decoration": true },
+        "Clouds": { "$className": "Clouds", "$properties": { "Cover": 0.55, "Density": 0.45, "Color": [1, 0.98, 0.94] } }
+      }
+    },
+    "Lighting": {
+      "$properties": {
+        "Technology": "Future", "LightingStyle": "Realistic", "PrioritizeLightingQuality": true, "GlobalShadows": true, "ShadowSoftness": 0.25,
+        "EnvironmentDiffuseScale": 1, "EnvironmentSpecularScale": 1,
+        "Brightness": 2.6, "ClockTime": 10, "GeographicLatitude": 38,
+        "Ambient": [0.16, 0.16, 0.18], "OutdoorAmbient": [0.42, 0.44, 0.48]
+      },
+      "Atmosfera": { "$className": "Atmosphere", "$properties": { "Density": 0.34, "Offset": 0.1, "Color": [0.82, 0.86, 0.86], "Decay": [0.55, 0.6, 0.62], "Glare": 0.3, "Haze": 1.6 } },
+      "Bloom": { "$className": "BloomEffect", "$properties": { "Intensity": 0.35, "Size": 28, "Threshold": 1.4 } },
+      "Cor": { "$className": "ColorCorrectionEffect", "$properties": { "Contrast": 0.08, "Saturation": -0.08, "TintColor": [1, 0.98, 0.93] } },
+      "Raios": { "$className": "SunRaysEffect", "$properties": { "Intensity": 0.06, "Spread": 0.8 } },
+      "Foco": { "$className": "DepthOfFieldEffect", "$properties": { "FarIntensity": 0.12, "NearIntensity": 0, "FocusDistance": 60, "InFocusRadius": 90 } }
+    },
+    "SoundService": { "$properties": { "RespectFilteringEnabled": true } }
+  }
+}
