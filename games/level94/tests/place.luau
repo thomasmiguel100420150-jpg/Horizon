@@ -1,6 +1,6 @@
--- lune run tests/place.luau : abre o .rbxl final e confere se o que os scripts procuram existe mesmo
+-- lune run tests/place.luau : abre o .rbxlx final e confere se o que os scripts procuram existe mesmo
 local fs, R = require("@lune/fs"), require("@lune/roblox")
-local g = R.deserializePlace(fs.readFile("Level94.rbxl"))
+local g = R.deserializePlace(fs.readFile("Level94.rbxlx"))
 local ws, rs = g:GetService("Workspace"), g:GetService("ReplicatedStorage")
 local n = {}
 local parts = 0

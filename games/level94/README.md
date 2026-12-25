@@ -3,7 +3,7 @@
 Jogo liminal em primeira pessoa inspirado no Level 94 das Backrooms.
 
 ## Abrir
-Abra `Level94.rbxl` no Roblox Studio e aperte **Play** (F5). As colinas são esculpidas ao iniciar;
+Abra `Level94.rbxlx` no Roblox Studio e aperte **Play** (F5). As colinas são esculpidas ao iniciar;
 no modo de edição aparecem só as construções. Para publicar: File > Publish to Roblox.
 
 ## Como se joga
@@ -25,7 +25,7 @@ Shift corre, F liga a lanterna, E interage, B muda o balanço da câmera (normal
 ## Refazer e testar
 ```
 lune run tools/bake.luau
-rojo build default.project.json -o Level94.rbxl
+rojo build default.project.json -o Level94.rbxlx
 lune run tests/run.luau
 lune run tests/place.luau
 ```

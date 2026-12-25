@@ -78,6 +78,39 @@ function World.light(position: Vector3)
 	if windEq then
 		windEq.HighGain = if inside then -40 else -14
 	end
+	World.ambience(inside)
+end
+
+-- laços de ambiente e portas; só começam depois que o arquivo foi aprovado
+local crickets: Sound?
+local fountain: Sound?
+function World.ambience(inside: boolean)
+	if not crickets and Sounds.Ready.Grilos then
+		local s = Sounds.make("Grilos", SoundService, 0, true)
+		s:Play()
+		crickets = s
+	end
+	local c = crickets
+	if c then
+		c.Volume += (0.16 * World.Night * (if inside then 0.35 else 1) - c.Volume) * 0.1
+	end
+	if not fountain and Sounds.Ready.Fonte then
+		local water = CollectionService:GetTagged("Fonte")[1]
+		if water then
+			local s = Sounds.make("Fonte", water, 0.45, true)
+			s.RollOffMaxDistance = 90
+			s:Play()
+			fountain = s
+		end
+	end
+end
+
+function World.watchDoors()
+	for _, leaf in CollectionService:GetTagged("Porta") do
+		leaf:GetAttributeChangedSignal("Aberta"):Connect(function()
+			Sounds.play("Porta", 0.5, 0.92 + math.random() * 0.16, leaf)
+		end)
+	end
 end
 
 -- TV chiando e poste piscando de vez em quando

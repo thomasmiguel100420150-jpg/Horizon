@@ -24,6 +24,7 @@ Sounds.load()
 Hud.start()
 Hud.card("LEVEL 94\nMOTION")
 CameraRig.start()
+World.watchDoors()
 Flashlight.start()
 pcall(function()
 	StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
@@ -141,7 +142,7 @@ end)
 Net.get("Caught").OnClientEvent:Connect(function(model: Model?)
 	local cam = Workspace.CurrentCamera
 	CameraRig.Suspended = true
-	Sounds.play("Susto", 0.7, 0.45)
+	Sounds.play("Susto", 0.7, 0.8)
 	Sounds.play("Grave", 1, 0.5)
 	local head = model and model:FindFirstChild("Cabeca")
 	if cam and head and head:IsA("BasePart") then
@@ -164,6 +165,7 @@ end)
 
 Net.get("Ending").OnClientEvent:Connect(function()
 	Hud.say("Tec. Tec. Tec.", 3)
+	Sounds.play("Corda", 0.7)
 	World.musicBox(0)
 	local cam = Workspace.CurrentCamera
 	local king = Workspace:FindFirstChild("Rei", true)

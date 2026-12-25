@@ -1,0 +1,11 @@
+{"name":"level94","roles":[
+{"name":"PassoGrama","query":"footstep grass","kind":"SoundEffect","min_len":0.1,"max_len":1.5,"volume":0.4},
+{"name":"PassoMadeira","query":"footstep wood","kind":"SoundEffect","min_len":0.1,"max_len":1.5,"volume":0.4},
+{"name":"PassoConcreto","query":"footstep concrete","kind":"SoundEffect","min_len":0.1,"max_len":1.5,"volume":0.4},
+{"name":"Vento","query":"wind ambience loop","kind":"SoundEffect","min_len":8,"max_len":400,"volume":0.3,"looped":true},
+{"name":"Grilos","query":"crickets night ambience","kind":"SoundEffect","min_len":5,"max_len":400,"volume":0.2,"looped":true},
+{"name":"Porta","query":"wooden door creak open","kind":"SoundEffect","min_len":0.4,"max_len":4,"volume":0.4},
+{"name":"Clique","query":"flashlight click","kind":"SoundEffect","min_len":0.03,"max_len":1.2,"volume":0.4},
+{"name":"Susto","query":"jumpscare","kind":"SoundEffect","min_len":0.5,"max_len":6,"volume":0.6},
+{"name":"Corda","query":"wind up toy","kind":"SoundEffect","min_len":0.5,"max_len":12,"volume":0.4},
+{"name":"Fonte","query":"water fountain loop","kind":"SoundEffect","min_len":3,"max_len":300,"volume":0.3,"looped":true}]}
