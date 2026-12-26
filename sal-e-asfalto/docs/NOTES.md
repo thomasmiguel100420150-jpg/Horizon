@@ -21,11 +21,12 @@
 - W6 sky + renderer: done (tiers, governor; no bloom/AO).
 
 ## In progress
-- W9 traffic + pedestrians (systems/population, systems/npc), W10 police/heat/combat, W11 missions/story/save/title.
-  Commit each when verified. Next APK: when W9 lands (sound is already committed); another when W10 + W11 land.
+- W10 police/heat/combat, W11 missions/story/save/title. Commit each when verified, then send the next APK.
+- APK 0.20 sent (W9 traffic + pedestrians and W8 audio + radio included; npc service key is `npcs`).
 - Done and released in APK 0.16: city buildings (W5; docs/kits/city.md), sky, HUD/menus/map (W7; docs/requests/W7.md).
 
 ## Known gaps
+- A mouse click in a touch test hides the touch buttons (use page.touchscreen.tap).
 - Triangle budget at low is nearly all city + world (about 180k); measure on a real phone before adding more.
 - Named places (POIs) still use stand-in buildings; one Torres plot is open; some Orla blocks have no lots.
 - Spawn faces the fence of the house rather than the street.
