@@ -1,5 +1,20 @@
 import { defineConfig } from 'vitest/config';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import path from 'node:path';
+import type { Plugin } from 'vite';
+
+/** HMR is off, so a new or removed module folder must still refresh the glob lists that load the game. */
+const freshGlobs: Plugin = {
+  name: 'sal-fresh-globs',
+  configureServer(server) {
+    const refresh = (file: string): void => {
+      if (!/src[\\/](systems|content|sandbox)[\\/]/.test(file)) return;
+      const graph = server.environments.client.moduleGraph;
+      for (const id of ['src/core/modules.ts', 'src/main.ts']) graph.getModulesByFile(path.resolve(server.config.root, id))?.forEach((m) => graph.invalidateModule(m));
+    };
+    server.watcher.on('add', refresh).on('unlink', refresh);
+  },
+};
 
 export default defineConfig(({ mode }) => {
   const single = mode === 'single';
@@ -16,7 +31,7 @@ export default defineConfig(({ mode }) => {
       chunkSizeWarningLimit: 9000,
       reportCompressedSize: false,
     },
-    plugins: single ? [viteSingleFile()] : [],
+    plugins: single ? [viteSingleFile()] : [freshGlobs],
     test: {
       environment: 'node',
       include: ['src/**/*.test.ts', 'tests/**/*.test.ts'],
