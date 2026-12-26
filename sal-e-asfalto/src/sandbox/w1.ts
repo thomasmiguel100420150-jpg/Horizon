@@ -2,7 +2,7 @@ import type { Sandbox } from './types';
 
 /** The city alone. Aim the camera with `?view=x,y,z,lx,ly,lz` or the shot tool's --view. */
 const sandbox: Sandbox = {
-  systems: ['render', 'world'],
+  systems: ['render', 'sky', 'world'],
   flat: false,
   setup(game, params) {
     const v = params.get('view')?.split(',').map(Number) ?? [-420, 90, 760, -200, 0, 300];

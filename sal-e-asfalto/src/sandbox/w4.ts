@@ -7,7 +7,7 @@ import type { Sandbox } from './types';
  * camera against and a row of posts it should look straight past.
  */
 const sandbox: Sandbox = {
-  systems: ['render', 'input', 'camera', 'player', 'characters', 'vehicles'],
+  systems: ['render', 'sky', 'input', 'camera', 'player', 'characters', 'vehicles'],
   setup(game) {
     const player = game.get('player'), vehicles = game.get('vehicles');
     const x = 4, z = 20, y = game.get('world').surfaceHeight(x, 2, z);
