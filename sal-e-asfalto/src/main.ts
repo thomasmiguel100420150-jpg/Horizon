@@ -55,7 +55,7 @@ const start = async (): Promise<void> => {
     };
     Object.assign(window, { __game: game, __api: api });
   }
-  if (game.flow.state === 'boot') game.flow.to(params.has('title') && !sandbox && !testMode ? 'title' : 'playing'); // the menus task turns the title screen on
+  if (game.flow.state === 'boot') game.flow.to(!sandbox && !testMode && game.systems.some((s) => s.id === 'title') ? 'title' : 'playing');
   boot.classList.add('done');
   setTimeout(() => boot.remove(), testMode ? 0 : 700);
   if (!testMode) game.start();
