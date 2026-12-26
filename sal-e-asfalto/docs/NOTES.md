@@ -21,7 +21,8 @@
 - W6 sky + renderer: done (tiers, governor; no bloom/AO).
 
 ## In progress
-- W8 audio + radio, W9 traffic + pedestrians (systems/population, systems/npc). Commit when verified, then send the next APK.
+- W9 traffic + pedestrians (systems/population, systems/npc), W10 police/heat/combat, W11 missions/story/save/title.
+  Commit each when verified. Next APK: when W9 lands (sound is already committed); another when W10 + W11 land.
 - Done and released in APK 0.16: city buildings (W5; docs/kits/city.md), sky, HUD/menus/map (W7; docs/requests/W7.md).
 
 ## Known gaps
@@ -30,5 +31,5 @@
 - Spawn faces the fence of the house rather than the street.
 
 ## Next (small batches, commit after each)
-police + heat, missions engine + first story missions, humanoid and car models, combat, bikes/boats/heli,
-save/progress, fx, water, district content, title screen (restore flow.to('title') in main.ts), QA.
+humanoid and car models, bikes/boats/heli,
+fx, water, district content, QA.
