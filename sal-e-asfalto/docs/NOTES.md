@@ -10,8 +10,16 @@
 
 - W3 characters: done (18 tests). Notes: NPC brains write intent before ORDER.CHARACTERS; seat y = hip height; car windows are opaque (hides occupants); single-body ragdoll (plug-in point setRagdollDriver); shot.mjs --view moves the camera after lateUpdate.
 
+- W1 world: done (41 km roads, 2229 lots, POIs, colliders; pier deck at (150,622) y 3.6 waits for the Ferris wheel).
+- APK 0.11 sent to the user (world + cars + characters + controls). Switching Lúcia/Jason verified in the build.
+
+## Releasing
+- Build from a clean worktree of HEAD (put it outside the project, symlink node_modules), then:
+  `SAL_KEYSTORE=/home/user/Horizon/sal-e-asfalto/android/sal.keystore ANDROID_SDK=/home/user/.android-sdk bash tools/apk.sh`
+  Keep that keystore: a new one forces the user to uninstall first.
+
 ## In progress
-- W1 world, W5 city buildings, W6 sky and light.
+- W5 city buildings, W6 sky and light, W7 HUD, minimap, menus.
 
 ## Next (small batches, 4 at most, commit after each)
 city buildings (src/systems/city), sky+lights+post, humanoid bodies, UI+HUD+menus, audio, fx, water, progress/save, missions engine,
