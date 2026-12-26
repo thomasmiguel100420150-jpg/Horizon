@@ -21,12 +21,15 @@
 - W6 sky + renderer: done (tiers, governor; no bloom/AO).
 
 ## In progress
-- W10 police/heat/combat, W11 missions/story/save/title. Commit each when verified, then send the next APK.
-- APK 0.20 sent (W9 traffic + pedestrians and W8 audio + radio included; npc service key is `npcs`).
-- Done and released in APK 0.16: city buildings (W5; docs/kits/city.md), sky, HUD/menus/map (W7; docs/requests/W7.md).
+- Nothing running. APK 0.24 sent: waves 1 and 2 (world, city, sky, cars, characters, controls, HUD, audio, radio, traffic,
+  pedestrians, combat, police, 5 story missions, money, save, title). Waiting for the user's feedback from a real phone.
 
 ## Known gaps
 - A mouse click in a touch test hides the touch buttons (use page.touchscreen.tap).
+- Never playtested by a human: driving difficulty in missions, the 120 s timer, race balance, how it sounds, phone speed.
+- No fx system (muzzle flashes, explosion visuals), no shooting from vehicles, police cars struggle off road.
+- The player starts with no weapon (combat.give). Save slots 1-3 and export codes have no UI. 'radio.score' has no caller.
+- Module cycle warning in tests: sky -> player -> city ('uses').
 - Triangle budget at low is nearly all city + world (about 180k); measure on a real phone before adding more.
 - Named places (POIs) still use stand-in buildings; one Torres plot is open; some Orla blocks have no lots.
 - Spawn faces the fence of the house rather than the street.
