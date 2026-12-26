@@ -18,8 +18,11 @@
   `SAL_KEYSTORE=/home/user/Horizon/sal-e-asfalto/android/sal.keystore ANDROID_SDK=/home/user/.android-sdk bash tools/apk.sh`
   Keep that keystore: a new one forces the user to uninstall first.
 
+- W6 sky + renderer: done (tiers, governor; no bloom/AO).
+
 ## In progress
-- W5 city buildings, W6 sky and light, W7 HUD, minimap, menus.
+- W5 city buildings, W7 HUD/minimap/menus, W8 audio + radio, W9 traffic + pedestrians (systems/population, systems/npc).
+  Next APK to the user when buildings + HUD (+ whatever else is ready) are in.
 
 ## Next (small batches, 4 at most, commit after each)
 city buildings (src/systems/city), sky+lights+post, humanoid bodies, UI+HUD+menus, audio, fx, water, progress/save, missions engine,
