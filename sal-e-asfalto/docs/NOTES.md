@@ -21,9 +21,14 @@
 - W6 sky + renderer: done (tiers, governor; no bloom/AO).
 
 ## In progress
-- W5 city buildings, W7 HUD/minimap/menus, W8 audio + radio, W9 traffic + pedestrians (systems/population, systems/npc).
-  Next APK to the user when buildings + HUD (+ whatever else is ready) are in.
+- W8 audio + radio, W9 traffic + pedestrians (systems/population, systems/npc). Commit when verified, then send the next APK.
+- Done and released in APK 0.16: city buildings (W5; docs/kits/city.md), sky, HUD/menus/map (W7; docs/requests/W7.md).
 
-## Next (small batches, 4 at most, commit after each)
-city buildings (src/systems/city), sky+lights+post, humanoid bodies, UI+HUD+menus, audio, fx, water, progress/save, missions engine,
-then traffic/peds/police/combat/bikes/boats, districts, missions, radio, QA. APK to the user as soon as W1+W3+W4 land and play is verified.
+## Known gaps
+- Triangle budget at low is nearly all city + world (about 180k); measure on a real phone before adding more.
+- Named places (POIs) still use stand-in buildings; one Torres plot is open; some Orla blocks have no lots.
+- Spawn faces the fence of the house rather than the street.
+
+## Next (small batches, commit after each)
+police + heat, missions engine + first story missions, humanoid and car models, combat, bikes/boats/heli,
+save/progress, fx, water, district content, title screen (restore flow.to('title') in main.ts), QA.
