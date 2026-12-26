@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "check": "node tools/check.mjs",
     "test": "vitest run",
-    "shot": "node tools/shot.mjs"
+    "shot": "node tools/shot.mjs",
+    "apk": "bash tools/apk.sh"
   },
   "dependencies": {
     "@dimforge/rapier3d-simd-compat": "^0.21.0",

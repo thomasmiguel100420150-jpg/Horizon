@@ -176,7 +176,7 @@ export interface PopulationService {
 }
 
 // ───────────────────────── Missions
-export type CastId = 'jo' | 'valvula' | 'bigorna' | 'iara' | 'cida' | 'pardal' | 'marlene' | 'anselmo' | 'tarrafa' | 'crab' | 'firma' | 'cop' | 'civil' | 'radio';
+export type CastId = 'lucia' | 'jason' | 'valvula' | 'bigorna' | 'iara' | 'cida' | 'pardal' | 'marlene' | 'anselmo' | 'tarrafa' | 'crab' | 'firma' | 'cop' | 'civil' | 'radio';
 export interface Line { who: CastId; text: LText; seconds?: number; mood?: 'calm' | 'angry' | 'happy' | 'worried' | 'whisper' }
 export interface Shot {
   /** Camera position and the point it looks at. `follow` makes both relative to an entity. */

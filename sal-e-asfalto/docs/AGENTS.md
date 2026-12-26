@@ -3,6 +3,9 @@
 You are one of many people building **Sal & Asfalto** at the same time in this same folder:
 `/home/user/Horizon/sal-e-asfalto`. TypeScript, three.js r187, Rapier 0.21 (SIMD build), Vite, vitest. Read `docs/BIBLE.md` for the world and the look.
 
+## Spend carefully
+The account has a tight usage limit and you may be cut off at any moment. Read only what you need (search before opening big files, never print whole logs or large outputs), write whole files to disk early and often, keep the game loadable after every save, and take screenshots only when they will change a decision.
+
 ## Hard rules
 1. **Original work only.** No names, characters, places, logos, interface looks, lettering, maps, missions, dialogue, lyrics or melodies from any existing game, film, song, brand or real person, and no lightly altered versions. Invent. Draw all art and synthesise all sound in code. No downloaded assets.
 2. **Edit only the files you own** (listed in your task). Everything else is read-only. If a contract in `src/contracts` or something in `src/core` blocks you, work around it and write one file `docs/requests/<your-task-id>.md` saying what you need and why.

@@ -5,15 +5,16 @@ Everything the player reads is Brazilian Portuguese first, with an English versi
 
 ## Pitch
 Santa Maré, a made-up salt-trade port on the Brazilian coast, 20 December 1999. Everyone fears the millennium bug.
-You are **Jô Tavares**, 27, the fastest motorcycle courier in town. One delivery goes wrong and she learns that the
+You play **Lúcia Tavares**, the fastest motorcycle courier in town, and **Jason Nascimento**, her partner, switching between them. One delivery goes wrong and Lúcia learns that the
 casino owner and the police chief will use the "bug" at midnight on New Year's Eve to make half the city's savings vanish.
-Her crew decides to steal the money back first: at midnight, in the blackout, under the fireworks.
+Their crew decides to steal the money back first: at midnight, in the blackout, under the fireworks.
 
 Tone: warm, funny, sun-struck, a little melancholic. A caper with heart. Violence is stylised: no blood, no gore,
 people are knocked out in a puff of dust. No sexual content, no drugs, no children in danger. Jokes about life, never about groups of people.
 
 ## Cast (ids in brackets)
-- **Jô Tavares** [jo] she/her, 27. Dry humour, stubborn, never late. Yellow courier jacket, black curly ponytail, brown skin.
+- **Lúcia Tavares** [lucia] she/her, 27. Motorcycle courier. Dry humour, stubborn, never late. Yellow courier jacket, black curly ponytail, brown skin, cargo trousers, white trainers.
+- **Jason Nascimento** [jason] he/him, 30. Her partner. Ex-security guard of the Miragem casino (knows its corridors), fired for returning a lost wallet to the wrong rich man. Calm, big-hearted, sings badly. Black, short cropped hair, open sea-green flower shirt over a white tee, sand bermudas.
 - **Dirceu "Válvula" Prado** [valvula] he/him, 61. Radio repairman, fired from the bank for warning about the fraud. Talks to his valves.
 - **Tônho Bigorna** [bigorna] he/him, 38. Huge, gentle mechanic. Swears by his mother's coffee.
 - **Iara Mendes** [iara] she/her, 33. Boat pilot. Fearless at sea, seasick on land.
@@ -64,7 +65,7 @@ Main roads
 - Dirt tracks between salt pans; concrete lanes in the port; ring road on the island; a coastal dirt road round the headland to the fishing beach.
 
 Places that must exist as POIs (id, kind, where)
-`casa_jo` home, Centro near (-300,250) · `quiosque_cida` mission, promenade (-250,520) · `radio_valvula` mission, Centro (-420,120) · `oficina` garage, Operária (150,-180) ·
+`casa_jo` home (shown as "Casa da Lúcia e do Jason"), Centro near (-300,250) · `quiosque_cida` mission, promenade (-250,520) · `radio_valvula` mission, Centro (-420,120) · `oficina` garage, Operária (150,-180) ·
 `ferro_velho` landmark, Operária (330,-310) · `farol` landmark, (-850,130) · `laje_pipa` activity, Morro (-720,230) · `bondinho_base` landmark (-600,280) · `bondinho_topo` landmark (-800,170) ·
 `cais_pesca` dock, fishing beach (-1080,480) · `roda_gigante` landmark, pier (150,620) · `praia_altinha` activity, beach (-520,550) · `estacao_barcas` landmark, quay corner (410,470) ·
 `porto_patio` landmark, container yard (640,150) · `porto_galpao` mission, warehouse (600,-120) · `estaleiro` dock, shipyard (760,-260) · `banco` landmark, Torres (220,170) · `hospital` hospital, Torres (330,60) · `delegacia` police, Centro (-120,90) ·

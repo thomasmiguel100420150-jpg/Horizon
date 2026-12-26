@@ -42,6 +42,14 @@ const system: GameSystem = {
     };
     ctx.provide('render', service);
   },
+  ready(ctx) {
+    // Until a sky system provides 'time', light the scene here so nothing renders black.
+    if (ctx.headless || ctx.tryGet('time')) return;
+    const sun = new THREE.DirectionalLight(0xfff0d8, 2.6);
+    sun.position.set(40, 80, 25);
+    ctx.scene.add(sun, new THREE.HemisphereLight(0xcfe8ff, 0x8a7a60, 1.3));
+    ctx.scene.background = new THREE.Color(0x9fd3e8);
+  },
   update(ctx) { ctx.get('render').uniforms.uTime.value = ctx.clock.time; },
 };
 export default system;

@@ -4,3 +4,5 @@ dist-single/
 .tmp/
 .vite/
 *.log
+release/
+android/*.keystore
