@@ -8,8 +8,10 @@
 - W4 input, camera, player, interact: done (12 tests; partner follows and rides; switch T / D-pad left / touch 'Trocar').
   Gaps: prompts and banners need the ui system; weapon switching, radio, map, pause belong to other systems; partner has no pathfinding.
 
+- W3 characters: done (18 tests). Notes: NPC brains write intent before ORDER.CHARACTERS; seat y = hip height; car windows are opaque (hides occupants); single-body ragdoll (plug-in point setRagdollDriver); shot.mjs --view moves the camera after lateUpdate.
+
 ## In progress
-- W1 world, W3 characters, W5 city buildings, W6 sky and light.
+- W1 world, W5 city buildings, W6 sky and light.
 
 ## Next (small batches, 4 at most, commit after each)
 city buildings (src/systems/city), sky+lights+post, humanoid bodies, UI+HUD+menus, audio, fx, water, progress/save, missions engine,
