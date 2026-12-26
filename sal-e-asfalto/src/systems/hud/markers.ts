@@ -4,6 +4,8 @@ import { blipPos } from './map-service';
 
 const YELLOW = 0xf2b632, RED = 0xd8382b;
 const HEIGHT = 26;
+/** Closer than this the column would sit between the camera and the player, so only the ground ring stays. */
+const NEAR = 6;
 
 /** A thin column of light that fades upward: seen over roofs, without hiding what stands in it. */
 const column = (): THREE.BufferGeometry => {
@@ -22,7 +24,7 @@ export class Markers {
 
   constructor(private scene: THREE.Scene) {}
 
-  update(blips: ReadonlyArray<Blip>, waypoint: Vec3Like | null, time: number): void {
+  update(blips: ReadonlyArray<Blip>, waypoint: Vec3Like | null, time: number, player?: Vec3Like): void {
     const want = new Set<string>();
     const pulse = 1 + Math.sin(time * 4) * 0.1;
     const show = (id: string, at: Vec3Like, color: number, radius?: number): void => {
@@ -30,6 +32,7 @@ export class Markers {
       let group = this.made.get(id);
       if (!group) this.made.set(id, (group = this.make(color)));
       group.position.set(at.x, at.y + 0.08, at.z);
+      group.children[0].visible = !player || Math.hypot(player.x - at.x, player.z - at.z) > NEAR;
       group.children[1].scale.setScalar(radius ? radius / 2.1 : pulse);
     };
     for (const b of blips) if (b.marker) show(b.id, blipPos(b), b.color ?? YELLOW, b.radius);

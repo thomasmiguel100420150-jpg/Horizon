@@ -30,7 +30,7 @@ const system: GameSystem = {
     if (!it) return;
     it.map.chart()?.paint(PRINT_MS);
     it.view?.update(dt);
-    it.markers?.update(it.map.blips(), it.map.waypoint, ctx.clock.time);
+    it.markers?.update(it.map.blips(), it.map.waypoint, ctx.clock.time, ctx.tryGet('player')?.position);
   },
   dispose(ctx) {
     const it = running.get(ctx);
