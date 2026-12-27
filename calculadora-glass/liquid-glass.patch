@@ -1,0 +1,1602 @@
+diff --git a/app/build.gradle.kts b/app/build.gradle.kts
+index c9464f2..94fa741 100644
+--- a/app/build.gradle.kts
++++ b/app/build.gradle.kts
+@@ -67,14 +67,20 @@ android {
+             applicationIdSuffix = ".debug"
+         }
+         release {
++            // Separate id, so it installs next to the original app. Fossify commons strips
++            // ".debug" (and no other suffix) when it looks up the launcher icon aliases.
++            applicationIdSuffix = ".debug"
++            versionNameSuffix = "-glass"
+             isMinifyEnabled = true
+             isShrinkResources = true
+             proguardFiles(
+                 getDefaultProguardFile("proguard-android-optimize.txt"),
+                 "proguard-rules.pro"
+             )
+-            if (keystorePropertiesFile.exists() || hasSigningVars()) {
+-                signingConfig = signingConfigs.getByName("release")
++            signingConfig = if (keystorePropertiesFile.exists() || hasSigningVars()) {
++                signingConfigs.getByName("release")
++            } else {
++                signingConfigs.getByName("debug")
+             }
+         }
+     }
+diff --git a/app/src/debug/res/values/strings.xml b/app/src/debug/res/values/strings.xml
+deleted file mode 100644
+index 6f76438..0000000
+--- a/app/src/debug/res/values/strings.xml
++++ /dev/null
+@@ -1,4 +0,0 @@
+-<?xml version="1.0" encoding="utf-8"?>
+-<resources>
+-    <string name="app_launcher_name">Calculator_debug</string>
+-</resources>
+diff --git a/app/src/main/kotlin/org/fossify/math/activities/MainActivity.kt b/app/src/main/kotlin/org/fossify/math/activities/MainActivity.kt
+index 063e610..e4d2963 100644
+--- a/app/src/main/kotlin/org/fossify/math/activities/MainActivity.kt
++++ b/app/src/main/kotlin/org/fossify/math/activities/MainActivity.kt
+@@ -5,11 +5,9 @@ import android.content.Intent
+ import android.os.Bundle
+ import android.view.View
+ import android.view.WindowManager
+-import androidx.core.content.res.ResourcesCompat
+ import me.grantland.widget.AutofitHelper
+ import org.fossify.commons.extensions.appLaunched
+ import org.fossify.commons.extensions.copyToClipboard
+-import org.fossify.commons.extensions.getProperTextColor
+ import org.fossify.commons.extensions.hideKeyboard
+ import org.fossify.commons.extensions.launchMoreAppsFromUsIntent
+ import org.fossify.commons.extensions.performHapticFeedback
+@@ -19,8 +17,6 @@ import org.fossify.commons.extensions.viewBinding
+ import org.fossify.commons.helpers.APP_ICON_IDS
+ import org.fossify.commons.helpers.LICENSE_AUTOFITTEXTVIEW
+ import org.fossify.commons.helpers.LICENSE_EVALEX
+-import org.fossify.commons.helpers.LOWER_ALPHA_INT
+-import org.fossify.commons.helpers.MEDIUM_ALPHA_INT
+ import org.fossify.commons.models.FAQItem
+ import org.fossify.math.BuildConfig
+ import org.fossify.math.R
+@@ -28,7 +24,6 @@ import org.fossify.math.databases.CalculatorDatabase
+ import org.fossify.math.databinding.ActivityMainBinding
+ import org.fossify.math.dialogs.HistoryDialog
+ import org.fossify.math.extensions.config
+-import org.fossify.math.extensions.updateViewColors
+ import org.fossify.math.helpers.CALCULATOR_STATE
+ import org.fossify.math.helpers.Calculator
+ import org.fossify.math.helpers.CalculatorImpl
+@@ -41,12 +36,13 @@ import org.fossify.math.helpers.PLUS
+ import org.fossify.math.helpers.POWER
+ import org.fossify.math.helpers.ROOT
+ import org.fossify.math.helpers.getDecimalSeparator
++import org.fossify.math.views.LiquidGlass
+ 
+ class MainActivity : SimpleActivity(), Calculator {
+-    private var storedTextColor = 0
+     private var vibrateOnButtonPress = true
+     private var saveCalculatorState: String = ""
+     private lateinit var calc: CalculatorImpl
++    private lateinit var glass: LiquidGlass
+ 
+     private val binding by viewBinding(ActivityMainBinding::inflate)
+ 
+@@ -57,7 +53,6 @@ class MainActivity : SimpleActivity(), Calculator {
+         setupOptionsMenu()
+         refreshMenuItems()
+         setupEdgeToEdge(padBottomSystem = listOf(binding.mainNestedScrollview))
+-        setupMaterialScrollListener(binding.mainNestedScrollview, binding.mainAppbar!!)
+ 
+         if (savedInstanceState != null) {
+             saveCalculatorState = savedInstanceState.getCharSequence(CALCULATOR_STATE) as String
+@@ -93,8 +88,7 @@ class MainActivity : SimpleActivity(), Calculator {
+         binding.result?.setOnLongClickListener { copyToClipboard(true) }
+         AutofitHelper.create(binding.result)
+         AutofitHelper.create(binding.formula)
+-        storeStateVariables()
+-        binding.calculatorHolder?.let { updateViewColors(it, getProperTextColor()) }
++        setupGlass()
+         setupDecimalButton()
+         checkAppOnSDCard()
+     }
+@@ -102,10 +96,7 @@ class MainActivity : SimpleActivity(), Calculator {
+     override fun onResume() {
+         super.onResume()
+         setupTopAppBar(binding.mainAppbar!!)
+-        setupMaterialScrollListener(binding.mainNestedScrollview, binding.mainAppbar)
+-        if (storedTextColor != config.textColor) {
+-            binding.calculatorHolder?.let { updateViewColors(it, getProperTextColor()) }
+-        }
++        glass.styleTopBar(binding.mainAppbar!!, binding.mainToolbar)
+ 
+         if (config.preventPhoneFromSleeping) {
+             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+@@ -114,29 +105,12 @@ class MainActivity : SimpleActivity(), Calculator {
+         setupDecimalButton()
+         vibrateOnButtonPress = config.vibrateOnButtonPress
+ 
+-        binding.apply {
+-            arrayOf(
+-                btnPercent, btnPower, btnRoot, btnClear, btnReset, btnDivide, btnMultiply, btnPlus,
+-                btnMinus, btnEquals, btnDecimal
+-            ).forEach {
+-                it?.background = ResourcesCompat.getDrawable(
+-                    resources, org.fossify.commons.R.drawable.pill_background, theme
+-                )
+-                it?.background?.alpha = MEDIUM_ALPHA_INT
+-            }
+-
+-            arrayOf(btn0, btn1, btn2, btn3, btn4, btn5, btn6, btn7, btn8, btn9).forEach {
+-                it?.background = ResourcesCompat.getDrawable(
+-                    resources, org.fossify.commons.R.drawable.pill_background, theme
+-                )
+-                it?.background?.alpha = LOWER_ALPHA_INT
+-            }
+-        }
++        glass.resume()
+     }
+ 
+     override fun onPause() {
+         super.onPause()
+-        storeStateVariables()
++        glass.pause()
+         if (config.preventPhoneFromSleeping) {
+             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+         }
+@@ -175,9 +149,18 @@ class MainActivity : SimpleActivity(), Calculator {
+         }
+     }
+ 
+-    private fun storeStateVariables() {
+-        config.apply {
+-            storedTextColor = textColor
++    private fun setupGlass() {
++        glass = LiquidGlass(this, binding.root)
++        binding.calculatorHolder?.let { glass.styleText(it) }
++        binding.apply {
++            arrayOf(
++                btnPercent, btnPower, btnRoot, btnClear, btnReset, btnDivide, btnMultiply, btnPlus,
++                btnMinus
++            ).forEach { glass.styleButton(it, LiquidGlass.TINT_OPERATION) }
++            arrayOf(
++                btn0, btn1, btn2, btn3, btn4, btn5, btn6, btn7, btn8, btn9, btnDecimal
++            ).forEach { glass.styleButton(it, LiquidGlass.TINT_NUMBER) }
++            glass.styleButton(btnEquals, LiquidGlass.TINT_EQUALS)
+         }
+     }
+ 
+diff --git a/app/src/main/kotlin/org/fossify/math/activities/UnitConverterActivity.kt b/app/src/main/kotlin/org/fossify/math/activities/UnitConverterActivity.kt
+index 2b1cb43..451b093 100644
+--- a/app/src/main/kotlin/org/fossify/math/activities/UnitConverterActivity.kt
++++ b/app/src/main/kotlin/org/fossify/math/activities/UnitConverterActivity.kt
+@@ -1,27 +1,23 @@
+ package org.fossify.math.activities
+ 
+ import android.content.res.Configuration
++import android.graphics.Color
+ import android.os.Bundle
+ import android.view.View
+ import android.view.WindowManager
+-import androidx.core.content.res.ResourcesCompat
+-import androidx.core.view.isVisible
+ import org.fossify.commons.extensions.beVisibleIf
+-import org.fossify.commons.extensions.getProperTextColor
+ import org.fossify.commons.extensions.performHapticFeedback
+ import org.fossify.commons.extensions.viewBinding
+-import org.fossify.commons.helpers.LOWER_ALPHA_INT
+-import org.fossify.commons.helpers.MEDIUM_ALPHA_INT
+ import org.fossify.commons.helpers.NavigationIcon
+ import org.fossify.math.R
+ import org.fossify.math.databinding.ActivityUnitConverterBinding
+ import org.fossify.math.extensions.config
+-import org.fossify.math.extensions.updateViewColors
+ import org.fossify.math.helpers.CONVERTER_STATE
+ import org.fossify.math.helpers.converters.Converter
+ import org.fossify.math.helpers.converters.TemperatureConverter
+ import org.fossify.math.helpers.getDecimalSeparator
+ import org.fossify.math.views.ConverterView
++import org.fossify.math.views.LiquidGlass
+ 
+ class UnitConverterActivity : SimpleActivity(), ConverterView.OnUnitChangedListener {
+     companion object {
+@@ -31,12 +27,7 @@ class UnitConverterActivity : SimpleActivity(), ConverterView.OnUnitChangedListe
+     private val binding by viewBinding(ActivityUnitConverterBinding::inflate)
+     private var vibrateOnButtonPress = true
+     private lateinit var converter: Converter
+-
+-    private val pillDrawable by lazy {
+-        ResourcesCompat.getDrawable(
+-            resources, org.fossify.commons.R.drawable.pill_background, theme
+-        )?.mutate()
+-    }
++    private var glass: LiquidGlass? = null
+ 
+     override fun onCreate(savedInstanceState: Bundle?) {
+         super.onCreate(savedInstanceState)
+@@ -48,7 +39,6 @@ class UnitConverterActivity : SimpleActivity(), ConverterView.OnUnitChangedListe
+         }
+ 
+         setupEdgeToEdge(padBottomSystem = listOf(binding.nestedScrollview))
+-        setupMaterialScrollListener(binding.nestedScrollview, binding.unitConverterAppbar)
+ 
+         val converter = Converter.ALL.getOrNull(intent.getIntExtra(EXTRA_CONVERTER_ID, 0))
+ 
+@@ -57,6 +47,7 @@ class UnitConverterActivity : SimpleActivity(), ConverterView.OnUnitChangedListe
+             return
+         }
+         this.converter = converter
++        setupGlass()
+ 
+         binding.viewUnitConverter.btnClear.setVibratingOnClickListener {
+             binding.viewUnitConverter.viewConverter.root.deleteCharacter()
+@@ -95,6 +86,19 @@ class UnitConverterActivity : SimpleActivity(), ConverterView.OnUnitChangedListe
+         }
+     }
+ 
++    private fun setupGlass() {
++        val glass = LiquidGlass(this, binding.root)
++        this.glass = glass
++        binding.viewUnitConverter.apply {
++            arrayOf(btnClear, btnPlusMinus).forEach {
++                glass.styleButton(it, LiquidGlass.TINT_OPERATION)
++            }
++            arrayOf(
++                btn0, btn1, btn2, btn3, btn4, btn5, btn6, btn7, btn8, btn9, btnDecimal
++            ).forEach { glass.styleButton(it, LiquidGlass.TINT_NUMBER) }
++        }
++    }
++
+     private fun setupOptionsMenu() {
+         binding.unitConverterToolbar.setOnMenuItemClickListener { menuItem ->
+             when (menuItem.itemId) {
+@@ -110,9 +114,9 @@ class UnitConverterActivity : SimpleActivity(), ConverterView.OnUnitChangedListe
+ 
+         setupTopAppBar(binding.unitConverterAppbar, NavigationIcon.Arrow)
+         binding.viewUnitConverter.viewConverter.root.updateColors()
+-        binding.viewUnitConverter.converterHolder.let {
+-            updateViewColors(it, getProperTextColor())
+-        }
++        glass?.styleTopBar(binding.unitConverterAppbar, binding.unitConverterToolbar)
++        glass?.styleText(binding.viewUnitConverter.converterHolder)
++        binding.viewUnitConverter.viewConverter.swapButton?.setColorFilter(Color.WHITE)
+ 
+         if (config.preventPhoneFromSleeping) {
+             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+@@ -122,33 +126,12 @@ class UnitConverterActivity : SimpleActivity(), ConverterView.OnUnitChangedListe
+ 
+         vibrateOnButtonPress = config.vibrateOnButtonPress
+ 
+-        binding.viewUnitConverter.apply {
+-            arrayOf(btnClear, btnDecimal).forEach {
+-                it.background = ResourcesCompat.getDrawable(
+-                    resources,
+-                    org.fossify.commons.R.drawable.pill_background,
+-                    theme
+-                )
+-                it.background?.alpha = MEDIUM_ALPHA_INT
+-            }
+-
+-            arrayOf(btn0, btn1, btn2, btn3, btn4, btn5, btn6, btn7, btn8, btn9).forEach {
+-                it.background = ResourcesCompat.getDrawable(
+-                    resources,
+-                    org.fossify.commons.R.drawable.pill_background,
+-                    theme
+-                )
+-                it.background?.alpha = LOWER_ALPHA_INT
+-            }
+-
+-            if (plusMinusLayout.isVisible) {
+-                updatePlusMinusButton()
+-            }
+-        }
++        glass?.resume()
+     }
+ 
+     override fun onPause() {
+         super.onPause()
++        glass?.pause()
+         if (config.preventPhoneFromSleeping) {
+             window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+         }
+@@ -173,7 +156,6 @@ class UnitConverterActivity : SimpleActivity(), ConverterView.OnUnitChangedListe
+             }
+ 
+         binding.viewUnitConverter.plusMinusLayout.beVisibleIf(shouldShowNegativeButton)
+-        if (shouldShowNegativeButton) updatePlusMinusButton()
+     }
+ 
+     private fun checkHaptic(view: View) {
+@@ -192,11 +174,4 @@ class UnitConverterActivity : SimpleActivity(), ConverterView.OnUnitChangedListe
+     private fun setupDecimalButton() {
+         binding.viewUnitConverter.btnDecimal.text = getDecimalSeparator()
+     }
+-
+-    private fun updatePlusMinusButton() {
+-        with(binding.viewUnitConverter) {
+-            btnPlusMinus.background = pillDrawable
+-            btnPlusMinus.background?.alpha = MEDIUM_ALPHA_INT
+-        }
+-    }
+ }
+diff --git a/app/src/main/kotlin/org/fossify/math/views/LiquidGlass.kt b/app/src/main/kotlin/org/fossify/math/views/LiquidGlass.kt
+new file mode 100644
+index 0000000..3eeaa0e
+--- /dev/null
++++ b/app/src/main/kotlin/org/fossify/math/views/LiquidGlass.kt
+@@ -0,0 +1,405 @@
++package org.fossify.math.views
++
++import android.animation.ValueAnimator
++import android.annotation.SuppressLint
++import android.app.Activity
++import android.content.Context
++import android.graphics.Canvas
++import android.graphics.Color
++import android.graphics.ColorFilter
++import android.graphics.Paint
++import android.graphics.PixelFormat
++import android.graphics.PorterDuff
++import android.graphics.PorterDuffColorFilter
++import android.graphics.RuntimeShader
++import android.graphics.drawable.Drawable
++import android.graphics.drawable.GradientDrawable
++import android.hardware.Sensor
++import android.hardware.SensorEvent
++import android.hardware.SensorEventListener
++import android.hardware.SensorManager
++import android.os.Build
++import android.os.SystemClock
++import android.view.MotionEvent
++import android.view.View
++import android.view.ViewGroup
++import android.view.animation.LinearInterpolator
++import android.view.animation.OvershootInterpolator
++import android.widget.TextView
++import androidx.annotation.RequiresApi
++import androidx.appcompat.widget.Toolbar
++import androidx.core.view.WindowCompat
++import androidx.core.view.children
++import com.google.android.material.appbar.AppBarLayout
++import kotlin.math.hypot
++import kotlin.math.min
++
++/**
++ * Liquid glass look for a whole screen: an animated background drawn on [root] and buttons that
++ * bend it like a lens. Android 13+ uses AGSL shaders; older versions get plain translucent glass.
++ */
++class LiquidGlass(private val activity: Activity, private val root: View) : SensorEventListener {
++
++    private val density = activity.resources.displayMetrics.density
++    private val shadersSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
++    private val buttons = mutableListOf<View>()
++    private val sensorManager =
++        activity.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
++
++    // Direction the light comes from, in screen space (y grows downwards)
++    internal var lightX = DEFAULT_LIGHT_X
++        private set
++    internal var lightY = DEFAULT_LIGHT_Y
++        private set
++
++    internal val time: Float
++        get() = (SystemClock.uptimeMillis() % TIME_LOOP_MS) / MS_PER_SECOND
++
++    // Ends at once when system animations are off, which leaves a static background
++    private val ticker = ValueAnimator.ofFloat(0f, 1f).apply {
++        duration = MS_PER_SECOND.toLong()
++        repeatCount = ValueAnimator.INFINITE
++        interpolator = LinearInterpolator()
++        addUpdateListener { redraw() }
++    }
++
++    init {
++        root.background = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
++            GlassBackgroundDrawable(this)
++        } else {
++            GradientDrawable(
++                GradientDrawable.Orientation.TL_BR,
++                intArrayOf(0xFF1B1464.toInt(), 0xFF8E2A8B.toInt(), 0xFF0B6E99.toInt())
++            )
++        }
++    }
++
++    fun resume() {
++        if (!shadersSupported) return
++        ticker.start()
++        sensorManager?.getDefaultSensor(Sensor.TYPE_GRAVITY)?.let {
++            sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
++        }
++    }
++
++    fun pause() {
++        ticker.cancel()
++        sensorManager?.unregisterListener(this)
++    }
++
++    fun styleTopBar(appBar: AppBarLayout, toolbar: Toolbar) {
++        appBar.setBackgroundColor(Color.TRANSPARENT)
++        appBar.stateListAnimator = null
++        appBar.elevation = 0f
++        toolbar.setBackgroundColor(Color.TRANSPARENT)
++        toolbar.setTitleTextColor(Color.WHITE)
++        // Commons colors these icons with a color filter, which wins over a tint
++        val menuIcons = (0 until toolbar.menu.size()).map { toolbar.menu.getItem(it).icon }
++        (menuIcons + toolbar.navigationIcon + toolbar.overflowIcon).forEach {
++            it?.mutate()?.colorFilter = PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN)
++        }
++        WindowCompat.getInsetsController(activity.window, root).apply {
++            isAppearanceLightStatusBars = false
++            isAppearanceLightNavigationBars = false
++        }
++    }
++
++    fun styleText(viewGroup: ViewGroup) {
++        viewGroup.children.forEach {
++            when (it) {
++                is TextView -> {
++                    it.setTextColor(Color.WHITE)
++                    it.setShadowLayer(3 * density, 0f, density, TEXT_SHADOW)
++                }
++
++                is ViewGroup -> styleText(it)
++            }
++        }
++    }
++
++    @SuppressLint("ClickableViewAccessibility") // only observes touches, clicks still go through
++    fun styleButton(view: View?, tint: Int) {
++        if (view == null || view in buttons) return
++        buttons += view
++
++        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
++            view.background = GradientDrawable().apply {
++                cornerRadius = FALLBACK_RADIUS_DP * density
++                setColor(tint)
++                setStroke(density.toInt().coerceAtLeast(1), FALLBACK_STROKE)
++            }
++            view.setOnTouchListener { v, event ->
++                animatePress(v, event, null)
++                false
++            }
++            return
++        }
++
++        val glass = GlassButtonDrawable(this, view, root, tint, density)
++        view.background = glass
++        view.setOnTouchListener { v, event ->
++            animatePress(v, event, glass)
++            false
++        }
++    }
++
++    private fun animatePress(view: View, event: MotionEvent, glass: PressableGlass?) {
++        when (event.actionMasked) {
++            MotionEvent.ACTION_DOWN -> {
++                glass?.press(event.x, event.y)
++                view.animate().scaleX(PRESSED_SCALE).scaleY(PRESSED_SCALE)
++                    .setDuration(PRESS_MS).setInterpolator(null).start()
++            }
++
++            MotionEvent.ACTION_MOVE -> glass?.moveTouch(event.x, event.y)
++
++            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
++                glass?.release()
++                view.animate().scaleX(1f).scaleY(1f)
++                    .setDuration(RELEASE_MS).setInterpolator(OvershootInterpolator(3f)).start()
++            }
++        }
++    }
++
++    private fun redraw() {
++        root.invalidate()
++        buttons.forEach { if (it.isShown) it.invalidate() }
++    }
++
++    override fun onSensorChanged(event: SensorEvent) {
++        // Sensor axes: x right, y up. The highlight follows the edge that is held higher.
++        val x = event.values[0] + DEFAULT_LIGHT_X * LIGHT_BIAS
++        val y = -event.values[1] + DEFAULT_LIGHT_Y * LIGHT_BIAS
++        val length = hypot(x, y)
++        if (length < 1f) return
++        lightX += (x / length - lightX) * LIGHT_SMOOTHING
++        lightY += (y / length - lightY) * LIGHT_SMOOTHING
++    }
++
++    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
++
++    companion object {
++        const val TINT_NUMBER = 0x2EFFFFFF
++        const val TINT_OPERATION = 0x662B3BFF
++        const val TINT_EQUALS = 0xB3FF6A2B.toInt()
++
++        private const val DEFAULT_LIGHT_X = -0.6f
++        private const val DEFAULT_LIGHT_Y = -0.8f
++        private const val LIGHT_BIAS = 5f
++        private const val LIGHT_SMOOTHING = 0.15f
++        private const val MS_PER_SECOND = 1000f
++        private const val TIME_LOOP_MS = 3_600_000L
++        private const val PRESSED_SCALE = 1.08f
++        private const val PRESS_MS = 90L
++        private const val RELEASE_MS = 380L
++        private const val FALLBACK_RADIUS_DP = 100f
++        private const val FALLBACK_STROKE = 0x80FFFFFF.toInt()
++        private const val TEXT_SHADOW = 0x80000000.toInt()
++    }
++}
++
++private interface PressableGlass {
++    fun press(x: Float, y: Float)
++    fun moveTouch(x: Float, y: Float)
++    fun release()
++}
++
++@RequiresApi(Build.VERSION_CODES.TIRAMISU)
++private abstract class ShaderDrawable(source: String) : Drawable() {
++    protected val shader = RuntimeShader(source)
++    protected val paint = Paint(Paint.ANTI_ALIAS_FLAG)
++
++    override fun setAlpha(alpha: Int) {
++        paint.alpha = alpha
++    }
++
++    override fun setColorFilter(colorFilter: ColorFilter?) {
++        paint.colorFilter = colorFilter
++    }
++
++    @Deprecated("Deprecated in Java")
++    override fun getOpacity() = PixelFormat.TRANSLUCENT
++
++    protected fun drawShader(canvas: Canvas) {
++        paint.shader = shader
++        canvas.drawRect(bounds, paint)
++    }
++}
++
++@RequiresApi(Build.VERSION_CODES.TIRAMISU)
++private class GlassBackgroundDrawable(
++    private val glass: LiquidGlass
++) : ShaderDrawable(SCENE_AGSL + BACKGROUND_AGSL) {
++    override fun draw(canvas: Canvas) {
++        shader.setFloatUniform("scene", bounds.width().toFloat(), bounds.height().toFloat())
++        shader.setFloatUniform("time", glass.time)
++        drawShader(canvas)
++    }
++}
++
++@RequiresApi(Build.VERSION_CODES.TIRAMISU)
++private class GlassButtonDrawable(
++    private val glass: LiquidGlass,
++    private val view: View,
++    private val root: View,
++    tint: Int,
++    private val density: Float
++) : ShaderDrawable(SCENE_AGSL + LENS_AGSL), PressableGlass {
++    private val viewLocation = IntArray(2)
++    private val rootLocation = IntArray(2)
++    private var touchX = 0f
++    private var touchY = 0f
++    private var glow = 0f
++    private var glowAnimator: ValueAnimator? = null
++
++    init {
++        shader.setColorUniform("tint", tint)
++        shader.setFloatUniform("density", density)
++    }
++
++    override fun draw(canvas: Canvas) {
++        view.getLocationInWindow(viewLocation)
++        root.getLocationInWindow(rootLocation)
++        shader.setFloatUniform("scene", root.width.toFloat(), root.height.toFloat())
++        shader.setFloatUniform("time", glass.time)
++        shader.setFloatUniform("size", bounds.width().toFloat(), bounds.height().toFloat())
++        shader.setFloatUniform(
++            "origin",
++            (viewLocation[0] - rootLocation[0]).toFloat(),
++            (viewLocation[1] - rootLocation[1]).toFloat()
++        )
++        shader.setFloatUniform("viewScale", view.scaleX)
++        shader.setFloatUniform("light", glass.lightX, glass.lightY)
++        shader.setFloatUniform("touch", touchX, touchY)
++        shader.setFloatUniform("glow", glow)
++        shader.setFloatUniform("bezel", min(bounds.width(), bounds.height()) * BEZEL_RATIO)
++        drawShader(canvas)
++    }
++
++    override fun press(x: Float, y: Float) {
++        moveTouch(x, y)
++        animateGlow(1f, GLOW_IN_MS)
++    }
++
++    override fun moveTouch(x: Float, y: Float) {
++        touchX = x
++        touchY = y
++        invalidateSelf()
++    }
++
++    override fun release() = animateGlow(0f, GLOW_OUT_MS)
++
++    private fun animateGlow(target: Float, durationMs: Long) {
++        glowAnimator?.cancel()
++        glowAnimator = ValueAnimator.ofFloat(glow, target).apply {
++            duration = durationMs
++            addUpdateListener {
++                glow = it.animatedValue as Float
++                invalidateSelf()
++            }
++            start()
++        }
++    }
++
++    private companion object {
++        const val BEZEL_RATIO = 0.34f
++        const val GLOW_IN_MS = 90L
++        const val GLOW_OUT_MS = 420L
++    }
++}
++
++/**
++ * The background as a function of position. Lenses evaluate it at bent coordinates, so refraction
++ * is exact and needs no screen capture. `soft` widens the edges, which works as a cheap blur.
++ */
++private const val SCENE_AGSL = """
++uniform float2 scene;
++uniform float time;
++
++float3 blob(float3 under, float2 p, float2 c, float r, float soft, float3 a, float3 b) {
++    float2 d = p - c;
++    float mask = 1.0 - smoothstep(r - soft, r + soft, length(d));
++    float3 color = mix(a, b, clamp(0.5 + 0.5 * (d.x + d.y) / r, 0.0, 1.0));
++    return mix(under, color, mask);
++}
++
++float3 background(float2 px, float soft) {
++    float unit = min(scene.x, scene.y);
++    float2 p = px / unit;
++    float2 s = scene / unit;
++    float t = time * 0.25;
++    float3 col = mix(float3(0.05, 0.05, 0.20), float3(0.20, 0.05, 0.30), p.y / s.y);
++    col = blob(col, p, s * float2(0.85, 0.14) + 0.07 * float2(sin(t), cos(t * 1.3)),
++        0.36, soft, float3(0.45, 0.20, 0.90), float3(0.10, 0.25, 0.80));
++    col = blob(col, p, s * float2(0.10, 0.42) + 0.09 * float2(cos(t * 0.9), sin(t)),
++        0.34, soft, float3(0.90, 0.18, 0.48), float3(0.55, 0.10, 0.60));
++    col = blob(col, p, s * float2(0.80, 0.60) + 0.10 * float2(sin(t * 1.1), cos(t * 0.8)),
++        0.30, soft, float3(0.02, 0.55, 0.70), float3(0.05, 0.25, 0.65));
++    col = blob(col, p, s * float2(0.28, 0.86) + 0.09 * float2(cos(t * 0.7), sin(t * 1.2)),
++        0.38, soft, float3(0.92, 0.40, 0.15), float3(0.75, 0.10, 0.40));
++    return col;
++}
++"""
++
++private const val BACKGROUND_AGSL = """
++half4 main(float2 xy) {
++    return half4(half3(background(xy, 0.006)), 1.0);
++}
++"""
++
++private const val LENS_AGSL = """
++uniform float2 size;
++uniform float2 origin;
++uniform float viewScale;
++uniform float2 light;
++uniform float2 touch;
++uniform float glow;
++uniform float bezel;
++uniform float density;
++layout(color) uniform half4 tint;
++
++half4 main(float2 xy) {
++    float2 q = xy - size * 0.5;
++    float2 halfSize = size * 0.5 - 4.0 * density;
++    float r = min(halfSize.x, halfSize.y);
++    float2 w = abs(q) - halfSize + r;
++    float d = length(max(w, 0.0)) + min(max(w.x, w.y), 0.0) - r;
++
++    // Soft drop shadow in the margin around the glass
++    float shadow = 0.28 * clamp(1.0 - d / (4.0 * density), 0.0, 1.0);
++    float cover = clamp(0.5 - d, 0.0, 1.0);
++    if (cover <= 0.0) return half4(0.0, 0.0, 0.0, shadow * shadow * 3.0);
++
++    float2 side = float2(q.x < 0.0 ? -1.0 : 1.0, q.y < 0.0 ? -1.0 : 1.0);
++    float2 n = (w.x > 0.0 && w.y > 0.0)
++        ? normalize(w) * side
++        : (w.x > w.y ? float2(side.x, 0.0) : float2(0.0, side.y));
++
++    // Rounded edge: the closer to the rim, the more the background bends
++    float t = clamp(1.0 + d / bezel, 0.0, 1.0);
++    float bend = (1.0 - sqrt(max(1.0 - t * t, 0.0))) * bezel * (1.7 + 0.5 * glow);
++    float2 p = origin + xy * viewScale;
++    float soft = 0.022;
++    float3 col = float3(
++        background(p - n * bend * 0.88, soft).r,
++        background(p - n * bend, soft).g,
++        background(p - n * bend * 1.12, soft).b);
++
++    col = mix(col, float3(tint.rgb), float(tint.a));
++    // Slight darkening in the middle keeps white digits readable
++    col *= mix(0.86, 1.0, t);
++
++    // Rim light on the lit edge and a weaker one on the opposite edge
++    float facing = dot(n, light);
++    float lit = pow(max(facing, 0.0), 2.0) + 0.55 * pow(max(-facing, 0.0), 3.0);
++    float rim = 1.0 - smoothstep(0.0, 1.8 * density, -d);
++    float sheen = 1.0 - smoothstep(0.0, 9.0 * density, -d);
++    col += rim * (0.16 + 0.85 * lit) + sheen * sheen * lit * 0.22;
++
++    // Light spreading from the finger
++    float2 g = (xy - touch) / (min(size.x, size.y) * 0.55);
++    col += glow * 0.38 * exp(-dot(g, g));
++
++    return half4(half3(clamp(col, 0.0, 1.0)) * cover, cover);
++}
++"""
+diff --git a/app/src/main/res/drawable/ic_launcher_glass_background.xml b/app/src/main/res/drawable/ic_launcher_glass_background.xml
+new file mode 100644
+index 0000000..c10d8be
+--- /dev/null
++++ b/app/src/main/res/drawable/ic_launcher_glass_background.xml
+@@ -0,0 +1,8 @@
++<?xml version="1.0" encoding="utf-8"?>
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++    <gradient
++        android:angle="315"
++        android:centerColor="#D32E7A"
++        android:endColor="#F0682A"
++        android:startColor="#5A34E0" />
++</shape>
+diff --git a/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml b/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+index 644bfcc..382e27e 100644
+--- a/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
++++ b/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+-    <background android:drawable="@color/color_primary" />
++    <background android:drawable="@drawable/ic_launcher_glass_background" />
+     <foreground android:drawable="@drawable/ic_launcher_foreground" />
+     <monochrome android:drawable="@drawable/ic_launcher_monochrome" />
+ </adaptive-icon>
+diff --git a/app/src/main/res/values-ar/strings.xml b/app/src/main/res/values-ar/strings.xml
+index 578ab1f..9461eba 100644
+--- a/app/src/main/res/values-ar/strings.xml
++++ b/app/src/main/res/values-ar/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">الحاسبة</string>
+     <string name="scientific_calculator">الحاسبة العلمية</string>
+     <string name="unit_converter">محول الوحدة</string>
+     <string name="swap_units">تبديل الوحدات</string>
+diff --git a/app/src/main/res/values-az/strings.xml b/app/src/main/res/values-az/strings.xml
+index 11a425d..5926386 100644
+--- a/app/src/main/res/values-az/strings.xml
++++ b/app/src/main/res/values-az/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulyator</string>
+     <string name="formula_divide_by_zero_error">Səhv: sıfıra bölünmə</string>
+     <string name="vibrate_on_button_press">Düyməyə basdıqda titrə</string>
+     <string name="faq_1_title">C (Sil) düyməsi necə işləyir?</string>
+diff --git a/app/src/main/res/values-b+es+419/strings.xml b/app/src/main/res/values-b+es+419/strings.xml
+index e59b68e..c0b0330 100644
+--- a/app/src/main/res/values-b+es+419/strings.xml
++++ b/app/src/main/res/values-b+es+419/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Calculadora</string>
+     <string name="scientific_calculator">Calculadora Científica</string>
+     <string name="unit_converter">Convertidor de unidades</string>
+     <string name="swap_units">Intercambiar unidades</string>
+diff --git a/app/src/main/res/values-be/strings.xml b/app/src/main/res/values-be/strings.xml
+index c3f0785..782f394 100644
+--- a/app/src/main/res/values-be/strings.xml
++++ b/app/src/main/res/values-be/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Калькулятар</string>
+     <string name="scientific_calculator">Навуковы калькулятар</string>
+     <string name="unit_converter">Канвэртар адзінак</string>
+     <string name="swap_units">Памяняць месцамі</string>
+diff --git a/app/src/main/res/values-bg/strings.xml b/app/src/main/res/values-bg/strings.xml
+index 4832137..d965360 100644
+--- a/app/src/main/res/values-bg/strings.xml
++++ b/app/src/main/res/values-bg/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Калкулатор</string>
+     <string name="scientific_calculator">Научен калкулатор</string>
+     <string name="formula_divide_by_zero_error">Грешка: деление на нула</string>
+     <string name="history">История</string>
+diff --git a/app/src/main/res/values-bn-rBD/strings.xml b/app/src/main/res/values-bn-rBD/strings.xml
+index 83a37e7..eb2864f 100644
+--- a/app/src/main/res/values-bn-rBD/strings.xml
++++ b/app/src/main/res/values-bn-rBD/strings.xml
+@@ -13,7 +13,6 @@
+     <string name="unit_length_millimeter">মিলিমিটার</string>
+     <string name="unit_length_micrometer">মাইক্রোমিটার</string>
+     <string name="unit_length_nanometer">ন্যানোমিটার</string>
+-    <string name="app_launcher_name">Calculator</string>
+     <string name="scientific_calculator">বৈজ্ঞানিক ক্যালকুলেটর</string>
+     <string name="unit_area_square_centimeter">বর্গ সেমি</string>
+     <string name="unit_area_square_millimeter">বর্গ মিমি</string>
+diff --git a/app/src/main/res/values-bqi/strings.xml b/app/src/main/res/values-bqi/strings.xml
+index 02a92b1..fca5bd2 100644
+--- a/app/src/main/res/values-bqi/strings.xml
++++ b/app/src/main/res/values-bqi/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">ماشیݩ هساو</string>
+     <string name="scientific_calculator">ماشیݩ هساو موهندسی</string>
+     <string name="unit_converter">موبدل واهڌ</string>
+     <string name="swap_units">آلشت واهڌا</string>
+diff --git a/app/src/main/res/values-br/strings.xml b/app/src/main/res/values-br/strings.xml
+index 9c0d4fe..4bf10bf 100644
+--- a/app/src/main/res/values-br/strings.xml
++++ b/app/src/main/res/values-br/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Jederez</string>
+     <string name="scientific_calculator">Jederez Skiantel</string>
+     <string name="unit_converter">Amdroerez Unanennoù</string>
+     <string name="swap_units">Eskemm an unanennoù</string>
+diff --git a/app/src/main/res/values-bs/strings.xml b/app/src/main/res/values-bs/strings.xml
+index 3c4f1a6..11c8996 100644
+--- a/app/src/main/res/values-bs/strings.xml
++++ b/app/src/main/res/values-bs/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulator</string>
+     <string name="scientific_calculator">Naučni kalkulator</string>
+     <string name="unit_converter">Pretvarač jedinica</string>
+     <string name="swap_units">Zamijeni jedinice</string>
+diff --git a/app/src/main/res/values-ca/strings.xml b/app/src/main/res/values-ca/strings.xml
+index 4239904..b2949e5 100644
+--- a/app/src/main/res/values-ca/strings.xml
++++ b/app/src/main/res/values-ca/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Calculadora</string>
+     <string name="scientific_calculator">Calculadora científica</string>
+     <string name="unit_converter">Convertidor d\'unitats</string>
+     <string name="swap_units">Intercanvia les unitats</string>
+diff --git a/app/src/main/res/values-ckb/strings.xml b/app/src/main/res/values-ckb/strings.xml
+index 44a7313..26813fa 100644
+--- a/app/src/main/res/values-ckb/strings.xml
++++ b/app/src/main/res/values-ckb/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">ژمێرەر</string>
+     <string name="scientific_calculator">ژمێرەری زانستی</string>
+     <string name="formula_divide_by_zero_error">هەڵە ڕوویدا: سفر دابەش نابێ بەسەر هیچدا</string>
+     <string name="history">مێژوو</string>
+diff --git a/app/src/main/res/values-cs/strings.xml b/app/src/main/res/values-cs/strings.xml
+index 6f6f806..14e48eb 100644
+--- a/app/src/main/res/values-cs/strings.xml
++++ b/app/src/main/res/values-cs/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulačka</string>
+     <string name="scientific_calculator">Vědecká kalkulačka</string>
+     <string name="formula_divide_by_zero_error">Chyba: dělení nulou</string>
+     <string name="history">Historie</string>
+diff --git a/app/src/main/res/values-cy/strings.xml b/app/src/main/res/values-cy/strings.xml
+index e302cf4..2b4fd14 100644
+--- a/app/src/main/res/values-cy/strings.xml
++++ b/app/src/main/res/values-cy/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Cyfrifiannell</string>
+     <string name="scientific_calculator">Cyfrifiannell Gwyddonol</string>
+     <string name="formula_divide_by_zero_error">Gwall: rhannu â sero</string>
+     <string name="history">Hanes</string>
+diff --git a/app/src/main/res/values-da/strings.xml b/app/src/main/res/values-da/strings.xml
+index ad04753..8e1cdce 100644
+--- a/app/src/main/res/values-da/strings.xml
++++ b/app/src/main/res/values-da/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Lommeregner</string>
+     <string name="scientific_calculator">Videnskabelig lommeregner</string>
+     <string name="formula_divide_by_zero_error">Fejl: division med nul</string>
+     <string name="history">Historik</string>
+diff --git a/app/src/main/res/values-de/strings.xml b/app/src/main/res/values-de/strings.xml
+index bc87c39..e646026 100644
+--- a/app/src/main/res/values-de/strings.xml
++++ b/app/src/main/res/values-de/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<resources>
+-    <string name="app_launcher_name">Rechner</string>ng&gt;
++<resources>ng&gt;
+     <string name="scientific_calculator">Wissenschaftlicher Rechner</string>
+     <string name="unit_converter">Einheitenumrechner</string>
+     <string name="swap_units">Einheiten tauschen</string>
+diff --git a/app/src/main/res/values-el/strings.xml b/app/src/main/res/values-el/strings.xml
+index 0fda5f6..fb8e90e 100644
+--- a/app/src/main/res/values-el/strings.xml
++++ b/app/src/main/res/values-el/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Αριθμομηχανή</string>
+     <string name="scientific_calculator">Επιστημονική Αριθμομηχανή</string>
+     <string name="unit_converter">Μετατροπέας μονάδων</string>
+     <string name="swap_units">Εναλλαγή μονάδων</string>
+diff --git a/app/src/main/res/values-en-rGB/strings.xml b/app/src/main/res/values-en-rGB/strings.xml
+index 5230d9c..383571c 100644
+--- a/app/src/main/res/values-en-rGB/strings.xml
++++ b/app/src/main/res/values-en-rGB/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Calculator</string>
+     <string name="scientific_calculator">Scientific Calculator</string>
+     <string name="unit_length_kilometer">Kilometre</string>
+     <string name="unit_length_meter">Metre</string>
+diff --git a/app/src/main/res/values-eo/strings.xml b/app/src/main/res/values-eo/strings.xml
+index cf66d98..3a52a1e 100644
+--- a/app/src/main/res/values-eo/strings.xml
++++ b/app/src/main/res/values-eo/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulilo</string>
+     <string name="scientific_calculator">Scienca kalkulilo</string>
+     <string name="formula_divide_by_zero_error">Eraro: divido per nul</string>
+     <string name="vibrate_on_button_press">Vibrigi je butonpremo</string>
+diff --git a/app/src/main/res/values-es-rUS/strings.xml b/app/src/main/res/values-es-rUS/strings.xml
+index 4a8545d..09ffe15 100644
+--- a/app/src/main/res/values-es-rUS/strings.xml
++++ b/app/src/main/res/values-es-rUS/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Calculadora</string>
+     <string name="scientific_calculator">Calculadora Científica</string>
+     <string name="unit_converter">Convertidor de unidades</string>
+     <string name="swap_units">Intercambiar unidades</string>
+diff --git a/app/src/main/res/values-es/strings.xml b/app/src/main/res/values-es/strings.xml
+index 4c94552..08ec9ef 100644
+--- a/app/src/main/res/values-es/strings.xml
++++ b/app/src/main/res/values-es/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Calculadora</string>
+     <string name="scientific_calculator">Calculadora científica</string>
+     <string name="unit_converter">Conversor de unidades</string>
+     <string name="swap_units">Cambiar unidades</string>
+diff --git a/app/src/main/res/values-et/strings.xml b/app/src/main/res/values-et/strings.xml
+index 10e1c0d..a488da6 100644
+--- a/app/src/main/res/values-et/strings.xml
++++ b/app/src/main/res/values-et/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulaator</string>
+     <string name="scientific_calculator">Teadusrežiim</string>
+     <string name="unit_converter">Ühikute teisendaja</string>
+     <string name="swap_units">Vaheta ühikud</string>
+diff --git a/app/src/main/res/values-eu/strings.xml b/app/src/main/res/values-eu/strings.xml
+index 957076b..ec0b2ea 100644
+--- a/app/src/main/res/values-eu/strings.xml
++++ b/app/src/main/res/values-eu/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulagailua</string>
+     <string name="scientific_calculator">Kalkulagailu zientifikoa</string>
+     <string name="unit_converter">Unitate bihurgailua</string>
+     <string name="swap_units">Aldatu unitateak</string>
+diff --git a/app/src/main/res/values-fa/strings.xml b/app/src/main/res/values-fa/strings.xml
+index da2f3b1..c7c0e17 100644
+--- a/app/src/main/res/values-fa/strings.xml
++++ b/app/src/main/res/values-fa/strings.xml
+@@ -13,7 +13,6 @@
+     <string name="unit_length_millimeter">میلی‌متر</string>
+     <string name="unit_length_micrometer">میکرومتر</string>
+     <string name="unit_length_angstrom">آنگستروم</string>
+-    <string name="app_launcher_name">ماشین حساب</string>
+     <string name="history_cleared">تاریخچه پاک شد</string>
+     <string name="unit_length">طول</string>
+     <string name="unit_length_nanometer">نانومتر</string>
+diff --git a/app/src/main/res/values-fi/strings.xml b/app/src/main/res/values-fi/strings.xml
+index 42cc1c0..5603dd8 100644
+--- a/app/src/main/res/values-fi/strings.xml
++++ b/app/src/main/res/values-fi/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Laskin</string>
+     <string name="scientific_calculator">Funktiolaskin</string>
+     <string name="formula_divide_by_zero_error">Virhe: jako nollalla</string>
+     <string name="history">Historia</string>
+diff --git a/app/src/main/res/values-fr/strings.xml b/app/src/main/res/values-fr/strings.xml
+index eb3ecfe..dcbcf55 100644
+--- a/app/src/main/res/values-fr/strings.xml
++++ b/app/src/main/res/values-fr/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Calculatrice</string>
+     <string name="scientific_calculator">Calculatrice scientifique</string>
+     <string name="unit_converter">Convertisseur d\'unités</string>
+     <string name="swap_units">Inverser les unités</string>
+diff --git a/app/src/main/res/values-ga/strings.xml b/app/src/main/res/values-ga/strings.xml
+index f15d3c7..d6ff1d4 100644
+--- a/app/src/main/res/values-ga/strings.xml
++++ b/app/src/main/res/values-ga/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Áireamhán</string>
+     <string name="history">Stair</string>
+     <string name="history_empty">Tá an stair folamh</string>
+     <string name="clear_history">Glan</string>
+diff --git a/app/src/main/res/values-gl/strings.xml b/app/src/main/res/values-gl/strings.xml
+index 4e5cc8d..70f01f2 100644
+--- a/app/src/main/res/values-gl/strings.xml
++++ b/app/src/main/res/values-gl/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Calculadora</string>
+     <string name="scientific_calculator">Calculadora Científica</string>
+     <string name="formula_divide_by_zero_error">Erro: división por cero</string>
+     <string name="history">Rexistro</string>
+diff --git a/app/src/main/res/values-hi/strings.xml b/app/src/main/res/values-hi/strings.xml
+index d86652e..42782c7 100644
+--- a/app/src/main/res/values-hi/strings.xml
++++ b/app/src/main/res/values-hi/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">कैलकुलेटर</string>
+     <string name="scientific_calculator">वैज्ञानिक कैलकुलेटर</string>
+     <string name="formula_divide_by_zero_error">त्रुटि: शून्य से विभाजन</string>
+     <string name="history">इतिहास</string>
+diff --git a/app/src/main/res/values-hr/strings.xml b/app/src/main/res/values-hr/strings.xml
+index ca96dc9..04d5d0b 100644
+--- a/app/src/main/res/values-hr/strings.xml
++++ b/app/src/main/res/values-hr/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulator</string>
+     <string name="scientific_calculator">Znanstveni kalkulator</string>
+     <string name="unit_converter">Pretvarač jedinica</string>
+     <string name="swap_units">Zamijeni jedinice</string>
+diff --git a/app/src/main/res/values-hu/strings.xml b/app/src/main/res/values-hu/strings.xml
+index 3f6c8ee..b31ff59 100644
+--- a/app/src/main/res/values-hu/strings.xml
++++ b/app/src/main/res/values-hu/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Számológép</string>
+     <string name="scientific_calculator">Tudományos Számológép</string>
+     <string name="unit_converter">Mértékegységváltó</string>
+     <string name="swap_units">Mértékegységek felcserélése</string>
+diff --git a/app/src/main/res/values-ia/strings.xml b/app/src/main/res/values-ia/strings.xml
+index 645e27b..3f0a5ef 100644
+--- a/app/src/main/res/values-ia/strings.xml
++++ b/app/src/main/res/values-ia/strings.xml
+@@ -33,7 +33,6 @@
+     <string name="history_empty">Historia es vacue</string>
+     <string name="unit_mass_ounce">Uncia</string>
+     <string name="unit_mass_gram">Gramma</string>
+-    <string name="app_launcher_name">Calculator</string>
+     <string name="unit_length_yard">Yard</string>
+     <string name="unit_area">Area</string>
+     <string name="unit_area_acre">Acre</string>
+diff --git a/app/src/main/res/values-in/strings.xml b/app/src/main/res/values-in/strings.xml
+index ff3b874..3763f0f 100644
+--- a/app/src/main/res/values-in/strings.xml
++++ b/app/src/main/res/values-in/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulator</string>
+     <string name="scientific_calculator">Kalkulator Sains</string>
+     <string name="formula_divide_by_zero_error">Kesalahan: pembagian dengan nol</string>
+     <string name="history">Riwayat</string>
+diff --git a/app/src/main/res/values-is/strings.xml b/app/src/main/res/values-is/strings.xml
+index c3f9613..953d6b0 100644
+--- a/app/src/main/res/values-is/strings.xml
++++ b/app/src/main/res/values-is/strings.xml
+@@ -8,7 +8,6 @@
+     <string name="vibrate_on_button_press">Titra þegar pikkað er á takka</string>
+     <string name="faq_1_title">Hvernig virkar C (Hreinsa) hnappurinn\?</string>
+     <string name="faq_1_text">Með því að pikka á hann verður einn stafur fjarlægður í einu. Haltu inni til þess að endurstilla alla reiti í einu.</string>
+-    <string name="app_launcher_name">Reiknir</string>
+     <string name="unit_converter">Einingabreytir</string>
+     <string name="swap_units">Skipta á einingum</string>
+     <string name="unit_length">Lengd</string>
+diff --git a/app/src/main/res/values-it/strings.xml b/app/src/main/res/values-it/strings.xml
+index 5722c8f..e735db1 100644
+--- a/app/src/main/res/values-it/strings.xml
++++ b/app/src/main/res/values-it/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Calcolatrice</string>
+     <string name="scientific_calculator">Calcolatrice Scientifica</string>
+     <string name="formula_divide_by_zero_error">Errore: divisione per zero</string>
+     <string name="history">Cronologia</string>
+diff --git a/app/src/main/res/values-iw/strings.xml b/app/src/main/res/values-iw/strings.xml
+index 9ce3f4e..5205e72 100644
+--- a/app/src/main/res/values-iw/strings.xml
++++ b/app/src/main/res/values-iw/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">מחשבון</string>
+     <string name="scientific_calculator">מחשבון מדעי</string>
+     <string name="formula_divide_by_zero_error">שגיאה: חלוקה באפס</string>
+     <string name="history">היסטוריה</string>
+diff --git a/app/src/main/res/values-ja/strings.xml b/app/src/main/res/values-ja/strings.xml
+index ad2965f..00daf9c 100644
+--- a/app/src/main/res/values-ja/strings.xml
++++ b/app/src/main/res/values-ja/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">電卓</string>
+     <string name="scientific_calculator">科学計算電卓</string>
+     <string name="formula_divide_by_zero_error">エラー：ゼロによる除算</string>
+     <string name="history">履歴</string>
+diff --git a/app/src/main/res/values-kab/strings.xml b/app/src/main/res/values-kab/strings.xml
+index e8c8214..6ebdcfb 100644
+--- a/app/src/main/res/values-kab/strings.xml
++++ b/app/src/main/res/values-kab/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Tamsiḍent</string>
+     <string name="clear_history">Sfeḍ</string>
+     <string name="unit_length_kilometer">Kilumitr</string>
+     <string name="unit_length_meter">Mitr</string>
+diff --git a/app/src/main/res/values-kn/strings.xml b/app/src/main/res/values-kn/strings.xml
+index e925787..e509382 100644
+--- a/app/src/main/res/values-kn/strings.xml
++++ b/app/src/main/res/values-kn/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">ಕ್ಯಾಲ್ಕುಲೇಟರ್</string>
+     <string name="scientific_calculator">ವೈಜ್ಞಾನಿಕ ಕ್ಯಾಲ್ಕುಲೇಟರ್</string>
+     <string name="formula_divide_by_zero_error">ದೋಷ : ಶೂನ್ಯದಿಂದ ವಿಭಜನೆ</string>
+     <string name="history">ಇತಿಹಾಸ</string>
+diff --git a/app/src/main/res/values-ko/strings.xml b/app/src/main/res/values-ko/strings.xml
+index 62d20a8..354f2eb 100644
+--- a/app/src/main/res/values-ko/strings.xml
++++ b/app/src/main/res/values-ko/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">계산기</string>
+     <string name="scientific_calculator">공학용 계산기</string>
+     <string name="formula_divide_by_zero_error">오류: 0으로 나누기</string>
+     <string name="history">기록</string>
+diff --git a/app/src/main/res/values-kr/strings.xml b/app/src/main/res/values-kr/strings.xml
+index 792d9cf..63ff67d 100644
+--- a/app/src/main/res/values-kr/strings.xml
++++ b/app/src/main/res/values-kr/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">계산기</string>
+     <string name="scientific_calculator">공학용 계산기</string>
+     <string name="formula_divide_by_zero_error">에러: 공으로 나눌 할수 없어요</string>
+     <string name="vibrate_on_button_press">버튼 탭시 진동</string>
+diff --git a/app/src/main/res/values-lt/strings.xml b/app/src/main/res/values-lt/strings.xml
+index 68cfef9..bc30bdf 100644
+--- a/app/src/main/res/values-lt/strings.xml
++++ b/app/src/main/res/values-lt/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Skaičiuotuvas</string>
+     <string name="scientific_calculator">Mokslinis skaičiuotuvas</string>
+     <string name="formula_divide_by_zero_error">Klaida: dalyba iš nulio</string>
+     <string name="history">Istorija</string>
+diff --git a/app/src/main/res/values-lv/strings.xml b/app/src/main/res/values-lv/strings.xml
+index 9a56835..6d69962 100644
+--- a/app/src/main/res/values-lv/strings.xml
++++ b/app/src/main/res/values-lv/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulators</string>
+     <string name="scientific_calculator">Zinātniskais kalkulators</string>
+     <string name="formula_divide_by_zero_error">Kļūda: dalīšana ar nulli</string>
+     <string name="history">Vēsture</string>
+diff --git a/app/src/main/res/values-mk/strings.xml b/app/src/main/res/values-mk/strings.xml
+index c4ba5b6..64307a2 100644
+--- a/app/src/main/res/values-mk/strings.xml
++++ b/app/src/main/res/values-mk/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Калкулатор</string>
+     <string name="scientific_calculator">Научен калкулатор</string>
+     <string name="formula_divide_by_zero_error">Грешка: поделба по нула</string>
+     <string name="history">Историја</string>
+diff --git a/app/src/main/res/values-ml/strings.xml b/app/src/main/res/values-ml/strings.xml
+index a8ac951..0f08aeb 100644
+--- a/app/src/main/res/values-ml/strings.xml
++++ b/app/src/main/res/values-ml/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">കാൽക്കുലേറ്റർ</string>
+     <string name="scientific_calculator">ശാസ്ത്രീയ കാൽക്കുലേറ്റർ</string>
+     <string name="formula_divide_by_zero_error">പിശക്: 0 കൊണ്ട് ഹരിക്കാനാവില്ല</string>
+     <string name="history">ഹിസ്റ്ററി</string>
+diff --git a/app/src/main/res/values-ms/strings.xml b/app/src/main/res/values-ms/strings.xml
+index 4e3eced..781c5b2 100644
+--- a/app/src/main/res/values-ms/strings.xml
++++ b/app/src/main/res/values-ms/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulator</string>
+     <string name="scientific_calculator">Kalkulator Saintifik</string>
+     <string name="formula_divide_by_zero_error">Amaran: pembahagian dengan sifar</string>
+     <string name="vibrate_on_button_press">Getar semasa butang ditekan</string>
+diff --git a/app/src/main/res/values-nl/strings.xml b/app/src/main/res/values-nl/strings.xml
+index 67e931d..9c6a2fa 100644
+--- a/app/src/main/res/values-nl/strings.xml
++++ b/app/src/main/res/values-nl/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Rekenmachine</string>
+     <string name="scientific_calculator">Wetenschappelijke Rekenmachine</string>
+     <string name="unit_converter">Eenheden omzetten</string>
+     <string name="swap_units">Eenheden omwisselen</string>
+diff --git a/app/src/main/res/values-nn/strings.xml b/app/src/main/res/values-nn/strings.xml
+index 028b392..9ec0f40 100644
+--- a/app/src/main/res/values-nn/strings.xml
++++ b/app/src/main/res/values-nn/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulator</string>
+     <string name="history">Historikk</string>
+     <string name="history_empty">Historikken er tom</string>
+     <string name="clear_history">Tøm</string>
+diff --git a/app/src/main/res/values-no-rNO/strings.xml b/app/src/main/res/values-no-rNO/strings.xml
+index 091c601..ada4ac6 100644
+--- a/app/src/main/res/values-no-rNO/strings.xml
++++ b/app/src/main/res/values-no-rNO/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulator</string>
+     <string name="scientific_calculator">Vitenskapelig kalkulator</string>
+     <string name="formula_divide_by_zero_error">Feil: Deling på null</string>
+     <string name="vibrate_on_button_press">Vibrer ved knappetrykk</string>
+diff --git a/app/src/main/res/values-pa-rPK/strings.xml b/app/src/main/res/values-pa-rPK/strings.xml
+index fd51a1a..be443b1 100644
+--- a/app/src/main/res/values-pa-rPK/strings.xml
++++ b/app/src/main/res/values-pa-rPK/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">کیلکولیٹر</string>
+     <string name="scientific_calculator">وگیانک کیلکولیٹر</string>
+     <string name="formula_divide_by_zero_error">غلطی آئی اے، صفر نال ونڈ</string>
+     <string name="history">تریخ</string>
+diff --git a/app/src/main/res/values-pa/strings.xml b/app/src/main/res/values-pa/strings.xml
+index f2f2c4a..329f722 100644
+--- a/app/src/main/res/values-pa/strings.xml
++++ b/app/src/main/res/values-pa/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">ਕੈਲਕੂਲੇਟਰ</string>
+     <string name="scientific_calculator">ਵਿਗਿਆਨਕ ਕੈਲਕੁਲੇਟਰ</string>
+     <string name="unit_converter">ਇਕਾਈ ਪਰਿਵਰਤਕ</string>
+     <string name="swap_units">ਇਕਾਈਆਂ ਬਦਲੋ</string>
+diff --git a/app/src/main/res/values-pl/strings.xml b/app/src/main/res/values-pl/strings.xml
+index 70c957b..dbe8df6 100644
+--- a/app/src/main/res/values-pl/strings.xml
++++ b/app/src/main/res/values-pl/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulator</string>
+     <string name="scientific_calculator">Kalkulator naukowy</string>
+     <string name="unit_converter">Konwerter jednostek</string>
+     <string name="swap_units">Zamień jednostki</string>
+diff --git a/app/src/main/res/values-pt-rBR/strings.xml b/app/src/main/res/values-pt-rBR/strings.xml
+index 4382b2d..b811893 100644
+--- a/app/src/main/res/values-pt-rBR/strings.xml
++++ b/app/src/main/res/values-pt-rBR/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Calculadora</string>
+     <string name="scientific_calculator">Calculadora Científica</string>
+     <string name="unit_converter">Converter unidades</string>
+     <string name="swap_units">Trocar unidades</string>
+diff --git a/app/src/main/res/values-pt-rPT/strings.xml b/app/src/main/res/values-pt-rPT/strings.xml
+index 652b0d3..8ec5359 100644
+--- a/app/src/main/res/values-pt-rPT/strings.xml
++++ b/app/src/main/res/values-pt-rPT/strings.xml
+@@ -13,7 +13,6 @@
+     <string name="unit_area_square_meter">Metros quadrados</string>
+     <string name="unit_volume_cubic_millimeter">Milímetros cúbicos</string>
+     <string name="unit_length_meter">Metros</string>
+-    <string name="app_launcher_name">Calculadora</string>
+     <string name="unit_length_micrometer">Micrometros</string>
+     <string name="unit_length_nanometer">Nanometros</string>
+     <string name="unit_area_square_yard">Jardas quadradas</string>
+diff --git a/app/src/main/res/values-pt/strings.xml b/app/src/main/res/values-pt/strings.xml
+index a444941..419150d 100644
+--- a/app/src/main/res/values-pt/strings.xml
++++ b/app/src/main/res/values-pt/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Calculadora</string>
+     <string name="scientific_calculator">Calculadora científica</string>
+     <string name="unit_converter">Conversor de unidades</string>
+     <string name="swap_units">Trocar unidades</string>
+diff --git a/app/src/main/res/values-ro/strings.xml b/app/src/main/res/values-ro/strings.xml
+index 16b4ba4..e929447 100644
+--- a/app/src/main/res/values-ro/strings.xml
++++ b/app/src/main/res/values-ro/strings.xml
+@@ -12,7 +12,6 @@
+     <string name="unit_volume_liter">Litru</string>
+     <string name="unit_volume_centiliter">Centilitru</string>
+     <string name="unit_mass_pound">Livră</string>
+-    <string name="app_launcher_name">Calculator</string>
+     <string name="unit_converter">Convertor de unități</string>
+     <string name="swap_units">Inversează unitați</string>
+     <string name="unit_length">Lungime</string>
+diff --git a/app/src/main/res/values-ru/strings.xml b/app/src/main/res/values-ru/strings.xml
+index 56e5b3a..deb4c52 100644
+--- a/app/src/main/res/values-ru/strings.xml
++++ b/app/src/main/res/values-ru/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Калькулятор</string>
+     <string name="scientific_calculator">Научный калькулятор</string>
+     <string name="unit_converter">Конвертер величин</string>
+     <string name="swap_units">Поменять местами</string>
+diff --git a/app/src/main/res/values-sat/strings.xml b/app/src/main/res/values-sat/strings.xml
+index 764abc8..7f451b5 100644
+--- a/app/src/main/res/values-sat/strings.xml
++++ b/app/src/main/res/values-sat/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">ᱠᱟᱞᱠᱩᱞᱮᱴᱚᱨ</string>
+     <string name="scientific_calculator">ᱥᱟᱬᱮᱥᱤ ᱠᱮᱞᱠᱩᱞᱮᱴᱚᱨ</string>
+     <string name="unit_converter">ᱭᱩᱱᱤᱴ ᱠᱚᱱᱵᱷᱚᱴᱚᱨ</string>
+     <string name="swap_units">ᱥᱣᱟᱯ ᱭᱩᱱᱤᱴ</string>
+diff --git a/app/src/main/res/values-sk/strings.xml b/app/src/main/res/values-sk/strings.xml
+index 22c960a..aeff219 100644
+--- a/app/src/main/res/values-sk/strings.xml
++++ b/app/src/main/res/values-sk/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulačka</string>
+     <string name="scientific_calculator">Vedecká kalkulačka</string>
+     <string name="unit_converter">Prevodník jednotiek</string>
+     <string name="swap_units">Vymeniť jednotky</string>
+diff --git a/app/src/main/res/values-sl/strings.xml b/app/src/main/res/values-sl/strings.xml
+index 7a2e1e7..27d1a1c 100644
+--- a/app/src/main/res/values-sl/strings.xml
++++ b/app/src/main/res/values-sl/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkulator</string>
+     <string name="scientific_calculator">Znanstveni kalkulator</string>
+     <string name="formula_divide_by_zero_error">Napaka: deljenje z ničlo</string>
+     <string name="history">Zgodovina</string>
+diff --git a/app/src/main/res/values-so/strings.xml b/app/src/main/res/values-so/strings.xml
+index 6a8b53a..e624e74 100644
+--- a/app/src/main/res/values-so/strings.xml
++++ b/app/src/main/res/values-so/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Xisaabiye</string>
+     <string name="scientific_calculator">Xisaabiye Saynis</string>
+     <string name="unit_converter">Halbeeg roge</string>
+     <string name="swap_units">Halbeegyada wareeji</string>
+diff --git a/app/src/main/res/values-sr/strings.xml b/app/src/main/res/values-sr/strings.xml
+index ef55b49..7b50d4f 100644
+--- a/app/src/main/res/values-sr/strings.xml
++++ b/app/src/main/res/values-sr/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Калкулатор</string>
+     <string name="scientific_calculator">Научни калкулатор</string>
+     <string name="unit_converter">Претварач јединица</string>
+     <string name="swap_units">Замени јединице</string>
+diff --git a/app/src/main/res/values-sv/strings.xml b/app/src/main/res/values-sv/strings.xml
+index e2f3f43..cfc9aac 100644
+--- a/app/src/main/res/values-sv/strings.xml
++++ b/app/src/main/res/values-sv/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Kalkylator</string>
+     <string name="scientific_calculator">Avancerad kalkylator</string>
+     <string name="unit_converter">Enhetsomvandlare</string>
+     <string name="swap_units">Byt enheter</string>
+diff --git a/app/src/main/res/values-ta/strings.xml b/app/src/main/res/values-ta/strings.xml
+index 36bea8b..844be3a 100644
+--- a/app/src/main/res/values-ta/strings.xml
++++ b/app/src/main/res/values-ta/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">கால்குலேட்டர்</string>
+     <string name="scientific_calculator">அறிவியல் கால்குலேட்டர்</string>
+     <string name="formula_divide_by_zero_error">பிழை: பூஜ்ஜியத்தால் வகுத்தல்</string>
+     <string name="history">வரலாறு</string>
+diff --git a/app/src/main/res/values-te/strings.xml b/app/src/main/res/values-te/strings.xml
+index b5a289d..81748d1 100644
+--- a/app/src/main/res/values-te/strings.xml
++++ b/app/src/main/res/values-te/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">గనన యంత్రము</string>
+     <string name="scientific_calculator">శాస్త్రీయ గనన యంత్రము</string>
+     <string name="formula_divide_by_zero_error">లోపం: సున్నాతో భాగించటం</string>
+     <string name="history">చరిత్ర</string>
+diff --git a/app/src/main/res/values-th/strings.xml b/app/src/main/res/values-th/strings.xml
+index ffe7d29..538247c 100644
+--- a/app/src/main/res/values-th/strings.xml
++++ b/app/src/main/res/values-th/strings.xml
+@@ -1,7 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+     <string name="vibrate_on_button_press">สั่นเมื่อกดปุ่ม</string>
+-    <string name="app_launcher_name">เครื่องคิดเลข</string>
+     <string name="scientific_calculator">เครื่องคิดเลขวิทยาศาสตร์</string>
+     <string name="unit_converter">การแปลงหน่วย</string>
+     <string name="swap_units">สลับหน่วย</string>
+diff --git a/app/src/main/res/values-tr/strings.xml b/app/src/main/res/values-tr/strings.xml
+index a374f5a..0f5f0e6 100644
+--- a/app/src/main/res/values-tr/strings.xml
++++ b/app/src/main/res/values-tr/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Hesap Makinesi</string>
+     <string name="scientific_calculator">Bilimsel Hesap Makinesi</string>
+     <string name="unit_converter">Birim dönüştürücü</string>
+     <string name="swap_units">Birimleri değiştir</string>
+diff --git a/app/src/main/res/values-uk/strings.xml b/app/src/main/res/values-uk/strings.xml
+index 2f0c337..bbbb2aa 100644
+--- a/app/src/main/res/values-uk/strings.xml
++++ b/app/src/main/res/values-uk/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Калькулятор</string>
+     <string name="scientific_calculator">Науковий калькулятор</string>
+     <string name="unit_converter">Перетворення одиниць</string>
+     <string name="swap_units">Поміняти місцями</string>
+diff --git a/app/src/main/res/values-vi/strings.xml b/app/src/main/res/values-vi/strings.xml
+index 8989f1d..f4ca39e 100644
+--- a/app/src/main/res/values-vi/strings.xml
++++ b/app/src/main/res/values-vi/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Máy tính</string>
+     <string name="unit_area_square_meter">Mét vuông</string>
+     <string name="unit_area_square_foot">Phút vuông</string>
+     <string name="unit_volume_cubic_millimeter">Milimét khối</string>
+diff --git a/app/src/main/res/values-zgh/strings.xml b/app/src/main/res/values-zgh/strings.xml
+index de55751..1d48dd0 100644
+--- a/app/src/main/res/values-zgh/strings.xml
++++ b/app/src/main/res/values-zgh/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">ⵜⴰⵙⵎⵙⵙⵉⴹⵏⵜ</string>
+     <string name="scientific_calculator">ⵜⴰⵙⵎⵙⵙⵉⴹⵏⵜ ⵜⴰⵎⴰⵙⵙⴰⵏⵜ</string>
+     <string name="formula_divide_by_zero_error">ⵜⴰⵣⴳⵍⵜ: ⴰⴱⵟⵟⵓ ⵅⴼ ⵓⵎⵢⴰ</string>
+     <string name="history">ⴰⵎⵣⵔⵓⵢ</string>
+diff --git a/app/src/main/res/values-zh-rCN/strings.xml b/app/src/main/res/values-zh-rCN/strings.xml
+index 0484b2e..625ec04 100644
+--- a/app/src/main/res/values-zh-rCN/strings.xml
++++ b/app/src/main/res/values-zh-rCN/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">计算器</string>
+     <string name="scientific_calculator">科学计算器</string>
+     <string name="unit_converter">单位换算</string>
+     <string name="swap_units">交换单位</string>
+diff --git a/app/src/main/res/values-zh-rHK/strings.xml b/app/src/main/res/values-zh-rHK/strings.xml
+index d74ebd2..a089416 100644
+--- a/app/src/main/res/values-zh-rHK/strings.xml
++++ b/app/src/main/res/values-zh-rHK/strings.xml
+@@ -1,7 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+     <string name="vibrate_on_button_press">按下按鈕時震動</string>
+-    <string name="app_launcher_name">計算機</string>
+     <string name="scientific_calculator">科學計算機</string>
+     <string name="unit_converter">單位轉換器</string>
+     <string name="swap_units">對調單位</string>
+diff --git a/app/src/main/res/values-zh-rTW/strings.xml b/app/src/main/res/values-zh-rTW/strings.xml
+index 66a12ee..182023d 100644
+--- a/app/src/main/res/values-zh-rTW/strings.xml
++++ b/app/src/main/res/values-zh-rTW/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">計算機</string>
+     <string name="scientific_calculator">科學計算機</string>
+     <string name="unit_converter">單位轉換器</string>
+     <string name="swap_units">對調單位</string>
+diff --git a/app/src/main/res/values/donottranslate.xml b/app/src/main/res/values/donottranslate.xml
+index 6d7df6b..1970560 100644
+--- a/app/src/main/res/values/donottranslate.xml
++++ b/app/src/main/res/values/donottranslate.xml
+@@ -1,6 +1,6 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_name">Fossify Calculator</string>
++    <string name="app_name">Calculadora Glass</string>
+     <string name="package_name">org.fossify.math</string>
+ 
+     <string name="unit_name_with_symbol_format">%s (%s)</string>
+@@ -120,4 +120,5 @@
+     <string name="unit_energy_therm_symbol">thm</string>
+     <string name="unit_energy_foot_pound_symbol">ft⋅lbf</string>
+     <string name="unit_energy_erg_symbol">erg</string>
++    <string name="app_launcher_name">Calculadora Glass</string>
+ </resources>
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index 779a711..505a1af 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -1,6 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+-    <string name="app_launcher_name">Calculator</string>
+     <string name="scientific_calculator">Scientific Calculator</string>
+     <string name="unit_converter">Unit converter</string>
+     <string name="swap_units">Swap units</string>
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index 4567e61..94d40db 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -10,7 +10,7 @@ dependencyResolutionManagement {
+     repositories {
+         google()
+         mavenCentral()
+-        maven { setUrl("https://www.jitpack.io") }
++        maven { setUrl("https://jitpack.io") }
+         mavenLocal()
+     }
+ }
