@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The window behind the Compose screens. Their own colours are in LauncherTheme (Theme.kt).
+    AppCompat is needed for the dialogs that the game engine shows, and for the language setting.
+-->
+<resources>
+    <color name="launcher_window">#F7FAF9</color>
+    <color name="launcher_accent">#006B5E</color>
+
+    <style name="Theme.Launcher" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/launcher_window</item>
+        <item name="colorPrimary">@color/launcher_accent</item>
+        <item name="colorAccent">@color/launcher_accent</item>
+    </style>
+
+    <!-- The splash screen, until the launcher has read its files -->
+    <style name="Theme.Launcher.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/launcher_window</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_zalith_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Launcher</item>
+    </style>
+</resources>

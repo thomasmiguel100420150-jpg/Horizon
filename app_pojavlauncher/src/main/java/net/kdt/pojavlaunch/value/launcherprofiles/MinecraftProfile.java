@@ -33,10 +33,8 @@ public class MinecraftProfile {
 	}
 
 	public static MinecraftProfile getDefaultProfile(){
-		MinecraftProfile defaultProfile = new MinecraftProfile();
-		defaultProfile.name = "Default";
-		defaultProfile.lastVersionId = "1.7.10";
-		return defaultProfile;
+		// An empty name makes the launcher show the version instead, in the user's language
+		return createTemplate();
 	}
 
 	public MinecraftProfile(){}

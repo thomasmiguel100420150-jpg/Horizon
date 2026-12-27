@@ -129,7 +129,7 @@ public final class Tools {
 
     // New since 3.3.1
     public static String DIR_ACCOUNT_NEW;
-    public static String DIR_GAME_HOME = Environment.getExternalStorageDirectory().getAbsolutePath() + "/games/Horizon";
+    public static String DIR_GAME_HOME = Environment.getExternalStorageDirectory().getAbsolutePath() + "/games/" + BuildConfig.LEGACY_GAME_FOLDER;
     public static String DIR_GAME_NEW;
     public static String GAME_PROFILES_FILE;
 
@@ -159,7 +159,7 @@ public final class Tools {
         if(SDK_INT >= 29) {
             return ctx.getExternalFilesDir(null);
         }else{
-            return new File(Environment.getExternalStorageDirectory(),"games/Horizon");
+            return new File(Environment.getExternalStorageDirectory(), "games/" + BuildConfig.LEGACY_GAME_FOLDER);
         }
     }
 

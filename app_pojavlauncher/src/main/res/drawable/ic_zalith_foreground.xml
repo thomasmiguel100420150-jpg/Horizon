@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher icon, foreground layer: a standing stone in front of the sun. Also used on the splash screen. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFB68F" android:pathData="M61.19,25.70Q63.00,24.00 64.81,25.70L66.86,27.61Q68.67,29.31 71.16,29.39L73.95,29.48Q76.44,29.56 76.52,32.05L76.61,34.84Q76.69,37.33 78.39,39.14L80.30,41.19Q82.00,43.00 80.30,44.81L78.39,46.86Q76.69,48.67 76.61,51.16L76.52,53.95Q76.44,56.44 73.95,56.52L71.16,56.61Q68.67,56.69 66.86,58.39L64.81,60.30Q63.00,62.00 61.19,60.30L59.14,58.39Q57.33,56.69 54.84,56.61L52.05,56.52Q49.56,56.44 49.48,53.95L49.39,51.16Q49.31,48.67 47.61,46.86L45.70,44.81Q44.00,43.00 45.70,41.19L47.61,39.14Q49.31,37.33 49.39,34.84L49.48,32.05Q49.56,29.56 52.05,29.48L54.84,29.39Q57.33,29.31 59.14,27.61Z" />
+    <path android:fillColor="#B9FFF1" android:pathData="M40.00,38.00L51.00,32.00L62.00,38.00L51.00,44.00Z" />
+    <path android:fillColor="#6FD8C6" android:pathData="M40.00,38.00L51.00,44.00L51.00,55.40L38.80,48.65Z" />
+    <path android:fillColor="#33A597" android:pathData="M51.00,44.00L62.00,38.00L63.20,48.65L51.00,55.40Z" />
+    <path android:fillColor="#33A597" android:pathData="M38.80,48.65L51.00,55.40L51.00,68.32L37.44,60.72Z" />
+    <path android:fillColor="#007A6D" android:pathData="M51.00,55.40L63.20,48.65L64.56,60.72L51.00,68.32Z" />
+    <path android:fillColor="#00877A" android:pathData="M37.44,60.72L51.00,68.32L51.00,82.00L36.00,73.50Z" />
+    <path android:fillColor="#00655A" android:pathData="M51.00,68.32L64.56,60.72L66.00,73.50L51.00,82.00Z" />
+</vector>

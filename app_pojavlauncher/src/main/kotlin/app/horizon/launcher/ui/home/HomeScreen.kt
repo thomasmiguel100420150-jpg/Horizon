@@ -1,0 +1,222 @@
+package app.horizon.launcher.ui.home
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.horizon.launcher.engine.Installation
+import app.horizon.launcher.ui.components.ActionIconButton
+import app.horizon.launcher.ui.components.Group
+import app.horizon.launcher.ui.components.InstallationRow
+import app.horizon.launcher.ui.components.LinkRow
+import app.horizon.launcher.ui.components.Symbol
+import app.horizon.launcher.ui.components.title
+import net.kdt.pojavlaunch.R
+
+private const val RECENT_COUNT = 3
+private val CardMargin = 16.dp
+private val HeroCorner = 36.dp
+
+/** The first screen: what will be played, with everything needed to start it. */
+@Composable
+fun HomeScreen(
+    state: HomeState,
+    modifier: Modifier = Modifier,
+    onPlay: (installationId: String) -> Unit = {},
+    onCancel: () -> Unit = {},
+    onSelect: (installationId: String) -> Unit = {},
+    onEdit: (installationId: String) -> Unit = {},
+    onNewInstallation: () -> Unit = {},
+    onSignIn: () -> Unit = {},
+    onOpenAccounts: () -> Unit = {},
+    onOpenGameFolder: () -> Unit = {},
+    onEditControls: () -> Unit = {},
+    onShareLog: () -> Unit = {},
+) {
+    var choosing by rememberSaveable { mutableStateOf(false) }
+
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        val sideBySide = maxWidth >= 760.dp || (maxHeight < 500.dp && maxWidth >= 480.dp)
+        val fullWidth = !sideBySide && maxWidth < 600.dp
+        val roomy = maxHeight >= 640.dp
+        val hero: @Composable (Modifier) -> Unit = { heroModifier ->
+            Hero(
+                state = state,
+                shape = if (fullWidth) {
+                    RoundedCornerShape(bottomStart = HeroCorner, bottomEnd = HeroCorner)
+                } else {
+                    RoundedCornerShape(HeroCorner)
+                },
+                largeButton = roomy,
+                behindStatusBar = fullWidth,
+                modifier = heroModifier,
+                onPlay = onPlay,
+                onCancel = onCancel,
+                onSwitch = { choosing = true },
+                onEdit = onEdit,
+                onSignIn = onSignIn,
+                onOpenAccounts = onOpenAccounts,
+                onNewInstallation = onNewInstallation,
+            )
+        }
+        val rest: @Composable () -> Unit = {
+            Recent(state, onPlay, onSelect, onNewInstallation)
+            Shortcuts(onOpenGameFolder, onEditControls, onShareLog)
+        }
+
+        if (sideBySide) {
+            Row(
+                Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Vertical))
+                    .padding(end = CardMargin),
+                horizontalArrangement = Arrangement.spacedBy(CardMargin),
+            ) {
+                hero(Modifier.weight(1.35f).fillMaxHeight().padding(start = CardMargin).padding(vertical = CardMargin))
+                Column(
+                    Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(vertical = CardMargin),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                ) { rest() }
+            }
+        } else {
+            val heroHeight = (this.maxHeight * 0.64f).coerceIn(340.dp, 640.dp)
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                hero(
+                    if (fullWidth) {
+                        Modifier.fillMaxWidth().height(heroHeight)
+                    } else {
+                        Modifier
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.End))
+                            .padding(start = CardMargin, top = CardMargin, end = CardMargin)
+                            .fillMaxWidth()
+                            .height(heroHeight)
+                    },
+                )
+                Column(
+                    Modifier
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                        .padding(PaddingValues(start = CardMargin, end = CardMargin, bottom = 24.dp)),
+                    verticalArrangement = Arrangement.spacedBy(24.dp),
+                ) { rest() }
+            }
+        }
+    }
+
+    if (choosing) {
+        InstallationSheet(
+            state = state,
+            onSelect = onSelect,
+            onNewInstallation = onNewInstallation,
+            onDismiss = { choosing = false },
+        )
+    }
+}
+
+@Composable
+private fun Recent(
+    state: HomeState,
+    onPlay: (String) -> Unit,
+    onSelect: (String) -> Unit,
+    onNewInstallation: () -> Unit,
+) {
+    if (!state.loaded) return
+    val others = state.installations.filter { it.id != state.current?.id }.take(RECENT_COUNT)
+    Group(title = stringResource(if (others.isEmpty()) R.string.ui_home_more else R.string.ui_home_recent)) {
+        others.forEach { installation ->
+            item { shapes ->
+                InstallationRow(
+                    installation = installation,
+                    catalog = state.catalog,
+                    shapes = shapes,
+                    onClick = { onSelect(installation.id) },
+                    trailing = { PlayRowButton(installation, enabled = state.canPlay, onPlay = onPlay) },
+                )
+            }
+        }
+        item { shapes ->
+            LinkRow(
+                title = stringResource(R.string.ui_new_installation),
+                text = stringResource(R.string.ui_new_installation_text),
+                icon = R.drawable.sym_add,
+                onClick = onNewInstallation,
+                shapes = shapes,
+            )
+        }
+    }
+}
+
+@Composable
+fun PlayRowButton(installation: Installation, enabled: Boolean, onPlay: (String) -> Unit) {
+    ActionIconButton(
+        icon = R.drawable.sym_play_arrow_fill,
+        label = stringResource(R.string.ui_play_named, installation.title()),
+        onClick = { onPlay(installation.id) },
+        enabled = enabled,
+        tooltipAbove = true,
+    )
+}
+
+@Composable
+private fun Shortcuts(onOpenGameFolder: () -> Unit, onEditControls: () -> Unit, onShareLog: () -> Unit) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        val tile = Modifier.weight(1f).fillMaxHeight()
+        Shortcut(R.drawable.sym_folder_open, stringResource(R.string.ui_game_folder), onOpenGameFolder, tile)
+        Shortcut(R.drawable.sym_touch_app, stringResource(R.string.ui_touch_controls), onEditControls, tile)
+        Shortcut(R.drawable.sym_description, stringResource(R.string.ui_share_log), onShareLog, tile)
+    }
+}
+
+@Composable
+private fun Shortcut(@DrawableRes icon: Int, label: String, onClick: () -> Unit, modifier: Modifier) {
+    Surface(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 88.dp),
+        shape = MaterialTheme.shapes.largeIncreased,
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Column(
+            Modifier.padding(horizontal = 8.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
+            Symbol(icon)
+            Spacer(Modifier.height(8.dp))
+            Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+        }
+    }
+}

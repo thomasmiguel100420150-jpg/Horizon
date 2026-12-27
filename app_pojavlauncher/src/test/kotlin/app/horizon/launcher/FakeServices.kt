@@ -1,0 +1,282 @@
+package app.horizon.launcher
+
+import android.app.Activity
+import android.content.Context
+import android.net.Uri
+import app.horizon.launcher.engine.Account
+import app.horizon.launcher.engine.AccountKind
+import app.horizon.launcher.engine.AccountRepository
+import app.horizon.launcher.engine.AccountsState
+import app.horizon.launcher.engine.Boot
+import app.horizon.launcher.engine.BootState
+import app.horizon.launcher.engine.DeviceTraits
+import app.horizon.launcher.engine.EngineTask
+import app.horizon.launcher.engine.ExternalScreens
+import app.horizon.launcher.engine.GameLauncher
+import app.horizon.launcher.engine.GameSetting
+import app.horizon.launcher.engine.InstallState
+import app.horizon.launcher.engine.Installation
+import app.horizon.launcher.engine.InstallationRepository
+import app.horizon.launcher.engine.InstallationsState
+import app.horizon.launcher.engine.LaunchState
+import app.horizon.launcher.engine.LoaderInstaller
+import app.horizon.launcher.engine.LoaderVersion
+import app.horizon.launcher.engine.ModLoader
+import app.horizon.launcher.engine.NumberSetting
+import app.horizon.launcher.engine.RuntimeRepository
+import app.horizon.launcher.engine.RuntimesState
+import app.horizon.launcher.engine.SettingsSnapshot
+import app.horizon.launcher.engine.SettingsStore
+import app.horizon.launcher.engine.SignInState
+import app.horizon.launcher.engine.SwitchSetting
+import app.horizon.launcher.engine.TaskMonitor
+import app.horizon.launcher.engine.TextSetting
+import app.horizon.launcher.engine.VersionCatalog
+import app.horizon.launcher.engine.VersionCatalogState
+import app.horizon.launcher.ui.SampleData
+import app.horizon.launcher.ui.theme.AppearanceStore
+import java.io.IOException
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
+
+/** A launcher without an engine: everything stays in memory, and tests can look at it and change it. */
+class FakeServices(context: Context) : LauncherServices {
+    override val boot = FakeBoot()
+    override val appearance = AppearanceStore(context)
+    override val accounts = FakeAccounts()
+    override val installations = FakeInstallations()
+    override val versions = FakeVersions()
+    override val loaders = FakeLoaders()
+    override val runtimes = FakeRuntimes()
+    override val settings = FakeSettings()
+    override val tasks = FakeTasks()
+    override val game = FakeGame()
+    override val unexpectedErrors = MutableSharedFlow<Throwable>(extraBufferCapacity = 1)
+
+    override fun refresh() {}
+}
+
+class FakeBoot : Boot {
+    override val state = MutableStateFlow(BootState.Ready)
+    var starts = 0
+
+    override fun start() {
+        starts++
+    }
+}
+
+class FakeTasks : TaskMonitor {
+    override val tasks = MutableStateFlow<List<EngineTask>>(emptyList())
+}
+
+class FakeAccounts : AccountRepository {
+    override val state = MutableStateFlow(
+        AccountsState(true, listOf(SampleData.microsoft, SampleData.offline), SampleData.microsoft.name),
+    )
+    override val signIn = MutableStateFlow<SignInState>(SignInState.Idle)
+    val codes = mutableListOf<String>()
+
+    override fun refresh() {}
+
+    override fun select(name: String) = state.update { it.copy(currentName = name) }
+
+    override fun remove(name: String) = state.update { before ->
+        val left = before.accounts.filterNot { it.name == name }
+        before.copy(accounts = left, currentName = left.firstOrNull()?.name)
+    }
+
+    override fun addOffline(name: String) =
+        state.update { it.copy(accounts = it.accounts + Account(name, AccountKind.Offline), currentName = name) }
+
+    override fun signIn(authorizationCode: String) {
+        codes += authorizationCode
+    }
+
+    override fun renewSessionIfNeeded() {}
+
+    override fun acknowledgeSignIn() {
+        signIn.value = SignInState.Idle
+    }
+}
+
+class FakeInstallations : InstallationRepository {
+    override val state = MutableStateFlow(InstallationsState(true, SampleData.installations, SampleData.latest.id))
+
+    override fun refresh() {}
+
+    override fun select(id: String) = state.update { it.copy(currentId = id) }
+
+    override fun update(id: String, change: (Installation) -> Installation) =
+        state.update { it.copy(installations = it.installations.map { one -> if (one.id == id) change(one) else one }) }
+
+    override suspend fun add(name: String, versionId: String, ownFolder: Boolean): String {
+        val folder = if (ownFolder) "custom_instances/${name.ifEmpty { versionId }}" else null
+        return add(Installation("new-${state.value.installations.size}", name, versionId, gameFolder = folder))
+    }
+
+    override suspend fun duplicate(id: String, name: String): String =
+        add(state.value.installations.first { it.id == id }.copy(id = "copy-of-$id", name = name, lastPlayedAt = null))
+
+    private fun add(installation: Installation): String {
+        state.update { it.copy(installations = it.installations + installation, currentId = installation.id) }
+        return installation.id
+    }
+
+    override fun delete(id: String) =
+        state.update { it.copy(installations = it.installations.filterNot { one -> one.id == id }) }
+
+    override fun markPlayed(id: String) {}
+}
+
+class FakeVersions : VersionCatalog {
+    override val state = MutableStateFlow(SampleData.catalog)
+
+    /** Null when the lists can't be downloaded. */
+    var loaderVersions: List<LoaderVersion>? =
+        listOf(LoaderVersion("0.17.0-beta.1", stable = false), LoaderVersion("0.16.10"), LoaderVersion("0.16.9"))
+    var refreshes = 0
+
+    override fun refresh() {
+        refreshes++
+    }
+
+    override suspend fun loaderVersions(loader: ModLoader, gameVersion: String): List<LoaderVersion> =
+        loaderVersions ?: throw IOException("offline")
+
+    fun makeUnavailable() {
+        state.value = VersionCatalogState(VersionCatalogState.Status.Unavailable, installed = SampleData.catalog.installed)
+    }
+}
+
+class FakeLoaders : LoaderInstaller {
+    data class Request(
+        val name: String,
+        val gameVersion: String,
+        val loader: ModLoader,
+        val version: LoaderVersion,
+        val ownFolder: Boolean,
+    )
+
+    override val state = MutableStateFlow<InstallState>(InstallState.Idle)
+    val requests = mutableListOf<Request>()
+
+    override fun install(
+        activity: Activity,
+        name: String,
+        gameVersion: String,
+        loader: ModLoader,
+        version: LoaderVersion,
+        ownFolder: Boolean,
+    ) {
+        requests += Request(name, gameVersion, loader, version, ownFolder)
+        state.value = InstallState.Working(loader)
+    }
+
+    override fun resume(activity: Activity) {}
+
+    override fun acknowledge() {
+        state.value = InstallState.Idle
+    }
+}
+
+class FakeRuntimes : RuntimeRepository {
+    override val state = MutableStateFlow(RuntimesState(true, SampleData.runtimes, listOf(17, 25), "Internal-21"))
+    val downloads = mutableListOf<Int>()
+
+    override fun refresh() {}
+
+    override fun setDefault(name: String) = state.update { it.copy(defaultName = name) }
+
+    override fun remove(name: String) =
+        state.update { it.copy(installed = it.installed.filterNot { runtime -> runtime.name == name }) }
+
+    override fun download(major: Int) {
+        downloads += major
+    }
+
+    override fun install(archive: Uri) {}
+
+    override fun acknowledgeProblem() = state.update { it.copy(problem = null) }
+}
+
+class FakeSettings : SettingsStore {
+    private var values = emptyMap<String, Any>()
+    override val state = MutableStateFlow(SettingsSnapshot())
+    override val device = MutableStateFlow(
+        DeviceTraits(
+            hasGyroscope = true,
+            hasNotch = true,
+            hasVulkan = true,
+            rendererIds = listOf("opengles_mobileglues", "opengles2", "opengles3_desktopgl_zink_kopper", "opengles3_ltw"),
+        ),
+    )
+
+    override fun refresh() {}
+
+    override fun set(setting: SwitchSetting, value: Boolean) = store(setting, value)
+
+    override fun set(setting: NumberSetting, value: Int) = store(setting, value)
+
+    override fun set(setting: TextSetting, value: String) = store(setting, value)
+
+    private fun store(setting: GameSetting, value: Any) {
+        values = values + (setting.key to value)
+        state.value = SettingsSnapshot(values)
+    }
+}
+
+class FakeGame : GameLauncher {
+    override val state = MutableStateFlow<LaunchState>(LaunchState.Idle)
+    val launched = mutableListOf<String>()
+    var sodiumRemoved = false
+
+    override fun launch(activity: Activity, installationId: String) {
+        launched += installationId
+        state.value = LaunchState.Preparing(installationId)
+    }
+
+    override fun removeSodiumAndLaunch(activity: Activity, installationId: String) {
+        sodiumRemoved = true
+        launch(activity, installationId)
+    }
+
+    override fun cancel() {
+        state.value = LaunchState.Idle
+    }
+
+    override fun dismissProblem() {
+        state.value = LaunchState.Idle
+    }
+}
+
+/** Remembers what was opened instead of opening it. */
+class FakeScreens : ExternalScreens {
+    val opened = mutableListOf<String>()
+    var hasLog = true
+
+    override fun openGameFolder(installation: Installation?) {
+        opened += "folder:${installation?.id}"
+    }
+
+    override fun editControls() {
+        opened += "controls"
+    }
+
+    override fun shareLog(): Boolean {
+        if (hasLog) opened += "log"
+        return hasLog
+    }
+
+    override fun runInstaller(jar: Uri) {
+        opened += "installer:$jar"
+    }
+
+    override fun openClassicLauncher() {
+        opened += "classic"
+    }
+
+    override fun openWebsite(url: String) {
+        opened += url
+    }
+}

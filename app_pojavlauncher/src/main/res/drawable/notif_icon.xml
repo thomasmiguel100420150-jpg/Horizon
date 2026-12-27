@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Notification icon: the stone of the launcher icon. Android draws it in one colour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF" android:pathData="M7.11,3.56L12.00,0.89L16.89,3.56L12.00,6.22Z" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.85" android:pathData="M7.11,3.56L12.00,6.22L12.00,11.29L6.58,8.29Z" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.55" android:pathData="M12.00,6.22L16.89,3.56L17.42,8.29L12.00,11.29Z" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.75" android:pathData="M6.58,8.29L12.00,11.29L12.00,17.03L5.97,13.65Z" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.45" android:pathData="M12.00,11.29L17.42,8.29L18.03,13.65L12.00,17.03Z" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.65" android:pathData="M5.97,13.65L12.00,17.03L12.00,23.11L5.33,19.33Z" />
+    <path android:fillColor="#FFFFFF" android:fillAlpha="0.35" android:pathData="M12.00,17.03L18.03,13.65L18.67,19.33L12.00,23.11Z" />
+</vector>
