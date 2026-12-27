@@ -38,6 +38,7 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.CancellationException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -63,6 +64,20 @@ public class MinecraftDownloader {
 
     private boolean isLocalProfile = false;
     private boolean isOnline;
+    private volatile boolean mCancelled; // Set by the user
+    private volatile boolean mStopped; // Set when the downloading threads have to quit, for any reason
+
+    /**
+     * Stop the download as soon as possible. The listener then gets a {@link CancellationException}.
+     * Files that were already downloaded are kept, so the next attempt continues from there.
+     */
+    public void cancel() {
+        mCancelled = true;
+    }
+
+    private void throwIfCancelled() {
+        if(mCancelled) throw new CancellationException("The download was cancelled");
+    }
 
     /**
      * Start the game version download process on the global executor service.
@@ -142,6 +157,7 @@ public class MinecraftDownloader {
         mUseFileCounter = false;
 
         downloadAndProcessMetadata(activity, verInfo, versionName);
+        throwIfCancelled();
 
         ArrayBlockingQueue<Runnable> taskQueue =
                 new ArrayBlockingQueue<>(mScheduledDownloadTasks.size(), false);
@@ -156,10 +172,12 @@ public class MinecraftDownloader {
         try {
             while (mDownloaderThreadException.get() == null &&
                     !downloaderPool.awaitTermination(33, TimeUnit.MILLISECONDS)) {
+                throwIfCancelled();
                 double speed = speedCalculator.feed(mInternetUsageCounter.get()) / ONE_MEGABYTE;
                 if(mUseFileCounter) reportProgressFileCounter(speed);
                 else reportProgressSizeCounter(speed);
             }
+            throwIfCancelled(); // Before looking at the exceptions, since cancelling causes some
             Exception thrownException = mDownloaderThreadException.get();
             if(thrownException != null) {
                 throw thrownException;
@@ -167,10 +185,12 @@ public class MinecraftDownloader {
                 ensureJarFileCopy();
                 extractNatives(versionName);
             }
-        }catch (InterruptedException e) {
-            // Interrupted while waiting, which means that the download was cancelled.
-            // Kill all downloading threads immediately, and ignore any exceptions thrown by them
+        } finally {
+            // Does nothing after a finished download. After an error or a cancellation, it makes sure
+            // that no thread is still writing to the files when the user tries again.
+            mStopped = true;
             downloaderPool.shutdownNow();
+            downloaderPool.awaitTermination(5, TimeUnit.SECONDS);
         }
     }
 
@@ -225,6 +245,7 @@ public class MinecraftDownloader {
         NativesExtractor nativesExtractor = new NativesExtractor(targetDirectory);
         int extractedCount = 0;
         for(File source : mDeclaredNatives) {
+            throwIfCancelled();
             nativesExtractor.extractFromAar(source);
             extractedCount++;
             ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, extractedCount * 100 / totalCount,
@@ -281,6 +302,7 @@ public class MinecraftDownloader {
      * @throws IOException if the download of any of the metadata files fails
      */
     private boolean downloadAndProcessMetadata(Activity activity, JMinecraftVersionList.Version verInfo, String versionName) throws IOException, MirrorTamperedException {
+        throwIfCancelled();
         File versionJsonFile;
         if(verInfo != null) versionJsonFile = downloadGameJson(verInfo);
         else versionJsonFile = createGameJsonPath(versionName);
@@ -293,6 +315,7 @@ public class MinecraftDownloader {
         if(activity != null && !NewJREUtil.installNewJreIfNeeded(activity, verInfo)){
             throw new RuntimeException(activity.getString(R.string.exception_failed_to_unpack_jre17));
         }
+        throwIfCancelled();
 
         JAssets assets = downloadAssetsIndex(verInfo);
         if(assets != null) scheduleAssetDownloads(assets);
@@ -319,6 +342,7 @@ public class MinecraftDownloader {
 
     private void scheduleDownload(File targetFile, int downloadClass, String url, String sha1,
                                   long size, boolean skipIfFailed) throws IOException {
+        throwIfCancelled(); // Finding the size of a file can take a while, and there are many files
         FileUtils.ensureParentDirectory(targetFile);
         mTotalFileCount++;
         // Only attempt to check size if we still use the size counter and didn't switch to file counter.
@@ -586,7 +610,11 @@ public class MinecraftDownloader {
                     return null;
                 });
             }catch (Exception e) {
-                if(!mSkipIfFailed) throw e;
+                // Don't leave half a file behind. Files without a known hash are never checked again,
+                // so it would count as a complete one from now on.
+                if(mTargetPath.isFile() && !mTargetPath.delete())
+                    Log.w("MinecraftDownloader", "Failed to remove incomplete file " + mTargetPath);
+                if(mStopped || !mSkipIfFailed) throw e;
             }
             mProcessedFileCounter.incrementAndGet();
         }
@@ -598,6 +626,7 @@ public class MinecraftDownloader {
 
         @Override
         public void updateProgress(int curr, int max) {
+            if(mStopped || mCancelled) throw new CancellationException("The download was stopped");
             int delta = curr - mLastCurr;
             mProcessedSizeCounter.addAndGet(delta);
             mInternetUsageCounter.addAndGet(delta);

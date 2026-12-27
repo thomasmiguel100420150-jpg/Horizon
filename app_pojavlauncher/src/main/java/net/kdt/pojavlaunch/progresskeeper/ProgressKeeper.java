@@ -29,7 +29,8 @@ public class ProgressKeeper {
 
         List<ProgressListener> progressListeners = sProgressListeners.get(progressRecord);
         if(progressListeners != null)
-            for(ProgressListener listener : progressListeners) {
+            // Go through a copy: a listener is allowed to remove itself while it is being called
+            for(ProgressListener listener : new ArrayList<>(progressListeners)) {
                     if(shouldCallStarted) listener.onProgressStarted();
                     else if(shouldCallEnded) listener.onProgressEnded();
                     else listener.onProgressUpdated(progress, resid, va);
@@ -38,7 +39,8 @@ public class ProgressKeeper {
 
     private static synchronized void updateTaskCount() {
         int count = sProgressStates.size();
-        for(TaskCountListener listener : sTaskCountListeners) {
+        // Go through a copy: a listener is allowed to remove itself while it is being called
+        for(TaskCountListener listener : new ArrayList<>(sTaskCountListeners)) {
             listener.onUpdateTaskCount(count);
         }
     }

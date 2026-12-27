@@ -3,8 +3,8 @@ package net.kdt.pojavlaunch.authenticator.microsoft;
 import android.content.Context;
 
 public class PresentedException extends RuntimeException {
-    final int localizationStringId;
-    final Object[] extraArgs;
+    public final int localizationStringId;
+    public final Object[] extraArgs;
 
     public PresentedException(int localizationStringId, Object... extraArgs) {
         this.localizationStringId = localizationStringId;

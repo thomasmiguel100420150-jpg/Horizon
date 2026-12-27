@@ -19,7 +19,7 @@ public class LauncherProfiles {
     private static final File launcherProfilesFile = new File(Tools.GAME_PROFILES_FILE);
 
     /** Reload the profile from the file, creating a default one if necessary */
-    public static void load(){
+    public static synchronized void load(){
         if (launcherProfilesFile.exists()) {
             try {
                 mainProfileJson = Tools.GLOBAL_GSON.fromJson(Tools.read(launcherProfilesFile.getAbsolutePath()), MinecraftLauncherProfiles.class);
@@ -43,7 +43,7 @@ public class LauncherProfiles {
     }
 
     /** Apply the current configuration into a file */
-    public static void write() {
+    public static synchronized void write() {
         try {
             Tools.write(launcherProfilesFile.getAbsolutePath(), mainProfileJson.toJson());
         } catch (IOException e) {

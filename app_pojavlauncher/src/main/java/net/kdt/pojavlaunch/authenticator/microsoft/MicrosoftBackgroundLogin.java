@@ -123,7 +123,8 @@ public class MicrosoftBackgroundLogin {
 
     public String acquireAccessToken(boolean isRefresh, String authcode) throws IOException, JSONException {
         URL url = new URL(authTokenUrl);
-        Log.i("MicrosoftLogin", "isRefresh=" + isRefresh + ", authCode= "+authcode);
+        // Never log the codes and tokens in this class: they give access to the player's account
+        Log.i("MicrosoftLogin", "isRefresh=" + isRefresh);
 
         String formData = convertToFormData(
                 "client_id", "00000000402b5328",
@@ -133,10 +134,8 @@ public class MicrosoftBackgroundLogin {
                 "scope", "service::user.auth.xboxlive.com::MBI_SSL"
         );
 
-        Log.i("MicroAuth", formData);
-
         //да пошла yf[eq1 она ваша джава 11
-        HttpURLConnection conn = (HttpURLConnection)url.openConnection();
+        HttpURLConnection conn = openConnection(url);
         conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
         conn.setRequestProperty("charset", "utf-8");
         conn.setRequestProperty("Content-Length", Integer.toString(formData.getBytes(StandardCharsets.UTF_8).length));
@@ -152,7 +151,6 @@ public class MicrosoftBackgroundLogin {
             JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
             msRefreshToken = jo.getString("refresh_token");
             conn.disconnect();
-            Log.i("MicrosoftLogin","Acess Token = " + jo.getString("access_token"));
             return jo.getString("access_token");
             //acquireXBLToken(jo.getString("access_token"));
         }else{
@@ -173,7 +171,7 @@ public class MicrosoftBackgroundLogin {
         data.put("TokenType", "JWT");
 
         String req = data.toString();
-        HttpURLConnection conn = (HttpURLConnection)url.openConnection();
+        HttpURLConnection conn = openConnection(url);
         setCommonProperties(conn, req);
         conn.connect();
 
@@ -183,7 +181,6 @@ public class MicrosoftBackgroundLogin {
         if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
             JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
             conn.disconnect();
-            Log.i("MicrosoftLogin","Xbl Token = "+jo.getString("Token"));
             return jo.getString("Token");
             //acquireXsts(jo.getString("Token"));
         }else{
@@ -204,8 +201,7 @@ public class MicrosoftBackgroundLogin {
         data.put("TokenType", "JWT");
 
         String req = data.toString();
-        Log.i("MicroAuth", req);
-        HttpURLConnection conn = (HttpURLConnection)url.openConnection();
+        HttpURLConnection conn = openConnection(url);
         setCommonProperties(conn, req);
         Log.i("MicroAuth", conn.getRequestMethod());
         conn.connect();
@@ -219,7 +215,6 @@ public class MicrosoftBackgroundLogin {
             String uhs = jo.getJSONObject("DisplayClaims").getJSONArray("xui").getJSONObject(0).getString("uhs");
             String token = jo.getString("Token");
             conn.disconnect();
-            Log.i("MicrosoftLogin","Xbl Xsts = " + token + "; Uhs = " + uhs);
             return new String[]{uhs, token};
             //acquireMinecraftToken(uhs,jo.getString("Token"));
         }else if(conn.getResponseCode() == 401) {
@@ -243,7 +238,7 @@ public class MicrosoftBackgroundLogin {
         data.put("identityToken", "XBL3.0 x=" + xblUhs + ";" + xblXsts);
 
         String req = data.toString();
-        HttpURLConnection conn = (HttpURLConnection)url.openConnection();
+        HttpURLConnection conn = openConnection(url);
         setCommonProperties(conn, req);
         conn.connect();
 
@@ -255,7 +250,6 @@ public class MicrosoftBackgroundLogin {
             expiresAt = System.currentTimeMillis() + 86400000;
             JSONObject jo = new JSONObject(Tools.read(conn.getInputStream()));
             conn.disconnect();
-            Log.i("MicrosoftLogin","MC token: "+jo.getString("access_token"));
             mcToken = jo.getString("access_token");
             //checkMcProfile(jo.getString("access_token"));
             return jo.getString("access_token");
@@ -273,7 +267,7 @@ public class MicrosoftBackgroundLogin {
         // For some reason, minecraftservices APIs are significantly more unreliable
         // Automatically retry because the user gets annoyed when they have to log in again
         for (int retryCount = 0; retryCount < 5; ++retryCount) {
-            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            HttpURLConnection conn = openConnection(url);
             conn.setRequestProperty("Authorization", "Bearer " + mcAccessToken);
             conn.setUseCaches(false);
             conn.connect();
@@ -333,7 +327,7 @@ public class MicrosoftBackgroundLogin {
         // For some reason, minecraftservices APIs are significantly more unreliable
         // Automatically retry because the user gets annoyed when they have to log in again
         for (int retryCount = 0; retryCount < 5; ++retryCount) {
-            HttpURLConnection conn = (HttpURLConnection)url.openConnection();
+            HttpURLConnection conn = openConnection(url);
             conn.setRequestProperty("Authorization", "Bearer " + mcAccessToken);
             conn.setUseCaches(false);
             conn.connect();
@@ -341,7 +335,6 @@ public class MicrosoftBackgroundLogin {
             if(conn.getResponseCode() >= 200 && conn.getResponseCode() < 300) {
                 String s= Tools.read(conn.getInputStream());
                 conn.disconnect();
-                Log.i("MicrosoftLogin","profile:" + s);
                 JSONObject jsonObject = new JSONObject(s);
                 String name = (String) jsonObject.get("name");
                 String uuid = (String) jsonObject.get("id");
@@ -416,5 +409,13 @@ public class MicrosoftBackgroundLogin {
             return new PresentedException(R.string.microsoft_login_retry_later);
         }
         return new RuntimeException(conn.getResponseMessage());
+    }
+
+    /** Opens a connection that gives up after a while, so that a bad network can't block the launcher. */
+    private static HttpURLConnection openConnection(URL url) throws IOException {
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setConnectTimeout(15_000);
+        conn.setReadTimeout(30_000);
+        return conn;
     }
 }

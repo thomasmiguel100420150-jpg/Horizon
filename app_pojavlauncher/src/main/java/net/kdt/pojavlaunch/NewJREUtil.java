@@ -233,6 +233,9 @@ public class NewJREUtil {
             outputFile.delete();
         } catch (IOException e) {
             throw new RuntimeException("Failed to download Java "+javaVersion+" for "+arch, e);
+        } finally {
+            // Without this, a failed download would count as an ongoing task until the launcher restarts
+            ProgressLayout.clearProgress(ProgressLayout.UNPACK_RUNTIME);
         }
     }
 
