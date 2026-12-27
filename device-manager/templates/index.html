@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Device Manager v{{ version }}</title>
+<style>
+  :root { color-scheme: light dark; --fundo:#f3f1ec; --texto:#22252b; --botao:#d9381e; --base:#92210f; }
+  @media (prefers-color-scheme: dark){ :root{ --fundo:#1b1d22; --texto:#eceae5; } }
+  *{ box-sizing:border-box; }
+  body{ margin:0; min-height:100vh; min-height:100dvh; padding:24px; display:flex; flex-direction:column;
+        align-items:center; justify-content:center; gap:28px; background:var(--fundo); color:var(--texto);
+        font-family:system-ui,sans-serif; }
+  h1{ font-size:1.2rem; margin:0; font-weight:700; text-align:center; }
+  .meta{ opacity:.7; font-size:.85rem; text-align:center; }
+  button{ width:min(60vw,220px); aspect-ratio:1; border:0; border-radius:50%; background:var(--botao);
+          color:#fff; font:700 1.4rem system-ui,sans-serif; box-shadow:0 14px 0 var(--base); cursor:pointer;
+          touch-action:manipulation; transition:transform .08s,box-shadow .08s; }
+  button:active,button:disabled{ transform:translateY(10px); box-shadow:0 4px 0 var(--base); }
+  button:disabled{ cursor:wait; }
+  pre{ margin:0; min-height:3em; max-width:min(100%,640px); text-align:center; white-space:pre-wrap;
+       overflow-wrap:anywhere; font:inherit; }
+</style>
+</head>
+<body>
+<h1>Device Manager v{{ version }}</h1>
+<p class="meta">Target FW {{ target_fw }} · suportados: {{ supported|join(", ") }}</p>
+<button id="botao" type="button">Executar</button>
+<pre id="saida" role="status"></pre>
+
+<script>
+const botao = document.getElementById("botao");
+const saida = document.getElementById("saida");
+botao.addEventListener("click", async () => {
+  botao.disabled = true;
+  saida.textContent = "Executando…";
+  try {
+    const r = await fetch("/api/build", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ firmware: "{{ target_fw }}" })
+    });
+    saida.textContent = JSON.stringify(await r.json(), null, 2);
+  } catch (e) {
+    saida.textContent = "Erro: " + (e?.message ?? e);
+  } finally {
+    botao.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
