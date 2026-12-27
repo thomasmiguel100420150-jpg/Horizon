@@ -1,0 +1,8 @@
+node_modules/
+dist/
+dist-single/
+.tmp/
+.vite/
+*.log
+release/
+android/*.keystore

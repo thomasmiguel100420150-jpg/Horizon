@@ -1,0 +1,33 @@
+{
+  "name": "sal-e-asfalto",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SAL & ASFALTO: jogo original de mundo aberto na cidade fictícia de Santa Maré, verão de 1999.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "vite build",
+    "build:single": "vite build --mode single",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "check": "node tools/check.mjs",
+    "test": "vitest run",
+    "shot": "node tools/shot.mjs",
+    "apk": "bash tools/apk.sh"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-simd-compat": "^0.21.0",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/bowlby-one": "^5.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}
