@@ -18,8 +18,8 @@ from flask import Flask, render_template, request, jsonify
 
 APP_VERSION = "2.0"
 TARGET_FW = "14.40"
-SUPPORTED_FW = ["3.00", "3.20", "4.03", "4.50", "5.00", "5.50", "6.00", "7.00", "7.60"]
-LATEST_JAILBREAK = "7.60"
+SUPPORTED_FW = ["3.00", "3.20", "4.03", "4.50", "5.00", "5.50", "6.00", "7.00", "7.60", "14.40"]
+LATEST_JAILBREAK = "14.40"
 
 PAYLOAD_DIR = Path("payloads")
 LOG_FILE = Path("server_log.txt")
