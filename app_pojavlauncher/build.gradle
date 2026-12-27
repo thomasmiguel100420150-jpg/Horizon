@@ -1,6 +1,15 @@
 plugins {
     id 'com.android.application' version '9.3.1'
+    alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.roborazzi)
 }
+
+// The app's identity. Rename or re-brand the launcher by changing these lines only.
+def launcherName = 'Zalith Launcher 2'
+def launcherId = 'app.horizon.zalith2'
+// Folder in shared storage where Android 9 and older keep the game ("games/<name>").
+def launcherLegacyFolder = 'ZalithLauncher2'
 
 static def getDate() { return new Date().format('yyyyMMdd') }
 
@@ -75,8 +84,9 @@ configurations {
 android {
     namespace 'net.kdt.pojavlaunch'
 
-    compileSdk = 37
-
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     signingConfigs {
         customDebug {
@@ -100,13 +110,20 @@ android {
     }
 
     defaultConfig {
-        // Horizon: based on Amethyst (AngelAuraMC), which is based on PojavLauncher. LGPL-3.0.
-        applicationId "app.horizon.launcher"
-        minSdkVersion 21
-        targetSdkVersion 34
-        versionCode 10000000
-        versionName "1.0.0-horizon (Amethyst 1.1.7)"
+        // Based on Horizon, Amethyst (AngelAuraMC) and PojavLauncher. LGPL-3.0.
+        applicationId launcherId
+        minSdkVersion 24 // Android 7.0, required by Compose Material 3
+        targetSdkVersion 34 // The game engine is not tested above 34 yet, see README.md
+        versionCode 1
+        versionName "1.0.0"
         multiDexEnabled true //important
+
+        resValue 'string', 'app_name', launcherName
+        resValue 'string', 'app_short_name', launcherName
+        resValue 'string', 'application_package', launcherId
+        resValue 'string', 'storageProviderAuthorities', "${launcherId}.scoped.gamefolder"
+        buildConfigField 'String', 'LEGACY_GAME_FOLDER', "\"${launcherLegacyFolder}\""
+        buildConfigField 'String', 'ENGINE_VERSION', '"Amethyst 1.1.7"'
         resValue 'string', 'curseforge_api_key', getCFApiKey()
         externalNativeBuild {
             ndkBuild {
@@ -118,16 +135,10 @@ android {
 
     buildTypes {
         debug {
-            // Horizon ships the debug variant (upstream recommends it), so it uses the main app id.
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             signingConfig signingConfigs.customDebug
-            resValue "string", "app_name", "Horizon"
-            resValue "string", "app_short_name", "Horizon"
-            resValue 'string', 'application_package', 'app.horizon.launcher'
-            resValue 'string', 'storageProviderAuthorities', 'app.horizon.launcher.scoped.gamefolder'
-            resValue 'string', 'shareProviderAuthority', 'app.horizon.launcher.scoped.controlfolder'
         }
         proguard {
             initWith debug
@@ -147,10 +158,6 @@ android {
             // defaultConfig already set
             // multiDexEnabled = true
             // debuggable = true
-            resValue "string", "app_name", "Horizon"
-            resValue "string", "app_short_name", "Horizon"
-            resValue 'string', 'storageProviderAuthorities', 'app.horizon.launcher.scoped.gamefolder'
-            resValue 'string', 'application_package', 'app.horizon.launcher'
         }
         gplay {
             initWith release
@@ -168,8 +175,9 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
+        // Also the bytecode level used for Kotlin
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
     }
 
     bundle {
@@ -191,6 +199,13 @@ android {
     buildFeatures {
         prefab true
         buildConfig true
+        compose true
+    }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+        }
     }
 
     lint {
@@ -254,5 +269,29 @@ dependencies {
 
     implementation project(":androidnsbypass")
 
+    // Compose launcher, see gradle/libs.versions.toml
+    implementation platform(libs.androidx.compose.bom)
+    implementation libs.bundles.compose
+    implementation libs.bundles.navigation
+    implementation libs.bundles.lifecycle
+    implementation libs.androidx.activity.compose
+    implementation libs.androidx.appcompat
+    implementation libs.androidx.core.ktx
+    implementation libs.androidx.core.splashscreen
+    implementation libs.kotlinx.coroutines.android
+    implementation libs.kotlinx.serialization.core
+    debugImplementation libs.androidx.compose.ui.tooling
+    debugImplementation libs.androidx.compose.ui.test.manifest
+
+    testImplementation platform(libs.androidx.compose.bom)
+    testImplementation libs.androidx.compose.ui.test.junit4
+    testImplementation libs.androidx.test.ext.junit
+    testImplementation libs.junit
+    testImplementation libs.kotlinx.coroutines.test
+    testImplementation libs.robolectric
+    testImplementation libs.roborazzi
+    testImplementation libs.roborazzi.compose
+    testImplementation libs.truth
+    testImplementation libs.turbine
 }
 apply from: rootProject.file('gradle/prefab_bypass.gradle')

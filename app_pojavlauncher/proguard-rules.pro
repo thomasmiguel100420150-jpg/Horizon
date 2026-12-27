@@ -25,3 +25,7 @@
  -keep class net.kdt.pojavlaunch.prefs.screens** {*;}
 
 
+
+# The launcher saves where the player is by the class name of the destination
+-keep class app.horizon.launcher.ui.navigation.Destination { *; }
+-keep class app.horizon.launcher.ui.navigation.Destination$* { *; }
