@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Botão</title>
+<style>
+  :root { color-scheme: light dark; --fundo: #f3f1ec; --texto: #22252b; --botao: #d9381e; --base: #92210f; }
+  @media (prefers-color-scheme: dark) { :root { --fundo: #1b1d22; --texto: #eceae5; } }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; min-height: 100dvh; padding: 24px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px;
+    background: var(--fundo); color: var(--texto); font-family: system-ui, sans-serif;
+  }
+  button {
+    width: min(60vw, 220px); aspect-ratio: 1; border: 0; border-radius: 50%;
+    background: var(--botao); color: #fff; font: 700 1.5rem system-ui, sans-serif;
+    box-shadow: 0 14px 0 var(--base); cursor: pointer; touch-action: manipulation;
+    transition: transform .08s, box-shadow .08s;
+  }
+  button:active, button:disabled { transform: translateY(10px); box-shadow: 0 4px 0 var(--base); }
+  button:disabled { cursor: wait; }
+  button:focus-visible { outline: 4px solid var(--texto); outline-offset: 20px; }
+  #saida {
+    margin: 0; min-height: 3em; max-width: min(100%, 640px); text-align: center;
+    font: inherit; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+</style>
+</head>
+<body>
+<button id="botao" type="button">Executar</button>
+<pre id="saida" role="status"></pre>
+
+<script>
+// ===== COLOQUE O SEU CÓDIGO AQUI =====
+// O texto devolvido com "return" aparece embaixo do botão.
+async function meuCodigo() {
+  return "O botão funciona. Falta colocar o código.";
+}
+// =====================================
+
+const botao = document.getElementById("botao");
+const saida = document.getElementById("saida");
+
+botao.addEventListener("click", async () => {
+  botao.disabled = true;
+  saida.textContent = "Executando…";
+  try {
+    const resultado = await meuCodigo();
+    saida.textContent = resultado === undefined ? "Pronto." : String(resultado);
+  } catch (erro) {
+    console.error(erro);
+    saida.textContent = "Erro: " + (erro?.message ?? erro);
+  } finally {
+    botao.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
