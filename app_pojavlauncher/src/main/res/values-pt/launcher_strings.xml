@@ -129,6 +129,7 @@
     <string name="ui_mods_none_found_text">Nada aqui serve para %1$s. Tente outra palavra ou o outro site.</string>
     <string name="ui_mods_none_title">Nenhum mod ainda</string>
     <string name="ui_mods_none_text">Adicione mods do Modrinth ou do CurseForge, ou escolha arquivos .jar deste aparelho.</string>
+    <string name="ui_mods_none_match">Nenhum dos mods instalados corresponde à sua pesquisa.</string>
     <string name="ui_mods_add_files">Adicionar arquivos</string>
     <string name="ui_mods_shared">Suas outras instalações com esta pasta também carregam estes mods.</string>
     <string name="ui_mods_pick_title">Escolha um mod</string>

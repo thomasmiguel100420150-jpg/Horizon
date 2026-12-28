@@ -291,6 +291,17 @@ private fun LazyListScope.installed(
         item(key = "none") { NoMods(onAddFiles) }
         return
     }
+    if (shown.isEmpty()) {
+        item(key = "no match") {
+            Text(
+                stringResource(R.string.ui_mods_none_match),
+                modifier = Modifier.readableWidth().padding(horizontal = 16.dp, vertical = 32.dp),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        return
+    }
     itemsIndexed(shown, key = { _, mod -> mod.fileName }, contentType = { _, _ -> "installed" }) { index, mod ->
         val id = mod.origin?.mod
         InstalledRow(

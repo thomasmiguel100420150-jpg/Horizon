@@ -242,6 +242,8 @@ class ModsPlayerTest(private val device: Device) : LauncherTest(device) {
         search("stone")
         assertGone("Lantern Light")
         assertShown("Stone Core")
+        search("nonsense")
+        assertShown(text(R.string.ui_mods_none_match))
     }
 
     @Test

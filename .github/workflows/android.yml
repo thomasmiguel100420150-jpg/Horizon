@@ -61,11 +61,11 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug (recommended)
+          name: app-debug
           path: out/app-debug.*
 
       - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-release
+          name: app-release (recommended)
           path: out/app-release.*
