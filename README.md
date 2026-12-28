@@ -86,7 +86,8 @@ PojavLauncher team, or the ZalithLauncher project, which has published another l
 - A new interface for accounts, versions, mods and settings. The old screens for controls and other tools are still
   there, under **Settings › About › More tools**.
 - Ely.by accounts, the free demo, and mods from Modrinth and CurseForge.
-- Java comes with the app, and downloads can be cancelled and never leave half a file behind.
+- Java comes with the app. Downloads can be cancelled, never leave half a file behind, get over short
+  interruptions, and fetch eight files at a time. Minecraft 26.4 gets the natives of JNA that it needs.
 - Fixes for Android 7 to 8.1, for devices without a WebView, and for the task notifications. Sign-in tokens no longer
   end up in the system log.
 - An own name, id, icon and colors, so it installs next to the other launchers. Android 7.0 is the oldest version now.

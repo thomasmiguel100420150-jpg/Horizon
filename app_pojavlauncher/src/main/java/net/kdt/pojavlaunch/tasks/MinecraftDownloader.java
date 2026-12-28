@@ -10,6 +10,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import com.kdt.mcgui.ProgressLayout;
 
@@ -46,6 +47,8 @@ import java.util.concurrent.atomic.AtomicReference;
 
 public class MinecraftDownloader {
     private static final double ONE_MEGABYTE = (1024d * 1024d);
+    // Most of the game's files are tiny, and spend their time waiting for the server.
+    private static final int PARALLEL_DOWNLOADS = 8;
     public static final String MINECRAFT_RES = "https://resources.download.minecraft.net/";
     private static final String MAVEN_CENTRAL_REPO1 = "https://repo1.maven.org/maven2/";
     private AtomicReference<Exception> mDownloaderThreadException;
@@ -162,7 +165,7 @@ public class MinecraftDownloader {
         ArrayBlockingQueue<Runnable> taskQueue =
                 new ArrayBlockingQueue<>(mScheduledDownloadTasks.size(), false);
         ThreadPoolExecutor downloaderPool =
-                new ThreadPoolExecutor(4, 4, 500, TimeUnit.MILLISECONDS, taskQueue);
+                new ThreadPoolExecutor(PARALLEL_DOWNLOADS, PARALLEL_DOWNLOADS, 500, TimeUnit.MILLISECONDS, taskQueue);
 
         // I have tried pre-filling the queue directly instead of doing this, but it didn't work.
         // What a shame.
@@ -246,7 +249,9 @@ public class MinecraftDownloader {
         int extractedCount = 0;
         for(File source : mDeclaredNatives) {
             throwIfCancelled();
-            nativesExtractor.extractFromAar(source);
+            // This download is allowed to fail: it only replaces a library that comes with the launcher.
+            if(source.isFile()) nativesExtractor.extractFromAar(source);
+            else Log.w("MinecraftDownloader", "Natives are missing: " + source.getName());
             extractedCount++;
             ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, extractedCount * 100 / totalCount,
                     R.string.newdl_extracting_native_libraries, extractedCount, totalCount);
@@ -260,6 +265,7 @@ public class MinecraftDownloader {
         FileUtils.ensureParentDirectory(targetFile);
         try {
             DownloadUtils.ensureSha1(targetFile, LauncherPreferences.PREF_VERIFY_MANIFEST ? verInfo.sha1 : null, () -> {
+                throwIfCancelled();
                 ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 0,
                         R.string.newdl_downloading_metadata, targetFile.getName());
                 DownloadMirror.downloadFileMirrored(DownloadMirror.DOWNLOAD_CLASS_METADATA, verInfo.url, targetFile);
@@ -278,6 +284,7 @@ public class MinecraftDownloader {
         File targetFile = new File(Tools.ASSETS_PATH, "indexes"+ File.separator + verInfo.assets + ".json");
         FileUtils.ensureParentDirectory(targetFile);
         DownloadUtils.ensureSha1(targetFile, assetIndex.sha1, ()-> {
+            throwIfCancelled();
             ProgressLayout.setProgress(ProgressLayout.DOWNLOAD_MINECRAFT, 0,
                     R.string.newdl_downloading_metadata, targetFile.getName());
             DownloadMirror.downloadFileMirrored(DownloadMirror.DOWNLOAD_CLASS_METADATA, assetIndex.url, targetFile);
@@ -363,6 +370,13 @@ public class MinecraftDownloader {
         );
     }
 
+    @VisibleForTesting
+    static String getNativeLibraryPath(DependentLibrary dependentLibrary) {
+        // Minecraft 26.4 has Mojang's own builds of some libraries, and those aren't made for Android.
+        // The natives of the version that they are based on fit as well.
+        return FileUtils.removeExtension(Tools.artifactToPath(dependentLibrary)).replace("-mojang", "") + ".aar";
+    }
+
     /**
      * Schedule the download of an AAR library containing the required natives, for later extraction
      * and adding to the library path.
@@ -371,7 +385,7 @@ public class MinecraftDownloader {
      * @throws IOException in case if download scheduling fails.
      */
     private void scheduleNativeLibraryDownload(String baseRepository, DependentLibrary dependentLibrary) throws IOException {
-        String path = FileUtils.removeExtension(Tools.artifactToPath(dependentLibrary)) + ".aar";
+        String path = getNativeLibraryPath(dependentLibrary);
         String downloadUrl = baseRepository + path;
         File targetPath = new File(Tools.DIR_HOME_LIBRARY, path);
         mDeclaredNatives.add(targetPath);

@@ -3,6 +3,7 @@ package net.kdt.pojavlaunch.utils;
 import android.util.Log;
 
 import androidx.annotation.Nullable;
+import androidx.annotation.VisibleForTesting;
 
 import java.io.*;
 import java.net.*;
@@ -16,6 +17,12 @@ import org.apache.commons.io.*;
 public class DownloadUtils {
     public static final String USER_AGENT = Tools.APP_NAME;
     private static final int TIME_OUT = 10000;
+    // The game has thousands of files, so on the way some of them always meet a short interruption.
+    private static final int MAX_ATTEMPTS = 5;
+    // After a full disk, there is no use in downloading the same file again.
+    private static final long MIN_FREE_SPACE = 1024 * 1024;
+    @VisibleForTesting
+    static long sRetryPause = 1000;
 
     public static void download(String url, OutputStream os) throws IOException {
         download(new URL(url), os);
@@ -31,12 +38,17 @@ public class DownloadUtils {
             conn.setReadTimeout(TIME_OUT);
             conn.setDoInput(true);
             conn.connect();
+            if (conn.getResponseCode() == HttpURLConnection.HTTP_NOT_FOUND) {
+                throw new FileNotFoundException(url.toString());
+            }
             if (conn.getResponseCode() != HttpURLConnection.HTTP_OK) {
                 throw new IOException("Server returned HTTP " + conn.getResponseCode()
                         + ": " + conn.getResponseMessage());
             }
             is = conn.getInputStream();
-            IOUtils.copy(is, os);
+            if (IOUtils.copyLarge(is, os) < conn.getContentLength()) throw new EOFException("The connection was lost");
+        } catch (FileNotFoundException e) {
+            throw e;
         } catch (IOException e) {
             throw new IOException("Unable to download from " + url, e);
         } finally {
@@ -62,11 +74,10 @@ public class DownloadUtils {
         try (FileOutputStream fileOutputStream = new FileOutputStream(out)) {
             download(url, fileOutputStream);
         } catch (IOException e) {
-            if (out.length() < 1) { // Only delete it if file is 0 bytes cause this file might already be downloaded and something else went wrong.
-                Log.i("DownloadUtils", "Cleaning up failed download: " + out.getAbsolutePath());
-                out.delete();
-                throw e;
-            }
+            // The stream has already replaced what was there before, and half a file is of no use.
+            Log.i("DownloadUtils", "Cleaning up failed download: " + out.getAbsolutePath());
+            out.delete();
+            throw e;
         }
     }
 
@@ -77,8 +88,15 @@ public class DownloadUtils {
         HttpURLConnection conn = (HttpURLConnection) new URL(urlInput).openConnection();
         conn.setConnectTimeout(TIME_OUT);
         conn.setReadTimeout(TIME_OUT);
+        // Android calls every error a missing file, but a busy server only needs some time.
+        int status = conn.getResponseCode();
+        if(status == 429 || status >= 500) {
+            conn.disconnect();
+            throw new IOException("Unable to download from " + urlInput + ": HTTP " + status);
+        }
         InputStream readStr = conn.getInputStream();
-        try (FileOutputStream fos = new FileOutputStream(outputFile)) {
+        // Closing the stream, instead of disconnecting, keeps the connection open for the next file.
+        try (readStr; FileOutputStream fos = new FileOutputStream(outputFile)) {
             int current;
             int overall = 0;
             int length = conn.getContentLength();
@@ -90,7 +108,7 @@ public class DownloadUtils {
                 fos.write(buffer, 0, current);
                 monitor.updateProgress(overall, length);
             }
-            conn.disconnect();
+            if (overall < length) throw new EOFException("The connection was lost");
         } catch (IOException e) {
             throw new IOException("Unable to download from " + urlInput, e);
         }
@@ -131,14 +149,27 @@ public class DownloadUtils {
         return parseResult;
     }
 
-    private static <T> T downloadFile(Callable<T> downloadFunction) throws IOException{
-        try {
-            return downloadFunction.call();
-        } catch (IOException e){
-            throw e;
-        }
-        catch (Exception e) {
-            throw new RuntimeException(e);
+    private static <T> T downloadFile(File outputFile, Callable<T> downloadFunction) throws IOException{
+        for(int attempt = 1; ; attempt++) {
+            try {
+                return downloadFunction.call();
+            } catch (FileNotFoundException e) {
+                throw e; // It won't be there the next time either
+            } catch (IOException e) {
+                File directory = outputFile.getAbsoluteFile().getParentFile();
+                boolean isFull = directory != null && directory.getUsableSpace() < MIN_FREE_SPACE;
+                if(attempt == MAX_ATTEMPTS || isFull) throw e;
+                Log.w("DownloadUtils", "Attempt " + attempt + " failed", e);
+            } catch (RuntimeException e) {
+                throw e; // Such as the CancellationException of a download that was stopped
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+            try {
+                Thread.sleep(attempt * sRetryPause);
+            } catch (InterruptedException e) {
+                throw new InterruptedIOException("The download was stopped");
+            }
         }
     }
 
@@ -151,18 +182,18 @@ public class DownloadUtils {
         if(sha1 == null) {
             // If the file exists and we don't know it's SHA1, don't try to redownload it.
             if(outputFile.exists()) return null;
-            else return downloadFile(downloadFunction);
+            else return downloadFile(outputFile, downloadFunction);
         }
 
         int attempts = 0;
         boolean fileOkay = verifyFile(outputFile, sha1);
         T result = null;
-        while (attempts < 5 && !fileOkay){
+        while (attempts < MAX_ATTEMPTS && !fileOkay){
             attempts++;
-            downloadFile(downloadFunction);
+            downloadFile(outputFile, downloadFunction);
             fileOkay = verifyFile(outputFile, sha1);
         }
-        if(!fileOkay) throw new SHA1VerificationException("SHA1 verifcation failed after 5 download attempts");
+        if(!fileOkay) throw new SHA1VerificationException("SHA1 verification failed after " + MAX_ATTEMPTS + " download attempts");
         return result;
     }
 
