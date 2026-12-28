@@ -104,7 +104,7 @@ internal class EngineGameLauncher(
         val playsDemo = account.playsDemo()
         Tools.switchDemo(playsDemo)
         // Settings that phones can handle, for a folder that is still empty.
-        Tools.copyAssetFile(activity, "options.txt", Tools.DIR_GAME_NEW, false)
+        Tools.copyAssetFile(activity, "options.txt", Tools.getGameDirPath(profile).path, false)
 
         if (Tools.hasMods("sodium") && !LauncherPreferences.DEFAULT_PREF.getBoolean("sodium_override", false)) {
             if (!removeSodium) return LaunchProblem.SodiumFound

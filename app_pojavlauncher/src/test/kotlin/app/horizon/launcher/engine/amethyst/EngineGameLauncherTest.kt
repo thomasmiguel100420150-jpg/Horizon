@@ -10,6 +10,7 @@ import app.horizon.launcher.engine.LaunchProblem
 import app.horizon.launcher.engine.LaunchState
 import app.horizon.launcher.engine.VersionIds
 import com.google.common.truth.Truth.assertThat
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -63,10 +64,10 @@ class EngineGameLauncherTest {
         scope.cancel()
     }
 
-    private fun play(versionId: String): LaunchProblem = runBlocking {
+    private fun play(versionId: String, ownFolder: Boolean = false): LaunchProblem = runBlocking {
         withTimeout(10_000) {
             state.value = LaunchState.Idle
-            val installation = installations.add("Test", versionId, ownFolder = false)
+            val installation = installations.add("Test", versionId, ownFolder)
             launcher.launch(activity, installation)
             (state.first { it is LaunchState.Stopped } as LaunchState.Stopped).problem
         }
@@ -101,6 +102,24 @@ class EngineGameLauncherTest {
         // These would be downloaded now.
         assertThat(play("1.3.1")).isEqualTo(LaunchProblem.NotInstalled("1.3.1"))
         assertThat(play(VersionIds.LATEST_RELEASE)).isEqualTo(LaunchProblem.NotInstalled("1.21.4"))
+    }
+
+    @Test
+    fun `every game starts with settings that phones can handle`() {
+        addOfflineAccount()
+        listVersions("1.21.4" to "2024-12-03")
+        play("1.21.4")
+        assertThat(File(Tools.DIR_GAME_NEW, "options.txt").readLines()).contains("renderDistance:2")
+        play("1.21.4", ownFolder = true)
+        assertThat(File(Tools.DIR_GAME_HOME, "custom_instances/Test/options.txt").readLines()).contains("renderDistance:2")
+    }
+
+    @Test
+    fun `keeps the settings of the player`() {
+        addOfflineAccount()
+        val settings = File(Tools.DIR_DATA, "demo/.minecraft/options.txt").apply { parentFile!!.mkdirs(); writeText("renderDistance:9") }
+        play("1.21.4")
+        assertThat(settings.readText()).isEqualTo("renderDistance:9")
     }
 
     @Test
