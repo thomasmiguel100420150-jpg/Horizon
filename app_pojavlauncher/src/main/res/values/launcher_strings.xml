@@ -51,7 +51,7 @@
     <string name="ui_never_played">Not played yet</string>
     <string name="ui_launch_preparing">Getting everything ready…</string>
     <string name="ui_launch_starting">Starting Minecraft…</string>
-    <string name="ui_launch_cancelling">Cancelling…</string>
+    <string name="ui_launch_cancelling">Canceling…</string>
     <string name="ui_no_log">There’s no log yet. The game writes one when it runs.</string>
     <!-- %1$s is the name of an installation. -->
     <string name="ui_ready_to_play">%1$s is ready to play</string>
@@ -67,6 +67,9 @@
     <string name="ui_filter_releases">Releases</string>
     <string name="ui_filter_snapshots">Snapshots</string>
     <string name="ui_filter_old">Beta and alpha</string>
+    <!-- The versions that are installed. -->
+    <string name="ui_filter_installed">Installed</string>
+    <!-- One version. -->
     <string name="ui_installed">Installed</string>
     <string name="ui_all_versions">All versions</string>
     <string name="ui_always_newest">Always the newest one</string>
@@ -180,8 +183,8 @@
     <string name="ui_theme_system_short">System</string>
     <string name="ui_theme_light">Light</string>
     <string name="ui_theme_dark">Dark</string>
-    <string name="ui_colors">Colours</string>
-    <string name="ui_colors_text">Every installation gets its own landscape in these colours.</string>
+    <string name="ui_colors">Colors</string>
+    <string name="ui_colors_text">Every installation gets its own landscape in these colors.</string>
     <string name="ui_palette_patina">Patina</string>
     <string name="ui_palette_lapis">Lapis</string>
     <string name="ui_palette_amethyst">Amethyst</string>
@@ -195,7 +198,7 @@
 
     <!-- Settings pages -->
     <string name="ui_settings_appearance">Appearance</string>
-    <string name="ui_settings_appearance_text">Theme and colours</string>
+    <string name="ui_settings_appearance_text">Theme and colors</string>
     <string name="ui_settings_language">Language</string>
     <string name="ui_settings_language_text">The language of the launcher</string>
     <string name="ui_settings_performance">Performance</string>

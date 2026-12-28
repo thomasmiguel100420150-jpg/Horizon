@@ -111,7 +111,9 @@ internal fun Hero(
         Modifier
     }
 
-    Box(modifier.clip(shape).background(ground)) {
+    // Before Android 13, clipping leaves rough edges when only some corners are round. On phones only the
+    // ground reaches those corners, so filling the shape is enough there.
+    Box(if (behindStatusBar) modifier.background(ground, shape) else modifier.clip(shape).background(ground)) {
         Column(Modifier.fillMaxSize()) {
             Landscape(seed, state, Modifier.weight(1f).fillMaxWidth())
             Column(

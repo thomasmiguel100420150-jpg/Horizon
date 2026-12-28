@@ -4,7 +4,7 @@
     AppCompat is needed for the dialogs that the game engine shows, and for the language setting.
 -->
 <resources>
-    <color name="launcher_window">#F7FAF9</color>
+    <color name="launcher_window">#ECEEED</color>
     <color name="launcher_accent">#006B5E</color>
 
     <style name="Theme.Launcher" parent="Theme.AppCompat.DayNight.NoActionBar">

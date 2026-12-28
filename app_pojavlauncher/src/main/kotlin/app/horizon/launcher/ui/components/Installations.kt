@@ -42,7 +42,7 @@ fun Installation.subtitle(catalog: VersionCatalogState, short: Boolean = false):
         return when {
             named -> listOfNotNull(versionTitle(versionId), number).joinToString(SEPARATOR)
             number != null -> "$MINECRAFT $number"
-            else -> stringResource(R.string.ui_vanilla)
+            else -> stringResource(R.string.ui_always_newest)
         }
     }
     val label = VersionIds.describe(versionId)
@@ -84,8 +84,8 @@ fun InstallationRow(
         trailingContent = trailing,
         supportingContent = {
             Column {
-                Text(subtitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (lastPlayed != null) Text(lastPlayed, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (lastPlayed != null) Text(lastPlayed, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         },
         verticalAlignment = Alignment.CenterVertically,
@@ -94,7 +94,7 @@ fun InstallationRow(
         Text(
             installation.title(),
             style = MaterialTheme.typography.titleMedium,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
     }

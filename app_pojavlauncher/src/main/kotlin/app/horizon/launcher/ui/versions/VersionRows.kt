@@ -12,7 +12,7 @@ enum class VersionFilter(@param:StringRes val label: Int) {
     Releases(R.string.ui_filter_releases),
     Snapshots(R.string.ui_filter_snapshots),
     Old(R.string.ui_filter_old),
-    Installed(R.string.ui_installed),
+    Installed(R.string.ui_filter_installed),
     ;
 
     companion object {

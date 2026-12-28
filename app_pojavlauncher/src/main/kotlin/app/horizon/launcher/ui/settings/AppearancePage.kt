@@ -2,15 +2,18 @@ package app.horizon.launcher.ui.settings
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.MaterialTheme
@@ -22,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -83,23 +87,26 @@ private val ThemeMode.icon: Int
 
 @Composable
 private fun ThemeModePicker(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-    ) {
-        ThemeMode.entries.forEachIndexed { index, mode ->
-            ToggleButton(
-                checked = mode == selected,
-                onCheckedChange = { onSelect(mode) },
-                modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
-                icon = { Symbol(mode.icon) },
-                shapes = when (index) {
-                    0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                    ThemeMode.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                    else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                },
-                colors = ToggleButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.rowColor),
-            ) { Text(stringResource(mode.shortLabel), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    BoxWithConstraints {
+        val showIcons = !isCramped()
+        Row(
+            Modifier.fillMaxWidth().selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+        ) {
+            ThemeMode.entries.forEachIndexed { index, mode ->
+                ToggleButton(
+                    checked = mode == selected,
+                    onCheckedChange = { onSelect(mode) },
+                    modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
+                    icon = if (showIcons) ({ Symbol(mode.icon) }) else null,
+                    shapes = when (index) {
+                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        ThemeMode.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
+                    },
+                    colors = ToggleButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.rowColor),
+                ) { Text(stringResource(mode.shortLabel), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            }
         }
     }
 }
@@ -107,19 +114,25 @@ private fun ThemeModePicker(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) 
 private val ThemeMode.shortLabel: Int
     get() = if (this == ThemeMode.System) R.string.ui_theme_system_short else label
 
+/** Three names don't fit next to each other here: a small phone with large text. */
+@Composable
+private fun BoxWithConstraintsScope.isCramped() = maxWidth / LocalDensity.current.fontScale < 280.dp
+
 @Composable
 private fun PalettePicker(selected: Palette, onSelect: (Palette) -> Unit) {
-    FlowRow(
-        Modifier.selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        maxItemsInEachRow = 3,
-    ) {
-        Palette.available.forEach { palette ->
-            PaletteCard(palette, palette == selected, { onSelect(palette) }, Modifier.weight(1f).widthIn(min = 96.dp))
+    BoxWithConstraints(Modifier.selectableGroup()) {
+        val columns = if (isCramped()) 2 else 3
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Palette.available.chunked(columns).forEach { palettes ->
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    palettes.forEach { palette ->
+                        PaletteCard(palette, palette == selected, { onSelect(palette) }, Modifier.weight(1f).fillMaxHeight())
+                    }
+                    // Keeps the last row aligned with the ones above it.
+                    repeat(columns - palettes.size) { Spacer(Modifier.weight(1f)) }
+                }
+            }
         }
-        // Keeps the last row aligned with the ones above it.
-        repeat((3 - Palette.available.size % 3) % 3) { Box(Modifier.weight(1f).widthIn(min = 96.dp)) }
     }
 }
 
@@ -141,7 +154,7 @@ private fun PaletteCard(palette: Palette, selected: Boolean, onClick: () -> Unit
         Column {
             StrataArtwork(PREVIEW_SEED, Modifier.fillMaxWidth().height(72.dp), colors, stepSize = 7.dp)
             Row(
-                Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, bottom = 10.dp).height(24.dp),
+                Modifier.fillMaxWidth().padding(start = 12.dp, end = 8.dp, bottom = 10.dp).heightIn(min = 24.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -149,7 +162,7 @@ private fun PaletteCard(palette: Palette, selected: Boolean, onClick: () -> Unit
                     stringResource(palette.label),
                     Modifier.weight(1f),
                     style = MaterialTheme.typography.labelLarge,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (selected) Symbol(R.drawable.sym_check_circle_fill, Modifier.size(20.dp))

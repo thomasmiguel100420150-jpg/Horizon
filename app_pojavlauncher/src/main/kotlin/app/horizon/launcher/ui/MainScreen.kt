@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -46,7 +48,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -232,7 +236,7 @@ private fun NavigationFrame(navigation: NavigationState, content: @Composable Bo
                     selected = selected,
                     onClick = { navigation.switchTo(item) },
                     icon = { Symbol(if (selected) item.selectedIcon else item.icon) },
-                    label = { Text(stringResource(item.label)) },
+                    label = { NavigationLabel(stringResource(item.label)) },
                     navigationSuiteType = type,
                 )
             }
@@ -256,3 +260,15 @@ private fun NavigationFrame(navigation: NavigationState, content: @Composable Bo
 }
 
 private val NavigationBarHeight = 64.dp
+
+/** Gets smaller instead of breaking up a long word, such as "Installationen". */
+@Composable
+private fun NavigationLabel(text: String) {
+    val style = LocalTextStyle.current
+    Text(
+        text,
+        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
+}

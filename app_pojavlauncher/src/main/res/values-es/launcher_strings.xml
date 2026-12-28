@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish. The English texts in values/launcher_strings.xml have notes for translators. -->
+<resources>
+    <!-- Shared by several screens -->
+    <string name="ui_cancel">Cancelar</string>
+    <string name="ui_back">Atrás</string>
+    <string name="ui_close">Cerrar</string>
+    <string name="ui_ok">Aceptar</string>
+    <string name="ui_add">Añadir</string>
+    <string name="ui_remove">Quitar</string>
+    <string name="ui_delete">Eliminar</string>
+    <string name="ui_clear">Borrar</string>
+    <string name="ui_try_again">Reintentar</string>
+    <string name="ui_loading">Cargando…</string>
+    <string name="ui_automatic">Automático</string>
+    <string name="ui_remove_named">¿Quitar %1$s?</string>
+
+    <!-- Navigation -->
+    <string name="ui_nav_home">Jugar</string>
+    <string name="ui_nav_installations">Instalaciones</string>
+    <string name="ui_nav_accounts">Cuentas</string>
+    <string name="ui_nav_settings">Ajustes</string>
+    <string name="ui_shortcuts_title">Launcher</string>
+
+    <!-- Home -->
+    <string name="ui_play">Jugar</string>
+    <string name="ui_play_named">Jugar a %1$s</string>
+    <string name="ui_welcome_title">Inicia sesión para jugar</string>
+    <string name="ui_welcome_text">Usa la cuenta de Microsoft con la que compraste Minecraft: Java Edition.</string>
+    <string name="ui_sign_in_microsoft">Iniciar sesión con Microsoft</string>
+    <string name="ui_no_installations_title">Aún no hay nada a lo que jugar</string>
+    <string name="ui_no_installations_text">Elige una versión de Minecraft para empezar.</string>
+    <string name="ui_choose_installation">Elegir una instalación</string>
+    <string name="ui_edit_installation">Editar la instalación</string>
+    <string name="ui_home_recent">Seguir jugando</string>
+    <string name="ui_home_more">Jugar a otra cosa</string>
+    <string name="ui_new_installation">Nueva instalación</string>
+    <string name="ui_new_installation_text">Otra versión, o una con mods</string>
+    <string name="ui_game_folder">Carpeta del juego</string>
+    <string name="ui_touch_controls">Controles táctiles</string>
+    <string name="ui_share_log">Compartir registro</string>
+    <string name="ui_account_named">Cuenta: %1$s</string>
+    <string name="ui_last_played">Última vez: %1$s</string>
+    <string name="ui_never_played">Aún sin jugar</string>
+    <string name="ui_launch_preparing">Preparándolo todo…</string>
+    <string name="ui_launch_starting">Iniciando Minecraft…</string>
+    <string name="ui_launch_cancelling">Cancelando…</string>
+    <string name="ui_no_log">Todavía no hay registro. El juego escribe uno cuando se ejecuta.</string>
+    <string name="ui_ready_to_play">Ya puedes jugar a %1$s</string>
+    <string name="ui_unexpected_error">Algo ha fallado: %1$s</string>
+
+    <!-- Versions -->
+    <string name="ui_latest_release">Última versión</string>
+    <string name="ui_latest_snapshot">Última snapshot</string>
+    <string name="ui_vanilla">Vanilla</string>
+    <string name="ui_choose_version">Elige una versión</string>
+    <string name="ui_search_versions">Buscar versiones</string>
+    <string name="ui_filter_releases">Estables</string>
+    <string name="ui_filter_snapshots">Snapshots</string>
+    <string name="ui_filter_old">Beta y alfa</string>
+    <!-- The versions that are installed. -->
+    <string name="ui_filter_installed">Instaladas</string>
+    <!-- One version. -->
+    <string name="ui_installed">Instalada</string>
+    <string name="ui_all_versions">Todas las versiones</string>
+    <string name="ui_always_newest">Siempre la más reciente</string>
+    <string name="ui_always_newest_now">Siempre la más reciente, ahora %1$s</string>
+    <string name="ui_versions_none_installed">Aún no hay versiones instaladas. Cada una se descarga la primera vez que la juegas.</string>
+    <string name="ui_versions_none_found">Ninguna versión coincide con tu búsqueda.</string>
+    <string name="ui_versions_unavailable_title">No se puede cargar la lista de versiones</string>
+    <string name="ui_versions_unavailable_text">Comprueba tu conexión. Las versiones que ya tienes instaladas siguen funcionando.</string>
+
+    <!-- Installation details -->
+    <string name="ui_details_empty_title">Elige una instalación</string>
+    <string name="ui_details_empty_text">Aquí verás su versión, su carpeta y sus ajustes.</string>
+    <string name="ui_details_game">Juego</string>
+    <string name="ui_details_advanced">Avanzado</string>
+    <string name="ui_name">Nombre</string>
+    <string name="ui_version">Versión</string>
+    <string name="ui_folder_shared">Compartida con tus otras instalaciones</string>
+    <string name="ui_open_folder">Abrir carpeta</string>
+    <string name="ui_duplicate">Duplicar</string>
+    <string name="ui_copy_name">Copia de %1$s</string>
+    <string name="ui_duplicated">Duplicada. La copia usa los mismos mundos y mods.</string>
+    <string name="ui_delete_title">¿Eliminar %1$s?</string>
+    <string name="ui_delete_text">Desaparece del launcher. Sus mundos y mods se quedan en la carpeta del juego.</string>
+
+    <!-- New installation -->
+    <string name="ui_new_installation_version">Esta versión se descarga la primera vez que la juegas.</string>
+    <string name="ui_own_folder">Carpeta de juego propia</string>
+    <string name="ui_own_folder_text">Separa los mundos, mods y ajustes de tus otras instalaciones</string>
+    <string name="ui_mod_loader">Mods</string>
+    <string name="ui_loader_needs_account">Los cargadores de mods necesitan una cuenta de Microsoft que tenga el juego.</string>
+    <string name="ui_needs_account">Primero inicia sesión con una cuenta que tenga el juego.</string>
+    <string name="ui_loader_vanilla_text">Minecraft tal como lo hizo Mojang, sin mods.</string>
+    <string name="ui_loader_fabric_text">Ligero y rápido en actualizarse. Muchos mods también necesitan Fabric API.</string>
+    <string name="ui_loader_quilt_text">Nació de Fabric y funciona con la mayoría de sus mods.</string>
+    <string name="ui_loader_forge_text">Para muchos de los mods y modpacks clásicos.</string>
+    <string name="ui_loader_neoforge_text">El sucesor de Forge para las versiones más nuevas.</string>
+    <string name="ui_loader_optifine_text">Mejores opciones gráficas y shaders.</string>
+    <string name="ui_loader_version">Versión de %1$s</string>
+    <string name="ui_loader_versions_unavailable">No se puede cargar la lista. Comprueba tu conexión.</string>
+    <string name="ui_loader_not_available">%1$s no está disponible para esta versión.</string>
+    <string name="ui_loader_preview">Versión preliminar</string>
+    <string name="ui_forge_installer_note">%1$s tiene su propio instalador, que se abre al terminar la descarga. Cuando acabe, volverás aquí.</string>
+    <string name="ui_create">Crear</string>
+    <string name="ui_install">Instalar</string>
+    <string name="ui_install_failed_title">La instalación ha fallado</string>
+    <string name="ui_install_failed_network">No se han podido descargar los archivos. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="ui_install_failed_not_available">No hay instalador para esta versión. Prueba con otra.</string>
+    <string name="ui_install_failed_not_finished">El instalador se cerró antes de terminar. Puedes iniciarlo otra vez.</string>
+
+    <!-- Accounts -->
+    <string name="ui_accounts_empty_text">Usa la cuenta de Microsoft con la que compraste Minecraft: Java Edition. Después podrás añadir más cuentas aquí.</string>
+    <string name="ui_add_account">Añadir una cuenta</string>
+    <string name="ui_account_microsoft">Cuenta de Microsoft</string>
+    <string name="ui_account_offline">Cuenta sin conexión</string>
+    <string name="ui_account_demo">Demo</string>
+    <string name="ui_account_in_use">%1$s, en uso</string>
+    <string name="ui_add_microsoft_text">Abre la página de inicio de sesión de Microsoft</string>
+    <string name="ui_add_offline_text">Para jugar a solas, sin iniciar sesión</string>
+    <string name="ui_add_offline_locked">Disponible cuando hayas iniciado sesión con una cuenta que tenga el juego</string>
+    <string name="ui_remove_account_title">¿Quitar %1$s?</string>
+    <string name="ui_remove_account_text">La cuenta solo se quita de este launcher. Tus mundos se quedan en este dispositivo.</string>
+    <string name="ui_offline_explanation">Sirve para jugar a solas. La mayoría de los servidores solo te dejan entrar con una cuenta de Microsoft.</string>
+    <string name="ui_player_name">Nombre de jugador</string>
+    <string name="ui_offline_name_rules">De 3 a 16 caracteres</string>
+    <string name="ui_offline_name_characters">Solo letras de la A a la Z, números y guiones bajos</string>
+    <string name="ui_offline_name_used">Ya tienes una cuenta con este nombre</string>
+    <string name="ui_signing_in">Iniciando sesión…</string>
+    <string name="ui_signed_in">Has iniciado sesión como %1$s</string>
+    <string name="ui_sign_in_no_connection">Sin conexión</string>
+    <string name="ui_sign_in_page_failed">No se puede abrir la página de inicio de sesión de Microsoft. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="ui_sign_in_failed">Algo ha fallado al iniciar sesión.</string>
+    <string name="ui_sign_in_failed_title">No has iniciado sesión</string>
+    <string name="ui_session_expired">Vuelve a iniciar sesión con tu cuenta de Microsoft para entrar en servidores.</string>
+    <string name="ui_sign_in">Iniciar sesión</string>
+    <string name="ui_demo_title">Esta cuenta no tiene el juego</string>
+    <string name="ui_demo_text">Aun así puedes jugar a la demo de Minecraft: Java Edition. Para tener el juego completo, cómpralo con esta cuenta o inicia sesión con otra.</string>
+
+    <!-- Why the game didn't start -->
+    <string name="ui_problem_no_account_title">Aún no hay ninguna cuenta</string>
+    <string name="ui_problem_busy_title">Hay otra tarea en marcha</string>
+    <string name="ui_problem_busy_text">Espera a que termine la descarga o instalación actual e inténtalo de nuevo.</string>
+    <string name="ui_problem_list_title">No se encuentra la última versión</string>
+    <string name="ui_problem_list_text">No se ha podido cargar la lista de versiones. Comprueba tu conexión o elige una versión que ya tengas instalada.</string>
+    <string name="ui_problem_not_installed_title">%1$s aún no está instalado</string>
+    <string name="ui_problem_not_installed_offline">Primero hay que descargarlo, y este dispositivo no tiene conexión.</string>
+    <string name="ui_problem_not_installed_account">Las cuentas sin conexión no pueden descargar el juego. Inicia esta versión una vez con tu cuenta de Microsoft.</string>
+    <string name="ui_problem_demo_title">No forma parte de la demo</string>
+    <string name="ui_problem_demo_text">Sin tener el juego puedes jugar a Minecraft 1.3.1 y versiones posteriores, sin mods.</string>
+    <string name="ui_problem_sodium_title">Sodium no funciona aquí</string>
+    <string name="ui_problem_sodium_text">Este mod no está hecho para móviles ni tabletas e impide que el juego arranque. El launcher puede quitarlo, junto con los mods que lo necesitan.</string>
+    <string name="ui_problem_sodium_action">Quitar y jugar</string>
+    <string name="ui_problem_duplicate_title">Hay dos copias de %1$s</string>
+    <string name="ui_problem_duplicate_text">Deja solo la más reciente en la carpeta «mods».</string>
+    <string name="ui_problem_download_title">La descarga no ha terminado</string>
+    <string name="ui_problem_download_text">Comprueba tu conexión y el espacio libre del dispositivo. Lo que ya se ha descargado se conserva.</string>
+
+    <!-- Appearance -->
+    <string name="ui_theme">Tema</string>
+    <string name="ui_theme_system">Predeterminado del sistema</string>
+    <string name="ui_theme_system_short">Sistema</string>
+    <string name="ui_theme_light">Claro</string>
+    <string name="ui_theme_dark">Oscuro</string>
+    <string name="ui_colors">Colores</string>
+    <string name="ui_colors_text">Cada instalación tiene su propio paisaje en estos colores.</string>
+    <string name="ui_palette_patina">Pátina</string>
+    <string name="ui_palette_lapis">Lapislázuli</string>
+    <string name="ui_palette_amethyst">Amatista</string>
+    <string name="ui_palette_amber">Ámbar</string>
+    <string name="ui_palette_moss">Musgo</string>
+    <string name="ui_palette_wallpaper">Fondo de pantalla</string>
+
+    <!-- Language -->
+    <string name="ui_language_system">Predeterminado del sistema</string>
+    <string name="ui_language_note">Minecraft tiene su propio ajuste de idioma, en las opciones del juego.</string>
+
+    <!-- Settings pages -->
+    <string name="ui_settings_appearance">Apariencia</string>
+    <string name="ui_settings_appearance_text">Tema y colores</string>
+    <string name="ui_settings_language">Idioma</string>
+    <string name="ui_settings_language_text">El idioma del launcher</string>
+    <string name="ui_settings_performance">Rendimiento</string>
+    <string name="ui_settings_performance_text">Memoria, resolución y gráficos</string>
+    <string name="ui_settings_controls">Controles</string>
+    <string name="ui_settings_controls_text">Pantalla táctil, ratón, movimiento y mandos</string>
+    <string name="ui_settings_java">Java</string>
+    <string name="ui_settings_java_text">Entornos y argumentos</string>
+    <string name="ui_settings_files">Archivos y descargas</string>
+    <string name="ui_settings_files_text">Carpeta del juego, registro y comprobaciones</string>
+    <string name="ui_settings_about">Acerca de</string>
+    <string name="ui_settings_about_text">Versión, créditos y más herramientas</string>
+
+    <!-- Performance -->
+    <string name="ui_memory">Memoria para el juego</string>
+    <string name="ui_memory_text">Más memoria ayuda con mods y vistas lejanas. Con demasiada, Android cierra el juego.</string>
+    <string name="ui_megabytes">%1$d MB</string>
+    <string name="ui_resolution">Resolución</string>
+    <string name="ui_resolution_text">Menos es más borroso, pero más rápido</string>
+    <string name="ui_graphics">Gráficos</string>
+    <string name="ui_alternate_surface">Dibujo directo</string>
+    <string name="ui_alternate_surface_text">Más rápido en la mayoría de los dispositivos. Desactívalo si la imagen parpadea o se queda en negro.</string>
+    <string name="ui_force_vsync">Forzar V-Sync</string>
+    <string name="ui_force_vsync_text">Limita los fotogramas a los de la pantalla, y así el dispositivo se calienta menos</string>
+    <string name="ui_zink_vsync">V-Sync con Zink</string>
+    <string name="ui_zink_vsync_text">Desactívalo si el juego se cierra con Zink tras una actualización del sistema</string>
+    <string name="ui_system_vulkan">Usar el controlador Vulkan del dispositivo</string>
+    <string name="ui_system_vulkan_text">En lugar del que trae el launcher. Solo importa con Zink.</string>
+    <string name="ui_ignore_notch">Usar el espacio alrededor de la cámara</string>
+    <string name="ui_ignore_notch_text">El juego ocupa toda la pantalla</string>
+    <string name="ui_processor">Procesador</string>
+    <string name="ui_sustained">Rendimiento constante</string>
+    <string name="ui_sustained_text">Su máximo es menor, pero se mantiene cuando el dispositivo se calienta</string>
+    <string name="ui_big_cores">Preferir el núcleo más rápido</string>
+    <string name="ui_big_cores_text">Puede ayudar en dispositivos antiguos</string>
+    <string name="ui_renderer">Renderizador</string>
+    <string name="ui_renderer_automatic_text">MobileGlues, adecuado para la mayoría de los dispositivos</string>
+    <string name="ui_renderer_mobileglues_text">Rápido, para todas las versiones</string>
+    <string name="ui_renderer_krypton_text">Rápido y ligero, para todas las versiones</string>
+    <string name="ui_renderer_kopper_text">El más parecido a un ordenador, pero más lento. Necesita Vulkan.</string>
+    <string name="ui_renderer_zink_text">El Zink antiguo. Lento, pero funciona con algunos mods que fallan con los demás.</string>
+    <string name="ui_renderer_ltw_text">Rápido, para Minecraft 1.17 y posteriores</string>
+
+    <!-- Controls -->
+    <string name="ui_controls_touch">Pantalla táctil</string>
+    <string name="ui_controls_mouse">Ratón y cursor</string>
+    <string name="ui_controls_motion">Movimiento</string>
+    <string name="ui_controls_controller">Mando</string>
+    <string name="ui_edit_controls">Editar los botones</string>
+    <string name="ui_edit_controls_text">Mueve, añade y cambia el tamaño de los botones, o carga otra distribución</string>
+    <string name="ui_button_size">Tamaño de los botones</string>
+    <string name="ui_button_capitals">Nombres de los botones en mayúsculas</string>
+    <string name="ui_button_capitals_text">SALTAR en vez de Saltar</string>
+    <string name="ui_gestures">Tocar y mantener</string>
+    <string name="ui_gestures_text">Toca para colocar, mantén para romper</string>
+    <string name="ui_double_tap">Doble toque para cambiar de mano</string>
+    <string name="ui_double_tap_text">Toca dos veces la barra de acceso rápido</string>
+    <string name="ui_long_press">Tiempo de pulsación</string>
+    <string name="ui_long_press_text">Cuánto hay que mantener antes de que se rompa un bloque</string>
+    <string name="ui_milliseconds">%1$d ms</string>
+    <string name="ui_keyboard_panning">Subir el juego por encima del teclado</string>
+    <string name="ui_keyboard_panning_text">Para que veas lo que escribes</string>
+    <string name="ui_mouse_speed">Velocidad del cursor</string>
+    <string name="ui_mouse_size">Tamaño del cursor</string>
+    <string name="ui_mouse_start">Cursor activo al empezar</string>
+    <string name="ui_mouse_start_text">Muestra el cursor en pantalla en cuanto se abre el juego</string>
+    <string name="ui_grab_mouse">Usar siempre el cursor del juego</string>
+    <string name="ui_grab_mouse_text">Un ratón conectado no podrá pulsar los botones de la pantalla</string>
+    <string name="ui_gyro">Mirar alrededor moviendo el dispositivo</string>
+    <string name="ui_gyro_text">Usa el sensor de movimiento</string>
+    <string name="ui_gyro_sensitivity">Sensibilidad</string>
+    <string name="ui_gyro_rate">Tiempo entre mediciones</string>
+    <string name="ui_gyro_rate_text">Cuanto menor, más fluido, pero gasta más batería</string>
+    <string name="ui_gyro_smoothing">Suavizar el movimiento</string>
+    <string name="ui_gyro_invert_x">Invertir izquierda y derecha</string>
+    <string name="ui_gyro_invert_y">Invertir arriba y abajo</string>
+    <string name="ui_dead_zone">Zona muerta del joystick</string>
+    <string name="ui_dead_zone_text">Auméntala si la vista se mueve sola</string>
+    <string name="ui_sdl">Compatibilidad con mandos para mods</string>
+    <string name="ui_sdl_text">Pruébalo si un mod de mandos no detecta el tuyo</string>
+
+    <!-- Java -->
+    <string name="ui_java">Java</string>
+    <string name="ui_java_version">Java %1$d</string>
+    <string name="ui_java_damaged">Archivos de Java dañados</string>
+    <string name="ui_java_note">El launcher descarga por sí solo el Java adecuado para cada versión de Minecraft. Solo necesitas esta página en casos especiales.</string>
+    <string name="ui_java_automatic_text">El adecuado para la versión de Minecraft</string>
+    <string name="ui_java_installed">Instalados</string>
+    <string name="ui_java_add">Añadir</string>
+    <string name="ui_java_8_use">Para Minecraft 1.16.5 y anteriores</string>
+    <string name="ui_java_17_use">Para Minecraft 1.17 a 1.20.4</string>
+    <string name="ui_java_21_use">Para Minecraft 1.20.5 y posteriores</string>
+    <string name="ui_java_25_use">Para Minecraft 26.1 y posteriores</string>
+    <string name="ui_java_from_file">Desde un archivo</string>
+    <string name="ui_java_from_file_text">Un Java para Android, en .tar.xz</string>
+    <string name="ui_java_remove_text">Las versiones que lo necesitan no podrán arrancar hasta que lo añadas de nuevo.</string>
+    <string name="ui_java_problem_title">Java no ha cambiado</string>
+    <string name="ui_java_arguments">Argumentos de Java</string>
+    <string name="ui_java_arguments_all">Para todas las instalaciones sin argumentos propios</string>
+    <string name="ui_java_arguments_installation">Solo para esta instalación. Déjalo vacío para usar los de Ajustes.</string>
+
+    <!-- Files and downloads -->
+    <string name="ui_open_game_folder">Abrir la carpeta del juego</string>
+    <string name="ui_open_game_folder_text">Mundos, mods, paquetes de recursos y capturas de pantalla</string>
+    <string name="ui_share_log_text">Muestra qué hizo el juego la última vez. Envíalo cuando pidas ayuda.</string>
+    <string name="ui_downloads">Descargas</string>
+    <string name="ui_download_source">Descargar de</string>
+    <string name="ui_source_official">Mojang</string>
+    <string name="ui_source_official_text">Los servidores oficiales</string>
+    <string name="ui_source_bmclapi_text">Una copia de ellos, más rápida en China</string>
+    <string name="ui_check_manifest">Comprobar la lista de archivos</string>
+    <string name="ui_check_manifest_text">Repara la descripción de una versión antes de iniciarla</string>
+    <string name="ui_check_files">Comprobar los archivos del juego</string>
+    <string name="ui_check_files_text">Vuelve a descargar los archivos dañados. Si lo desactivas, el juego arranca antes.</string>
+    <string name="ui_capes">Capas de Cosmetica</string>
+    <string name="ui_capes_text">Muestra capas de cosmetica.cc. Necesita OptiFine.</string>
+
+    <!-- About -->
+    <string name="ui_app_version">Versión %1$s, con el motor %2$s</string>
+    <string name="ui_tools">Herramientas</string>
+    <string name="ui_run_installer">Ejecutar un instalador</string>
+    <string name="ui_run_installer_text">Para mods que vienen en un .jar con su propia ventana</string>
+    <string name="ui_installer_needs_java">Los instaladores necesitan Java 8. Añádelo primero en la página de Java.</string>
+    <string name="ui_more_tools">Más herramientas</string>
+    <string name="ui_more_tools_text">Modpacks, OptiFine y otras cosas de las pantallas antiguas del motor</string>
+    <string name="ui_credits">Creado con</string>
+    <string name="ui_disclaimer">No es un producto oficial de Minecraft. No está aprobado por Mojang ni Microsoft, ni asociado con ellos.</string>
+
+    <!-- Starting the launcher, and coming back from the game -->
+    <string name="ui_storage_permission_title">Espacio para tus mundos</string>
+    <string name="ui_storage_permission_text">El juego, tus mundos y tus mods se guardan en una carpeta de este dispositivo. Android te pide permiso antes.</string>
+    <string name="ui_storage_permission_settings">Android ya no pregunta. Abre los ajustes, elige «Permisos» y permite el almacenamiento.</string>
+    <string name="ui_allow">Permitir</string>
+    <string name="ui_open_settings">Abrir ajustes</string>
+    <string name="ui_storage_missing_title">No se puede acceder al almacenamiento</string>
+    <string name="ui_storage_missing_text">Si este dispositivo está conectado a un ordenador, desconéctalo. Después, inténtalo de nuevo.</string>
+    <string name="ui_game_stopped_title">Minecraft se ha detenido</string>
+    <string name="ui_game_stopped_text">Algo ha fallado en el juego. Si sigue pasando, comparte el registro con alguien que pueda ayudarte. Ahí pone qué ha fallado.</string>
+    <string name="ui_game_stopped_code">Código de salida %1$d</string>
+    <string name="ui_game_stopped_signal">Señal %1$d</string>
+    <string name="ui_back_to_launcher">Volver al launcher</string>
+</resources>
