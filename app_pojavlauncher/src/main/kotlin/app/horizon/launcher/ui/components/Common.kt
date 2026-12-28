@@ -146,7 +146,6 @@ private fun rememberPicture(path: String?): ImageBitmap? {
 }
 
 /** Fills a screen that has nothing to list yet, and says what to do about it. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun EmptyState(
     @DrawableRes icon: Int,
@@ -154,12 +153,20 @@ fun EmptyState(
     text: String,
     modifier: Modifier = Modifier,
     actions: @Composable ColumnScope.() -> Unit = {},
+) = EmptyContent(icon, title, text, modifier.fillMaxSize().verticalScroll(rememberScrollState()), actions)
+
+/** The same inside of a screen that has other things above it. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+fun EmptyContent(
+    @DrawableRes icon: Int,
+    title: String,
+    text: String,
+    modifier: Modifier = Modifier,
+    actions: @Composable ColumnScope.() -> Unit = {},
 ) {
     Column(
-        modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(32.dp),
+        modifier.padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

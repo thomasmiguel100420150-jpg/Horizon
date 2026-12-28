@@ -21,7 +21,6 @@ import app.horizon.launcher.engine.VersionCatalogState
 import app.horizon.launcher.ui.SampleData
 import app.horizon.launcher.ui.components.InstallationRow
 import app.horizon.launcher.ui.components.ListPage
-import app.horizon.launcher.ui.components.Symbol
 import app.horizon.launcher.ui.components.readableWidth
 import app.horizon.launcher.ui.home.PlayRowButton
 import app.horizon.launcher.ui.theme.LauncherTheme

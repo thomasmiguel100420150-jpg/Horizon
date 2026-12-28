@@ -118,7 +118,7 @@ private fun LoaderPicker(
     onUnlockGame: () -> Unit,
 ) {
     Column {
-        GroupTitle(stringResource(R.string.ui_mod_loader))
+        GroupTitle(stringResource(R.string.ui_mods))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             loaders.forEach { loader ->
                 val selected = loader == state.loader

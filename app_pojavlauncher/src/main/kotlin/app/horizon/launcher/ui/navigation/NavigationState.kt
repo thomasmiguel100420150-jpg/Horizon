@@ -57,6 +57,12 @@ class NavigationState(
         currentStack.add(destination)
     }
 
+    /** Opens a mod in place of the one that is open next to the list. */
+    fun showMod(destination: Destination.ModDetails) {
+        if (current is Destination.ModDetails && current != destination) currentStack.removeAt(currentStack.lastIndex)
+        navigate(destination)
+    }
+
     fun popToTop() {
         while (currentStack.size > 1) currentStack.removeAt(currentStack.lastIndex)
     }

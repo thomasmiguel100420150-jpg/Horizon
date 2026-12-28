@@ -45,7 +45,6 @@ import app.horizon.launcher.engine.ModLoader
 import app.horizon.launcher.engine.UiText
 import app.horizon.launcher.engine.VersionIds
 import app.horizon.launcher.ui.SampleData
-import app.horizon.launcher.ui.accounts.ELY_BY
 import app.horizon.launcher.ui.navigation.Shortcut
 import com.google.common.truth.Truth.assertThat
 import net.kdt.pojavlaunch.R
@@ -68,10 +67,6 @@ class PlayerTest(device: Device) : LauncherTest(device) {
 
     @Before
     fun allowNotifications() = application.grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
-
-    private fun start() = compose.setContent { Launcher() }
-
-    private fun back() = compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
 
     private val installations get() = services.installations.state.value
     private fun installation(id: String) = installations.installations.first { it.id == id }

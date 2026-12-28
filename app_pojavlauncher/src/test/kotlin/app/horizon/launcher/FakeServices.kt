@@ -20,10 +20,26 @@ import app.horizon.launcher.engine.InstallState
 import app.horizon.launcher.engine.Installation
 import app.horizon.launcher.engine.InstallationRepository
 import app.horizon.launcher.engine.InstallationsState
+import app.horizon.launcher.engine.InstalledMod
 import app.horizon.launcher.engine.LaunchState
 import app.horizon.launcher.engine.LoaderInstaller
 import app.horizon.launcher.engine.LoaderVersion
+import app.horizon.launcher.engine.Mod
+import app.horizon.launcher.engine.ModCatalog
+import app.horizon.launcher.engine.ModDetails
+import app.horizon.launcher.engine.ModDownload
+import app.horizon.launcher.engine.ModId
 import app.horizon.launcher.engine.ModLoader
+import app.horizon.launcher.engine.ModOrigin
+import app.horizon.launcher.engine.ModPage
+import app.horizon.launcher.engine.ModRepository
+import app.horizon.launcher.engine.ModResult
+import app.horizon.launcher.engine.ModSite
+import app.horizon.launcher.engine.ModSiteException
+import app.horizon.launcher.engine.ModSiteProblem
+import app.horizon.launcher.engine.ModTarget
+import app.horizon.launcher.engine.ModVersion
+import app.horizon.launcher.engine.ModsState
 import app.horizon.launcher.engine.NumberSetting
 import app.horizon.launcher.engine.RuntimeRepository
 import app.horizon.launcher.engine.RuntimesState
@@ -39,6 +55,7 @@ import app.horizon.launcher.engine.VersionCatalogState
 import app.horizon.launcher.ui.SampleData
 import app.horizon.launcher.ui.theme.AppearanceStore
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -52,6 +69,8 @@ class FakeServices(context: Context) : LauncherServices {
     override val installations = FakeInstallations()
     override val versions = FakeVersions()
     override val loaders = FakeLoaders()
+    override val modCatalog = FakeModCatalog()
+    override val mods = FakeMods()
     override val runtimes = FakeRuntimes()
     override val settings = FakeSettings()
     override val tasks = FakeTasks()
@@ -208,6 +227,92 @@ class FakeLoaders : LoaderInstaller {
 
     override fun acknowledge() {
         state.value = InstallState.Idle
+    }
+}
+
+/** Two websites with the mods from [SampleData]. CurseForge wants a key. */
+class FakeModCatalog : ModCatalog {
+    /** Why a website doesn't help at the moment. */
+    val problems = mutableMapOf(ModSite.CurseForge to ModSiteProblem.KeyNeeded)
+
+    /** The searches so far, such as "Modrinth 'map' Fabric 1.21.4 from 0". */
+    val searches = mutableListOf<String>()
+
+    /** While this isn't complete, no answer arrives. */
+    var answers = CompletableDeferred(Unit)
+    private val seen = mutableMapOf<ModId, Mod>()
+
+    override suspend fun search(site: ModSite, query: String, target: ModTarget, start: Int): ModPage {
+        searches += "$site '$query' ${target.title} from $start"
+        answer(site)
+        val found = SampleData.mods.filter { it.name.contains(query, ignoreCase = true) }
+            .map { it.copy(id = it.id.copy(site = site)) }
+        found.associateByTo(seen) { it.id }
+        val next = start + PAGE_SIZE
+        return ModPage(found.drop(start).take(PAGE_SIZE), next.takeIf { it < found.size })
+    }
+
+    override suspend fun details(id: ModId, target: ModTarget): ModDetails {
+        answer(id.site)
+        return SampleData.detailsOf(SampleData.mods.first { it.id.value == id.value }.copy(id = id))
+    }
+
+    private suspend fun answer(site: ModSite) {
+        answers.await()
+        problems[site]?.let { throw ModSiteException(it, "This is a test") }
+    }
+
+    override fun remembered(id: ModId): Mod? = seen[id]
+
+    override fun setCurseForgeKey(key: String) {
+        if (key == "right-key") problems -= ModSite.CurseForge else problems[ModSite.CurseForge] = ModSiteProblem.KeyRefused
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 8
+    }
+}
+
+class FakeMods : ModRepository {
+    override val state = MutableStateFlow(ModsState(mapOf(SampleData.modded.gameFolder to SampleData.installedMods, null to emptyList())))
+    override val results = MutableSharedFlow<ModResult>(extraBufferCapacity = 8)
+
+    /** The mods that were asked for, with the version when the player picked one. */
+    val added = mutableListOf<String>()
+    val files = mutableListOf<Uri>()
+
+    override fun refresh(installation: Installation) {}
+
+    override fun add(installation: Installation, mod: Mod, version: ModVersion?) {
+        added += listOfNotNull(mod.name, version?.name).joinToString(" ")
+        state.update { it.copy(downloads = it.downloads + ModDownload(installation.gameFolder, mod.id, progress = 0.4f)) }
+    }
+
+    /** Ends the download of [mod]. */
+    fun finish(installation: Installation, mod: Mod, result: ModResult) {
+        cancel(installation, mod.id)
+        if (result is ModResult.Added) {
+            val file = InstalledMod("${mod.id.value}.jar", mod.name, "1.0", icon = mod.iconUrl, origin = ModOrigin(mod.id, "1.0"))
+            change(installation) { mods -> mods + file }
+        }
+        check(results.tryEmit(result))
+    }
+
+    override fun cancel(installation: Installation, mod: ModId) =
+        state.update { state -> state.copy(downloads = state.downloads.filterNot { it.mod == mod }) }
+
+    override fun addFiles(installation: Installation, files: List<Uri>) {
+        this.files += files
+    }
+
+    override fun setEnabled(installation: Installation, mod: InstalledMod, enabled: Boolean) =
+        change(installation) { mods -> mods.map { if (it == mod) it.copy(enabled = enabled) else it } }
+
+    override fun remove(installation: Installation, mod: InstalledMod) = change(installation) { it - mod }
+
+    private fun change(installation: Installation, change: (List<InstalledMod>) -> List<InstalledMod>) = state.update {
+        val folder = installation.gameFolder
+        it.copy(installed = it.installed + (folder to change(it.installed[folder].orEmpty())))
     }
 }
 

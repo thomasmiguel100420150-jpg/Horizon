@@ -97,8 +97,6 @@
     <string name="ui_new_installation_version">Esta versión se descarga la primera vez que la juegas.</string>
     <string name="ui_own_folder">Carpeta de juego propia</string>
     <string name="ui_own_folder_text">Separa los mundos, mods y ajustes de tus otras instalaciones</string>
-    <string name="ui_mod_loader">Mods</string>
-    <string name="ui_mods_need_game">Los mods necesitan el juego completo.</string>
     <string name="ui_loader_vanilla_text">Minecraft tal como lo hizo Mojang, sin mods.</string>
     <string name="ui_loader_fabric_text">Ligero y rápido en actualizarse. Muchos mods también necesitan Fabric API.</string>
     <string name="ui_loader_quilt_text">Nació de Fabric y funciona con la mayoría de sus mods.</string>
@@ -116,6 +114,63 @@
     <string name="ui_install_failed_network">No se han podido descargar los archivos. Comprueba tu conexión e inténtalo de nuevo.</string>
     <string name="ui_install_failed_not_available">No hay instalador para esta versión. Prueba con otra.</string>
     <string name="ui_install_failed_not_finished">El instalador se cerró antes de terminar. Puedes iniciarlo otra vez.</string>
+
+    <!-- Mods -->
+    <string name="ui_mods">Mods</string>
+    <string name="ui_mods_text">De Modrinth y CurseForge</string>
+    <string name="ui_mods_need_game">Los mods necesitan el juego completo.</string>
+    <string name="ui_mods_no_loader_title">%1$s no carga mods</string>
+    <string name="ui_mods_no_loader_text">Para estos mods necesitas una instalación con %1$s.</string>
+    <string name="ui_mods_new_installation">Crear una con %1$s</string>
+    <string name="ui_mods_search">Buscar mods</string>
+    <!-- The mods that are there already. -->
+    <string name="ui_mods_installed">Instalados</string>
+    <string name="ui_mods_none_found_title">No hay resultados</string>
+    <string name="ui_mods_none_found_text">Aquí no hay nada para %1$s. Prueba con otra palabra o con la otra web.</string>
+    <string name="ui_mods_none_title">Todavía no hay mods</string>
+    <string name="ui_mods_none_text">Añade algunos de Modrinth o CurseForge, o elige archivos .jar de este dispositivo.</string>
+    <string name="ui_mods_add_files">Añadir archivos</string>
+    <string name="ui_mods_shared">Tus otras instalaciones con esta carpeta también cargan estos mods.</string>
+    <string name="ui_mods_pick_title">Elige un mod</string>
+    <string name="ui_mods_pick_text">Aquí verás qué hace y qué versiones tiene.</string>
+    <string name="ui_mod_downloads">%1$s descargas</string>
+    <string name="ui_mod_installed">Instalado</string>
+    <string name="ui_mod_add">Añadir %1$s</string>
+    <string name="ui_mod_adding">Añadiendo %1$s…</string>
+    <string name="ui_mod_update">Actualizar</string>
+    <string name="ui_mod_made_for">Hecho para %1$s</string>
+    <string name="ui_mod_needs">También añade %1$s</string>
+    <string name="ui_mod_versions">Versiones para %1$s</string>
+    <string name="ui_mod_no_versions">No hay ninguna versión para %1$s.</string>
+    <string name="ui_mod_open_website">Abrir en %1$s</string>
+    <string name="ui_mod_for_computers">Este mod no está hecho para móviles ni tabletas y puede impedir que el juego arranque.</string>
+    <string name="ui_mod_beta">Beta</string>
+    <string name="ui_mod_alpha">Alfa</string>
+    <string name="ui_mod_remove_text">Los mundos pierden los bloques y objetos que venían con este mod.</string>
+    <string name="ui_mod_added">Se ha añadido %1$s</string>
+    <string name="ui_mod_added_with">Se ha añadido %1$s, junto con %2$s</string>
+    <string name="ui_mod_files_added">Añadido: %1$s</string>
+    <string name="ui_mod_files_refused">No es un mod: %1$s</string>
+    <string name="ui_mod_failed_connection">No se ha añadido %1$s. Comprueba tu conexión.</string>
+    <string name="ui_mod_failed_site">No se ha añadido %1$s. %2$s no funciona en este momento.</string>
+    <string name="ui_mod_no_version">No hay ninguna versión de %1$s para %2$s.</string>
+    <string name="ui_mod_need_has_no_version">%1$s necesita %2$s, que no tiene versión para %3$s.</string>
+    <string name="ui_mod_only_on_website">%1$s solo se puede descargar desde su web, así lo quiere su autor. Descárgalo allí y luego añade el archivo aquí.</string>
+    <string name="ui_mod_damaged">%1$s ha llegado dañado. Inténtalo de nuevo.</string>
+    <string name="ui_mod_not_saved">No se ha podido cambiar %1$s: %2$s</string>
+    <string name="ui_website">Web</string>
+    <string name="ui_site_no_connection_title">No se puede conectar con %1$s</string>
+    <string name="ui_site_no_connection_text">Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="ui_site_unavailable_title">%1$s no funciona</string>
+    <string name="ui_site_unavailable_text">No responde como siempre. Inténtalo más tarde.</string>
+    <string name="ui_curseforge_key_title">CurseForge necesita una clave</string>
+    <string name="ui_curseforge_key_text">Solo responde a las apps que tienen una. La clave es gratis: inicia sesión en la página de CurseForge para desarrolladores, copia tu clave de API y escríbela aquí.</string>
+    <string name="ui_curseforge_refused_title">CurseForge ha rechazado la clave</string>
+    <string name="ui_curseforge_refused_text">Búscala en la página de CurseForge para desarrolladores y escríbela otra vez.</string>
+    <string name="ui_curseforge_get_key">Conseguir una clave</string>
+    <string name="ui_curseforge_enter_key">Escribir la clave</string>
+    <string name="ui_curseforge_key">Clave de API</string>
+    <string name="ui_save">Guardar</string>
 
     <!-- Accounts -->
     <string name="ui_add_account">Añadir una cuenta</string>

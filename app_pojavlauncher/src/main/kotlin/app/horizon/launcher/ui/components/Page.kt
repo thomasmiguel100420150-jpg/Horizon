@@ -51,12 +51,14 @@ fun Page(
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
+    subtitle: String? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val low = LocalWindowInfo.current.containerDpSize.height < LowScreen
     val scrollBehavior =
         if (low) TopAppBarDefaults.pinnedScrollBehavior() else TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val titleText = @Composable { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    val subtitleText = subtitle?.let { @Composable { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } }
     val navigationIcon = @Composable {
         if (onBack != null) {
             ActionIconButton(R.drawable.sym_arrow_back, stringResource(R.string.ui_back), dropUnlessResumed(block = onBack))
@@ -77,10 +79,13 @@ fun Page(
             ) {
                 val barWidth = Modifier.widthIn(max = ReadableWidth + PageMargin * 2)
                 if (low) {
-                    TopAppBar(titleText, barWidth, navigationIcon, actions, colors = colors, scrollBehavior = scrollBehavior)
+                    TopAppBar(
+                        titleText, subtitleText ?: {}, barWidth, navigationIcon, actions, colors = colors,
+                        scrollBehavior = scrollBehavior,
+                    )
                 } else {
                     MediumFlexibleTopAppBar(
-                        titleText, barWidth, navigationIcon = navigationIcon, actions = actions, colors = colors,
+                        titleText, barWidth, subtitleText, navigationIcon, actions, colors = colors,
                         scrollBehavior = scrollBehavior,
                     )
                 }
@@ -104,9 +109,10 @@ fun ListPage(
     /** More room at the end, so that a floating button doesn't cover the last row. */
     bottomPadding: Dp = 24.dp,
     listState: LazyListState = rememberLazyListState(),
+    subtitle: String? = null,
     content: LazyListScope.() -> Unit,
 ) {
-    Page(title, modifier, onBack, actions, floatingActionButton) { padding ->
+    Page(title, modifier, onBack, actions, floatingActionButton, subtitle) { padding ->
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),

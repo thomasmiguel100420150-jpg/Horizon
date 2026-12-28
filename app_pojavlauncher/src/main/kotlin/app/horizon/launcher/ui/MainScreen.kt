@@ -25,6 +25,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.WideNavigationRailDefaults
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.layout.PaneScaffoldDirective
 import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
@@ -44,6 +45,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
@@ -61,6 +64,7 @@ import app.horizon.launcher.LauncherServices
 import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.ExternalScreens
 import app.horizon.launcher.engine.Installation
+import app.horizon.launcher.engine.ModTarget
 import app.horizon.launcher.engine.SignInPurpose
 import app.horizon.launcher.ui.accounts.AddAccount
 import app.horizon.launcher.ui.accounts.UnlockGame
@@ -109,6 +113,15 @@ internal class LauncherActions(
 
     fun newInstallation() = navigation.navigate(Destination.VersionPicker())
 
+    /** An installation that loads mods for [target]. */
+    fun newInstallationFor(target: ModTarget?) = if (target == null) {
+        newInstallation()
+    } else {
+        navigation.navigate(Destination.NewInstallation(target.gameVersion, target.loader))
+    }
+
+    fun openMods(installationId: String) = navigation.navigate(Destination.Mods(installationId))
+
     fun shareLog() {
         if (!screens.shareLog()) say(R.string.ui_no_log)
     }
@@ -152,17 +165,13 @@ internal fun MainScreen(services: LauncherServices, screens: ExternalScreens, sh
                 entryProvider<NavKey> {
                     homeEntry(actions, transitions) { home }
                     installationEntries(actions, transitions) { home }
+                    modEntries(actions)
                     accountEntries(actions, transitions)
                     settingsEntries(actions, transitions)
                 },
             ),
             modifier = Modifier.fillMaxSize(),
-            sceneStrategies = listOf(
-                rememberListDetailSceneStrategy(
-                    directive = calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2())
-                        .copy(horizontalPartitionSpacerSize = 0.dp),
-                ),
-            ),
+            sceneStrategies = listOf(rememberListDetailSceneStrategy(directive = paneDirective())),
             transitionSpec = { transitions.forward(this) },
             popTransitionSpec = { transitions.back(this) },
             predictivePopTransitionSpec = { transitions.back(this) },
@@ -176,6 +185,25 @@ internal fun MainScreen(services: LauncherServices, screens: ExternalScreens, sh
     AddAccount(actions)
     UnlockGame(actions)
     Results(home, actions, messages)
+}
+
+/** How many screens fit next to each other. */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+private fun paneDirective(): PaneScaffoldDirective {
+    val usual = calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2())
+    return PaneScaffoldDirective(
+        maxHorizontalPartitions = usual.maxHorizontalPartitions,
+        horizontalPartitionSpacerSize = 0.dp,
+        maxVerticalPartitions = usual.maxVerticalPartitions,
+        verticalPartitionSpacerSize = usual.verticalPartitionSpacerSize,
+        defaultPanePreferredWidth = usual.defaultPanePreferredWidth,
+        defaultPanePreferredHeight = usual.defaultPanePreferredHeight,
+        excludedBounds = usual.excludedBounds,
+        // Only for players with a keyboard. For everyone else it opens one on the screen, because the first thing on
+        // a page that a finger can focus is a text field.
+        shouldAutoFocusCurrentDestination = LocalInputModeManager.current.inputMode == InputMode.Keyboard,
+    )
 }
 
 @Composable

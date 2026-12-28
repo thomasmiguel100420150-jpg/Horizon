@@ -80,6 +80,7 @@ fun InstallationDetailsScreen(
     onBack: (() -> Unit)? = null,
     onPlay: () -> Unit = {},
     onOpenFolder: () -> Unit = {},
+    onOpenMods: () -> Unit = {},
     onChangeVersion: () -> Unit = {},
     onRuntime: (String?) -> Unit = {},
     onRenderer: (String?) -> Unit = {},
@@ -120,6 +121,16 @@ fun InstallationDetailsScreen(
                             text = if (installation.name.isBlank()) installation.subtitle(state.catalog) else installation.versionId.readable(),
                             icon = R.drawable.sym_deployed_code,
                             onClick = onChangeVersion,
+                            shapes = shapes,
+                            trailing = { Symbol(R.drawable.sym_chevron_right) },
+                        )
+                    }
+                    item { shapes ->
+                        LinkRow(
+                            title = stringResource(R.string.ui_mods),
+                            text = stringResource(R.string.ui_mods_text),
+                            icon = R.drawable.sym_extension,
+                            onClick = onOpenMods,
                             shapes = shapes,
                             trailing = { Symbol(R.drawable.sym_chevron_right) },
                         )

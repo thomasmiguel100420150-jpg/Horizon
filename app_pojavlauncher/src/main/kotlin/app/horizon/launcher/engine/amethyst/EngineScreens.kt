@@ -14,7 +14,7 @@ import java.io.File
 
 internal class EngineScreens(private val activity: Activity) : ExternalScreens {
     override fun openGameFolder(installation: Installation?) {
-        val folder = installation?.gameFolder?.let { File(Tools.DIR_GAME_HOME, it) } ?: File(Tools.DIR_GAME_NEW)
+        val folder = installation?.folder ?: File(Tools.DIR_GAME_NEW)
         // The game makes its folder when it starts, and players want to add mods before that.
         folder.mkdirs()
         open { Tools.openPath(activity, folder, false) }

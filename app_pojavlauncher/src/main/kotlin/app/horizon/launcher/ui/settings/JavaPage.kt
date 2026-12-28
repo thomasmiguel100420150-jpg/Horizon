@@ -27,7 +27,6 @@ import app.horizon.launcher.ui.components.LinkRow
 import app.horizon.launcher.ui.components.MessageDialog
 import app.horizon.launcher.ui.components.Notice
 import app.horizon.launcher.ui.components.SEPARATOR
-import app.horizon.launcher.ui.components.Symbol
 import app.horizon.launcher.ui.components.title
 import app.horizon.launcher.ui.home.text
 import app.horizon.launcher.ui.installations.JavaArgumentsField

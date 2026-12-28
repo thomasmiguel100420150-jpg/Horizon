@@ -15,12 +15,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ToggleButton
-import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -33,6 +30,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.horizon.launcher.ui.components.Choice
+import app.horizon.launcher.ui.components.ChoiceButtons
 import app.horizon.launcher.ui.components.GroupTitle
 import app.horizon.launcher.ui.components.ListPage
 import app.horizon.launcher.ui.components.StrataArtwork
@@ -45,7 +44,6 @@ import app.horizon.launcher.ui.theme.LocalDarkTheme
 import app.horizon.launcher.ui.theme.Palette
 import app.horizon.launcher.ui.theme.ThemeMode
 import app.horizon.launcher.ui.theme.colorScheme
-import app.horizon.launcher.ui.theme.rowColor
 import net.kdt.pojavlaunch.R
 
 @Composable
@@ -89,25 +87,12 @@ private val ThemeMode.icon: Int
 private fun ThemeModePicker(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
     BoxWithConstraints {
         val showIcons = !isCramped()
-        Row(
-            Modifier.fillMaxWidth().selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
-        ) {
-            ThemeMode.entries.forEachIndexed { index, mode ->
-                ToggleButton(
-                    checked = mode == selected,
-                    onCheckedChange = { onSelect(mode) },
-                    modifier = Modifier.weight(1f).semantics { role = Role.RadioButton },
-                    icon = if (showIcons) ({ Symbol(mode.icon) }) else null,
-                    shapes = when (index) {
-                        0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
-                        ThemeMode.entries.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
-                        else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-                    },
-                    colors = ToggleButtonDefaults.colors(containerColor = MaterialTheme.colorScheme.rowColor),
-                ) { Text(stringResource(mode.shortLabel), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            }
-        }
+        ChoiceButtons(
+            choices = ThemeMode.entries.map { Choice(it, stringResource(it.shortLabel)) },
+            selected = selected,
+            onSelect = onSelect,
+            icon = if (showIcons) ({ it.icon }) else null,
+        )
     }
 }
 

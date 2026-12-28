@@ -7,6 +7,7 @@ enum class TaskKind(val record: String) {
     DownloadGame("download_minecraft"),
     UnpackRuntime("unpack_runtime"),
     InstallLoader("install_modpack"),
+    InstallMod("install_mod"),
     SignIn("authenticate_microsoft"),
     DownloadVersionList("download_verlist"),
     ExtractComponents("extract_components"),

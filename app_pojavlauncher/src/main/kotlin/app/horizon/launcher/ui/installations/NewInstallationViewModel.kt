@@ -38,6 +38,7 @@ data class NewInstallationState(
 class NewInstallationViewModel(
     private val services: LauncherServices,
     private val versionId: String,
+    loader: ModLoader = ModLoader.Vanilla,
 ) : ViewModel() {
     val name = TextFieldState()
 
@@ -52,6 +53,10 @@ class NewInstallationViewModel(
     val loaders: List<ModLoader> = when {
         VersionIds.describe(versionId).loader != ModLoader.Vanilla -> emptyList()
         else -> ModLoader.installable
+    }
+
+    init {
+        if (loader in loaders && services.accounts.state.value.canUseMods) setLoader(loader)
     }
 
     fun setLoader(loader: ModLoader) {

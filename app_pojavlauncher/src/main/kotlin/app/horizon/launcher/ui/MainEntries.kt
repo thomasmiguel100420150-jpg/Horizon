@@ -2,18 +2,22 @@ package app.horizon.launcher.ui
 
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.LocalListDetailSceneScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import app.horizon.launcher.engine.InstallState
 import app.horizon.launcher.engine.ModLoader
+import app.horizon.launcher.engine.ModSite
 import app.horizon.launcher.engine.TaskKind
 import app.horizon.launcher.ui.accounts.AccountsScreen
 import app.horizon.launcher.ui.accounts.MicrosoftSignInScreen
@@ -25,6 +29,11 @@ import app.horizon.launcher.ui.installations.InstallationsScreen
 import app.horizon.launcher.ui.installations.NewInstallationScreen
 import app.horizon.launcher.ui.installations.NewInstallationViewModel
 import app.horizon.launcher.ui.installations.NoInstallationOpen
+import app.horizon.launcher.ui.mods.ModDetailsScreen
+import app.horizon.launcher.ui.mods.ModDetailsViewModel
+import app.horizon.launcher.ui.mods.ModsScreen
+import app.horizon.launcher.ui.mods.ModsViewModel
+import app.horizon.launcher.ui.mods.NoModOpen
 import app.horizon.launcher.ui.navigation.Destination
 import app.horizon.launcher.ui.navigation.SettingsPage
 import app.horizon.launcher.ui.navigation.TopLevel
@@ -62,6 +71,7 @@ internal fun EntryProviderScope<NavKey>.homeEntry(
             onAddAccount = actions::addAccount,
             onUnlockGame = actions::unlockGame,
             onOpenAccounts = { actions.navigation.switchTo(TopLevel.Accounts) },
+            onOpenMods = { actions.openMods(it) },
             onOpenGameFolder = { actions.openGameFolder(state.current) },
             onEditControls = actions.screens::editControls,
             onShareLog = actions::shareLog,
@@ -104,6 +114,7 @@ internal fun EntryProviderScope<NavKey>.installationEntries(
             onBack = backUnlessNextToList(actions),
             onPlay = { actions.play(key.installationId) },
             onOpenFolder = { actions.openGameFolder(state.installation) },
+            onOpenMods = { actions.openMods(key.installationId) },
             onChangeVersion = { navigation.navigate(Destination.VersionPicker(key.installationId)) },
             onRuntime = model::setRuntime,
             onRenderer = model::setRenderer,
@@ -140,14 +151,14 @@ internal fun EntryProviderScope<NavKey>.installationEntries(
         )
     }
 
-    entry<Destination.NewInstallation> { key -> NewInstallationEntry(key.versionId, actions) }
+    entry<Destination.NewInstallation> { key -> NewInstallationEntry(key.versionId, key.loader, actions) }
 }
 
 @Composable
-private fun NewInstallationEntry(versionId: String, actions: LauncherActions) {
+private fun NewInstallationEntry(versionId: String, loader: ModLoader, actions: LauncherActions) {
     val services = actions.services
     val activity = LocalActivity.current
-    val model = viewModel { NewInstallationViewModel(services, versionId) }
+    val model = viewModel { NewInstallationViewModel(services, versionId, loader) }
     val state by model.state.collectAsStateWithLifecycle()
     val install by services.loaders.state.collectAsStateWithLifecycle()
     val accounts by services.accounts.state.collectAsStateWithLifecycle()
@@ -178,6 +189,68 @@ private fun NewInstallationEntry(versionId: String, actions: LauncherActions) {
         },
     )
 }
+
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+internal fun EntryProviderScope<NavKey>.modEntries(actions: LauncherActions) {
+    val services = actions.services
+    val navigation = actions.navigation
+
+    entry<Destination.Mods>(metadata = ListDetailSceneStrategy.listPane(MODS) { NoModOpen() }) { key ->
+        val model = viewModel { ModsViewModel(services, key.installationId, createSavedStateHandle()) }
+        val mods by model.mods.collectAsStateWithLifecycle()
+        val part by model.part.collectAsStateWithLifecycle()
+        val search by model.search(part.site ?: ModSite.Modrinth).collectAsStateWithLifecycle()
+        val pickFiles = rememberLauncherForActivityResult(OpenMultipleDocuments()) { files ->
+            mods.installation?.takeIf { files.isNotEmpty() }?.let { services.mods.addFiles(it, files) }
+        }
+        LifecycleResumeEffect(model) {
+            model.refresh() // The player can have changed the folder with another app
+            onPauseOrDispose {}
+        }
+        ModsScreen(
+            mods = mods,
+            part = part,
+            search = search,
+            query = model.query,
+            openId = (navigation.current as? Destination.ModDetails)?.mod.takeIf { isNextToAnother() },
+            onBack = navigation::goBack,
+            onPart = model::show,
+            onOpen = { navigation.showMod(Destination.ModDetails(key.installationId, it)) },
+            onAdd = model::add,
+            onCancel = { mod -> mods.installation?.let { services.mods.cancel(it, mod) } },
+            onLoadMore = model::loadMore,
+            onRetry = model::retry,
+            onKey = model::setCurseForgeKey,
+            onOpenWebsite = actions.screens::openWebsite,
+            onUnlockGame = actions::unlockGame,
+            onNewInstallation = actions::newInstallationFor,
+            onOpenFolder = { actions.openGameFolder(mods.installation) },
+            onAddFiles = { pickFiles.launch(arrayOf("*/*")) }, // Many file managers don't know what a .jar file is
+            onEnable = { mod, enabled -> mods.installation?.let { services.mods.setEnabled(it, mod, enabled) } },
+            onRemove = { mod -> mods.installation?.let { services.mods.remove(it, mod) } },
+        )
+    }
+
+    entry<Destination.ModDetails>(metadata = ListDetailSceneStrategy.detailPane(MODS)) { key ->
+        val model = viewModel { ModDetailsViewModel(services, key.installationId, key.mod) }
+        val state by model.state.collectAsStateWithLifecycle()
+        ModDetailsScreen(
+            state = state,
+            onBack = backUnlessNextToList(actions),
+            onAdd = model::add,
+            onCancel = model::cancel,
+            onRemove = model::remove,
+            onRetry = model::retry,
+            onKey = model::setCurseForgeKey,
+            onOpenWebsite = actions.screens::openWebsite,
+            onUnlockGame = actions::unlockGame,
+            onNewInstallation = actions::newInstallationFor,
+        )
+    }
+}
+
+/** Ties the list of mods to the page of one of them. */
+private const val MODS = "mods"
 
 internal fun EntryProviderScope<NavKey>.accountEntries(actions: LauncherActions, transitions: Transitions) {
     val accounts = actions.services.accounts

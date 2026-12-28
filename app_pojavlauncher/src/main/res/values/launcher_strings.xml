@@ -109,8 +109,6 @@
     <string name="ui_new_installation_version">This version is downloaded the first time you play it.</string>
     <string name="ui_own_folder">Its own game folder</string>
     <string name="ui_own_folder_text">Keeps worlds, mods and settings apart from your other installations</string>
-    <string name="ui_mod_loader">Mods</string>
-    <string name="ui_mods_need_game">Mods need the full game.</string>
     <string name="ui_loader_vanilla_text">Minecraft as Mojang made it, without mods.</string>
     <string name="ui_loader_fabric_text">Light and quick to update. Many mods also need Fabric API.</string>
     <string name="ui_loader_quilt_text">Made from Fabric, and runs most Fabric mods.</string>
@@ -131,6 +129,89 @@
     <string name="ui_install_failed_network">The files couldn’t be downloaded. Check your connection and try again.</string>
     <string name="ui_install_failed_not_available">There’s no installer for this version. Try another one.</string>
     <string name="ui_install_failed_not_finished">The installer was closed before it was done. You can start it again.</string>
+
+    <!-- Mods -->
+    <string name="ui_mods">Mods</string>
+    <string name="ui_mods_text">From Modrinth and CurseForge</string>
+    <string name="ui_mods_need_game">Mods need the full game.</string>
+    <!-- %1$s is an installation. -->
+    <string name="ui_mods_no_loader_title">%1$s doesn’t load mods</string>
+    <!-- %1$s is a mod loader, such as Fabric. -->
+    <string name="ui_mods_no_loader_text">For these mods you need an installation with %1$s.</string>
+    <!-- %1$s is a mod loader, such as Fabric. -->
+    <string name="ui_mods_new_installation">New one with %1$s</string>
+    <string name="ui_mods_search">Search mods</string>
+    <!-- The mods that are there already. -->
+    <string name="ui_mods_installed">Installed</string>
+    <string name="ui_mods_none_found_title">Nothing found</string>
+    <!-- %1$s is a mod loader with a version, such as Fabric 1.21.4. -->
+    <string name="ui_mods_none_found_text">Nothing here fits %1$s. Try another word, or the other website.</string>
+    <string name="ui_mods_none_title">No mods yet</string>
+    <string name="ui_mods_none_text">Add some from Modrinth or CurseForge, or pick .jar files on this device.</string>
+    <string name="ui_mods_add_files">Add files</string>
+    <string name="ui_mods_shared">Your other installations with this folder load these mods too.</string>
+    <string name="ui_mods_pick_title">Pick a mod</string>
+    <string name="ui_mods_pick_text">What it does and its versions show up here.</string>
+    <!-- %1$s is a number, such as 12M. -->
+    <string name="ui_mod_downloads">%1$s downloads</string>
+    <!-- One mod, for screen readers. -->
+    <string name="ui_mod_installed">Installed</string>
+    <!-- %1$s is a mod. -->
+    <string name="ui_mod_add">Add %1$s</string>
+    <!-- %1$s is a mod. -->
+    <string name="ui_mod_adding">Adding %1$s…</string>
+    <string name="ui_mod_update">Update</string>
+    <!-- %1$s is one or more mod loaders. -->
+    <string name="ui_mod_made_for">Made for %1$s</string>
+    <!-- %1$s is one or more mods. -->
+    <string name="ui_mod_needs">Also adds %1$s</string>
+    <!-- %1$s is a mod loader with a version, such as Fabric 1.21.4. -->
+    <string name="ui_mod_versions">Versions for %1$s</string>
+    <!-- %1$s is a mod loader with a version, such as Fabric 1.21.4. -->
+    <string name="ui_mod_no_versions">There’s no version for %1$s.</string>
+    <!-- %1$s is a website. -->
+    <string name="ui_mod_open_website">Open on %1$s</string>
+    <string name="ui_mod_for_computers">This mod isn’t made for phones and tablets, and can keep the game from starting.</string>
+    <string name="ui_mod_beta">Beta</string>
+    <string name="ui_mod_alpha">Alpha</string>
+    <string name="ui_mod_remove_text">Worlds lose the blocks and items that came with this mod.</string>
+    <!-- %1$s is a mod. -->
+    <string name="ui_mod_added">%1$s was added</string>
+    <!-- %1$s is a mod, and %2$s are one or more others. -->
+    <string name="ui_mod_added_with">%1$s was added, together with %2$s</string>
+    <!-- %1$s is one or more mods. -->
+    <string name="ui_mod_files_added">Added: %1$s</string>
+    <!-- %1$s is one or more names of files. -->
+    <string name="ui_mod_files_refused">Not a mod: %1$s</string>
+    <!-- %1$s is a mod. -->
+    <string name="ui_mod_failed_connection">%1$s wasn’t added. Check your connection.</string>
+    <!-- %1$s is a mod, and %2$s is a website. -->
+    <string name="ui_mod_failed_site">%1$s wasn’t added. %2$s isn’t working at the moment.</string>
+    <!-- %1$s is a mod, and %2$s is a mod loader with a version, such as Fabric 1.21.4. -->
+    <string name="ui_mod_no_version">There’s no version of %1$s for %2$s.</string>
+    <!-- %1$s and %2$s are mods, and %3$s is a mod loader with a version, such as Fabric 1.21.4. -->
+    <string name="ui_mod_need_has_no_version">%1$s needs %2$s, and there’s no version of that for %3$s.</string>
+    <!-- %1$s is a mod. -->
+    <string name="ui_mod_only_on_website">The author of %1$s only allows downloads from the website. Download it there, then add the file here.</string>
+    <!-- %1$s is a mod. -->
+    <string name="ui_mod_damaged">%1$s arrived damaged. Try again.</string>
+    <!-- %1$s is a mod, and %2$s is a reason from Android. -->
+    <string name="ui_mod_not_saved">%1$s couldn’t be changed: %2$s</string>
+    <string name="ui_website">Website</string>
+    <!-- %1$s is a website. -->
+    <string name="ui_site_no_connection_title">Can’t reach %1$s</string>
+    <string name="ui_site_no_connection_text">Check your connection and try again.</string>
+    <!-- %1$s is a website. -->
+    <string name="ui_site_unavailable_title">%1$s isn’t working</string>
+    <string name="ui_site_unavailable_text">It doesn’t answer as usual. Try again later.</string>
+    <string name="ui_curseforge_key_title">CurseForge needs a key</string>
+    <string name="ui_curseforge_key_text">It only answers apps that have one. A key is free: sign in on CurseForge’s page for developers, copy your API key and enter it here.</string>
+    <string name="ui_curseforge_refused_title">CurseForge refused the key</string>
+    <string name="ui_curseforge_refused_text">Look it up on CurseForge’s page for developers, and enter it again.</string>
+    <string name="ui_curseforge_get_key">Get a key</string>
+    <string name="ui_curseforge_enter_key">Enter key</string>
+    <string name="ui_curseforge_key">API key</string>
+    <string name="ui_save">Save</string>
 
     <!-- Accounts -->
     <string name="ui_add_account">Add an account</string>

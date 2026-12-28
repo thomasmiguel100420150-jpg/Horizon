@@ -23,6 +23,10 @@ import net.kdt.pojavlaunch.prefs.LauncherPreferences
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile
 
+/** Where the game keeps the worlds, mods and settings of this installation. The demo has a shared folder of its own. */
+internal val Installation.folder: File
+    get() = gameFolder?.let { File(Tools.DIR_GAME_HOME, it) } ?: File(Tools.DIR_GAME_NEW)
+
 /** Installations are the engine's "profiles", kept in Minecraft's own launcher_profiles.json. */
 internal class EngineInstallations(
     private val scope: CoroutineScope,

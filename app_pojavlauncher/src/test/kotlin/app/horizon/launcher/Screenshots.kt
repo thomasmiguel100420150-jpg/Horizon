@@ -94,6 +94,33 @@ class Screenshots(private val device: Device) : LauncherTest(device) {
     }
 
     @Test
+    fun mods() {
+        services.mods.add(SampleData.modded, SampleData.mods[2])
+        shoot("mods") { openMods() }
+    }
+
+    @Test
+    fun modsInstalled() = shoot("mods-installed", dark = true) {
+        openMods()
+        tap(R.string.ui_mods_installed)
+    }
+
+    @Test
+    fun modDetails() = shoot("mod-details") {
+        openMods()
+        tap("Trail Map")
+    }
+
+    @Test
+    fun modsCurseForge() = shoot("mods-curseforge") {
+        openMods()
+        tap("CurseForge")
+    }
+
+    @Test
+    fun modsWithoutLoader() = shoot("mods-no-loader") { openMods(SampleData.latest) }
+
+    @Test
     fun accounts() = shoot("accounts") { tap(R.string.ui_nav_accounts) }
 
     @Test

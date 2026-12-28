@@ -17,9 +17,13 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import app.horizon.launcher.engine.Installation
 import app.horizon.launcher.ui.LauncherApp
+import app.horizon.launcher.ui.SampleData
 import app.horizon.launcher.ui.navigation.Shortcut
 import kotlinx.coroutines.flow.MutableSharedFlow
 import net.kdt.pojavlaunch.R
@@ -61,6 +65,7 @@ abstract class LauncherTest(private val device: Device) {
                 override fun evaluate() {
                     RuntimeEnvironment.setQualifiers(device.qualifiers)
                     RuntimeEnvironment.setFontScale(device.fontScale)
+                    FakePictures.install(RuntimeEnvironment.getApplication())
                     base.evaluate()
                 }
             }
@@ -69,6 +74,10 @@ abstract class LauncherTest(private val device: Device) {
 
     @Composable
     protected fun Launcher() = LauncherApp(services, screens, shortcuts)
+
+    protected fun start() = compose.setContent { Launcher() }
+
+    protected fun back() = compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
 
     protected fun text(@StringRes id: Int, vararg args: Any) = compose.activity.getString(id, *args)
 
@@ -83,8 +92,8 @@ abstract class LauncherTest(private val device: Device) {
 
     protected fun tapIcon(description: String) = compose.onNodeWithContentDescription(description).tap()
 
-    protected fun tapInDialog(@StringRes label: Int) =
-        compose.onNode(hasText(text(label)) and hasClickAction() and hasAnyAncestor(isDialog())).tap()
+    protected fun tapInDialog(@StringRes label: Int, vararg args: Any) =
+        compose.onNode(hasText(text(label, *args)) and hasClickAction() and hasAnyAncestor(isDialog())).tap()
 
     private fun SemanticsNodeInteraction.tap() {
         performClick()
@@ -98,6 +107,13 @@ abstract class LauncherTest(private val device: Device) {
             runCatching { lists[index].performScrollToNode(hasText(text)) }.isSuccess
         }
         check(found) { "\"$text\" isn't in any list" }
+    }
+
+    protected fun openMods(installation: Installation = SampleData.modded) {
+        services.installations.select(installation.id)
+        compose.waitForIdle()
+        compose.onNodeWithText(text(R.string.ui_mods_text)).performScrollTo()
+        tap(R.string.ui_mods_text)
     }
 
     protected fun openNewInstallation() {

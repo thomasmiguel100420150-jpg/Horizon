@@ -293,6 +293,9 @@ android {
     testOptions {
         unitTests {
             includeAndroidResources = true
+            all {
+                maxParallelForks = Math.max(1, Runtime.runtime.availableProcessors().intdiv(2))
+            }
         }
     }
 
@@ -404,6 +407,9 @@ dependencies {
     implementation libs.androidx.core.splashscreen
     implementation libs.kotlinx.coroutines.android
     implementation libs.kotlinx.serialization.core
+    implementation libs.okhttp
+    implementation libs.coil.compose
+    implementation libs.coil.network.okhttp
     debugImplementation libs.androidx.compose.ui.tooling
     debugImplementation libs.androidx.compose.ui.test.manifest
 

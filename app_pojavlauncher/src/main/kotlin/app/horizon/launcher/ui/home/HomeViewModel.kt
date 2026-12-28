@@ -46,7 +46,8 @@ data class HomeState(
         get() = (launch as? LaunchState.Preparing)?.cancelling == false && tasks.none { it.kind == TaskKind.UnpackRuntime }
 
     private companion object {
-        val BlockingKinds = setOf(TaskKind.DownloadGame, TaskKind.UnpackRuntime, TaskKind.InstallLoader)
+        val BlockingKinds =
+            setOf(TaskKind.DownloadGame, TaskKind.UnpackRuntime, TaskKind.InstallLoader, TaskKind.InstallMod)
     }
 }
 

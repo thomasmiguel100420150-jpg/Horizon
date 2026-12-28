@@ -11,14 +11,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularWavyProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -27,8 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -38,26 +32,23 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import app.horizon.launcher.engine.VersionCatalogState
 import app.horizon.launcher.engine.VersionIds
 import app.horizon.launcher.ui.SampleData
-import app.horizon.launcher.ui.components.ActionIconButton
 import app.horizon.launcher.ui.components.GroupTitle
 import app.horizon.launcher.ui.components.ListPage
 import app.horizon.launcher.ui.components.Notice
+import app.horizon.launcher.ui.components.SearchField
 import app.horizon.launcher.ui.components.Symbol
 import app.horizon.launcher.ui.components.dateText
 import app.horizon.launcher.ui.components.readableWidth
 import app.horizon.launcher.ui.components.rowColors
 import app.horizon.launcher.ui.components.versionTitle
 import app.horizon.launcher.ui.theme.LauncherTheme
-import app.horizon.launcher.ui.theme.rowColor
 import net.kdt.pojavlaunch.R
 
 /** Every Minecraft version, with the newest ones on top. */
@@ -78,7 +69,7 @@ fun VersionPickerScreen(
     val rows by remember(catalog) { derivedStateOf { versionRows(catalog, filter, search.text.toString()) } }
 
     ListPage(title = stringResource(R.string.ui_choose_version), modifier = modifier, onBack = onBack) {
-        item(key = "search") { SearchField(search, Modifier.readableWidth()) }
+        item(key = "search") { SearchField(search, stringResource(R.string.ui_search_versions), Modifier.readableWidth()) }
         item(key = "filters") { Filters(filter, { filter = it }, Modifier.readableWidth()) }
         if (query.isBlank() && filter != VersionFilter.Old && filter != VersionFilter.Installed) {
             latest(catalog, selected, onPick)
@@ -176,31 +167,6 @@ private fun InstalledLabel() {
             color = MaterialTheme.colorScheme.primary,
         )
     }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SearchField(state: TextFieldState, modifier: Modifier) {
-    TextField(
-        state = state,
-        modifier = modifier,
-        placeholder = { Text(stringResource(R.string.ui_search_versions)) },
-        leadingIcon = { Symbol(R.drawable.sym_search) },
-        trailingIcon = {
-            if (state.text.isNotEmpty()) {
-                ActionIconButton(R.drawable.sym_close, stringResource(R.string.ui_clear), { state.clearText() })
-            }
-        },
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
-        shape = MaterialTheme.shapes.extraLarge,
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = MaterialTheme.colorScheme.rowColor,
-            unfocusedContainerColor = MaterialTheme.colorScheme.rowColor,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-        ),
-    )
 }
 
 @Composable

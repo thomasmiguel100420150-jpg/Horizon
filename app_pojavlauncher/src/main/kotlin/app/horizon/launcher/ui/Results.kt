@@ -1,5 +1,6 @@
 package app.horizon.launcher.ui
 
+import android.content.res.Resources
 import androidx.activity.compose.LocalActivity
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -15,15 +16,23 @@ import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.InstallProblem
 import app.horizon.launcher.engine.InstallState
 import app.horizon.launcher.engine.LaunchState
+import app.horizon.launcher.engine.ModProblem
+import app.horizon.launcher.engine.ModResult
+import app.horizon.launcher.engine.ModSiteProblem
 import app.horizon.launcher.engine.SignInPurpose
 import app.horizon.launcher.engine.SignInState
 import app.horizon.launcher.engine.asString
+import app.horizon.launcher.engine.modTarget
 import app.horizon.launcher.ui.components.MessageDialog
+import app.horizon.launcher.ui.components.formatList
 import app.horizon.launcher.ui.components.title
 import app.horizon.launcher.ui.home.HomeState
 import app.horizon.launcher.ui.home.LaunchProblemDialog
 import app.horizon.launcher.ui.navigation.Destination
 import app.horizon.launcher.ui.navigation.TopLevel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import net.kdt.pojavlaunch.R
 
 /** How launching, signing in and installing ended. They go on in the background, so any screen can be open. */
@@ -32,6 +41,7 @@ internal fun Results(home: HomeState, actions: LauncherActions, messages: Snackb
     LaunchResult(home, actions)
     SignInResult(actions, messages)
     InstallResult(home, actions, messages)
+    ModResults(actions, messages)
 
     val resources by rememberUpdatedState(LocalResources.current)
     LaunchedEffect(actions) {
@@ -126,11 +136,13 @@ private fun InstallResult(home: HomeState, actions: LauncherActions, messages: S
         is InstallState.Done -> {
             val installation = home.installations.firstOrNull { it.id == result.installationId } ?: return
             val text = stringResource(R.string.ui_ready_to_play, installation.title())
+            val mods = stringResource(R.string.ui_mods).takeIf { installation.modTarget != null }
             LaunchedEffect(result) {
                 // Only when the player is still waiting for it
                 if (actions.navigation.current is Destination.NewInstallation) actions.navigation.returnHome()
-                messages.showSnackbar(text)
+                val answer = messages.showSnackbar(text, actionLabel = mods, duration = SnackbarDuration.Long)
                 loaders.acknowledge()
+                if (answer == SnackbarResult.ActionPerformed) actions.openMods(installation.id)
             }
         }
         is InstallState.Failed -> MessageDialog(
@@ -150,5 +162,62 @@ private fun InstallResult(home: HomeState, actions: LauncherActions, messages: S
             onDismiss = loaders::acknowledge,
             dismissLabel = null,
         )
+    }
+}
+
+@Composable
+private fun ModResults(actions: LauncherActions, messages: SnackbarHostState) {
+    val resources by rememberUpdatedState(LocalResources.current)
+    LaunchedEffect(actions, messages) {
+        var showing: Job? = null
+        var isProblem = false
+        actions.services.mods.results.collect { result ->
+            // Many mods can arrive one after the other. The player only has to read about each problem.
+            if (isProblem) showing?.join() else showing?.cancelAndJoin()
+            isProblem = result.isProblem
+            showing = launch {
+                val website = ((result as? ModResult.Failed)?.problem as? ModProblem.OnlyOnWebsite)?.website
+                val answer = messages.showSnackbar(
+                    message = result.text(resources),
+                    actionLabel = if (website != null) resources.getString(R.string.ui_website) else null,
+                    withDismissAction = isProblem,
+                    duration = if (isProblem) SnackbarDuration.Long else SnackbarDuration.Short,
+                )
+                if (website != null && answer == SnackbarResult.ActionPerformed) actions.screens.openWebsite(website)
+            }
+        }
+    }
+}
+
+private val ModResult.isProblem: Boolean
+    get() = this is ModResult.Failed || (this is ModResult.FilesAdded && refused.isNotEmpty())
+
+private fun ModResult.text(resources: Resources): String {
+    val locale = resources.configuration.locales[0]
+    return when (this) {
+        is ModResult.Added -> if (others.isEmpty()) {
+            resources.getString(R.string.ui_mod_added, name)
+        } else {
+            resources.getString(R.string.ui_mod_added_with, name, formatList(others, locale))
+        }
+        is ModResult.FilesAdded -> listOfNotNull(
+            names.takeIf { it.isNotEmpty() }?.let { resources.getString(R.string.ui_mod_files_added, formatList(it, locale)) },
+            refused.takeIf { it.isNotEmpty() }?.let { resources.getString(R.string.ui_mod_files_refused, formatList(it, locale)) },
+        ).joinToString("\n")
+        is ModResult.Failed -> when (val problem = problem) {
+            is ModProblem.Site -> if (problem.problem == ModSiteProblem.NoConnection) {
+                resources.getString(R.string.ui_mod_failed_connection, name)
+            } else {
+                resources.getString(R.string.ui_mod_failed_site, name, problem.site.title)
+            }
+            is ModProblem.NoVersion -> if (problem.mod == name) {
+                resources.getString(R.string.ui_mod_no_version, name, problem.target.title)
+            } else {
+                resources.getString(R.string.ui_mod_need_has_no_version, name, problem.mod, problem.target.title)
+            }
+            is ModProblem.OnlyOnWebsite -> resources.getString(R.string.ui_mod_only_on_website, problem.mod)
+            ModProblem.Damaged -> resources.getString(R.string.ui_mod_damaged, name)
+            is ModProblem.NotSaved -> resources.getString(R.string.ui_mod_not_saved, name, problem.details)
+        }
     }
 }

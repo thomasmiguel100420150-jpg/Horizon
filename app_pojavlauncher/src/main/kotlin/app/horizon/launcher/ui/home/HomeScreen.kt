@@ -63,6 +63,7 @@ fun HomeScreen(
     onAddAccount: (AccountKind) -> Unit = {},
     onUnlockGame: () -> Unit = {},
     onOpenAccounts: () -> Unit = {},
+    onOpenMods: (installationId: String) -> Unit = {},
     onOpenGameFolder: () -> Unit = {},
     onEditControls: () -> Unit = {},
     onShareLog: () -> Unit = {},
@@ -96,7 +97,10 @@ fun HomeScreen(
         val rest: @Composable () -> Unit = {
             if (state.playsDemo) DemoNotice(onUnlockGame)
             Recent(state, onPlay, onSelect, onNewInstallation)
-            Shortcuts(onOpenGameFolder, onEditControls, onShareLog)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                state.current?.let { current -> ModsTile(onClick = { onOpenMods(current.id) }) }
+                Shortcuts(onOpenGameFolder, onEditControls, onShareLog)
+            }
         }
 
         if (sideBySide) {
@@ -192,6 +196,30 @@ fun PlayRowButton(installation: Installation, enabled: Boolean, onPlay: (String)
         enabled = enabled,
         tooltipAbove = true,
     )
+}
+
+@Composable
+private fun ModsTile(onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.largeIncreased,
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+    ) {
+        Row(
+            Modifier.padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Symbol(R.drawable.sym_extension)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.ui_mods), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.ui_mods_text), style = MaterialTheme.typography.bodyMedium)
+            }
+            Symbol(R.drawable.sym_chevron_right)
+        }
+    }
 }
 
 @Composable

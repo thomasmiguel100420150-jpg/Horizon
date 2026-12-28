@@ -3,6 +3,8 @@ package app.horizon.launcher.ui.navigation
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.navigation3.runtime.NavKey
+import app.horizon.launcher.engine.ModId
+import app.horizon.launcher.engine.ModLoader
 import app.horizon.launcher.engine.SignInPurpose
 import kotlinx.serialization.Serializable
 import net.kdt.pojavlaunch.R
@@ -22,8 +24,15 @@ sealed interface Destination : NavKey {
     @Serializable
     data class VersionPicker(val installationId: String? = null) : Destination
 
+    /** The [loader] is picked already when the player wants mods. */
     @Serializable
-    data class NewInstallation(val versionId: String) : Destination
+    data class NewInstallation(val versionId: String, val loader: ModLoader = ModLoader.Vanilla) : Destination
+
+    @Serializable
+    data class Mods(val installationId: String) : Destination
+
+    @Serializable
+    data class ModDetails(val installationId: String, val mod: ModId) : Destination
 
     @Serializable
     data object Accounts : Destination
