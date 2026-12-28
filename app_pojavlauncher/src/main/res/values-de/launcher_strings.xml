@@ -87,6 +87,7 @@
     <string name="ui_version">Version</string>
     <string name="ui_folder_shared">Gemeinsam mit deinen anderen Installationen</string>
     <string name="ui_open_folder">Ordner öffnen</string>
+    <string name="ui_no_file_picker">Auf diesem Gerät gibt es keine App, um Dateien auszuwählen.</string>
     <string name="ui_duplicate">Duplizieren</string>
     <string name="ui_copy_name">Kopie von %1$s</string>
     <string name="ui_duplicated">Dupliziert. Die Kopie nutzt dieselben Welten und Mods.</string>

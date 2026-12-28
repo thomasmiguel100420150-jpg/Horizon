@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
@@ -27,6 +28,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.unit.dp
 import app.horizon.launcher.ui.theme.rowColor
 import kotlin.math.roundToInt
@@ -96,7 +98,13 @@ fun LinkRow(
         supportingContent = text?.let { { Text(it) } },
         verticalAlignment = Alignment.CenterVertically,
         colors = rowColors(),
-    ) { Text(title) }
+    ) { RowTitle(title) }
+}
+
+/** Words that don't fit in a line, such as "Controller-Unterstützung", get a hyphen. */
+@Composable
+private fun RowTitle(title: String, modifier: Modifier = Modifier) {
+    Text(title, modifier, style = LocalTextStyle.current.copy(hyphens = Hyphens.Auto))
 }
 
 /** A row with a switch. The whole row can be tapped. */
@@ -133,7 +141,7 @@ fun SwitchRow(
                 selectedSupportingContentColor = onSurfaceVariant,
             )
         },
-    ) { Text(title) }
+    ) { RowTitle(title) }
 }
 
 /** One of several choices, of which exactly one is picked. */
@@ -159,7 +167,7 @@ fun ChoiceRow(
         supportingContent = text?.let { { Text(it) } },
         verticalAlignment = Alignment.CenterVertically,
         colors = rowColors(),
-    ) { Text(title) }
+    ) { RowTitle(title) }
 }
 
 /**
@@ -215,7 +223,7 @@ fun SliderRow(
         colors = rowColors(),
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(title, Modifier.weight(1f))
+            RowTitle(title, Modifier.weight(1f))
             Text(label, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         }
     }

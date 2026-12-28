@@ -87,6 +87,7 @@
     <string name="ui_version">Version</string>
     <string name="ui_folder_shared">Partagé avec vos autres installations</string>
     <string name="ui_open_folder">Ouvrir le dossier</string>
+    <string name="ui_no_file_picker">Cet appareil n’a pas d’application pour choisir des fichiers.</string>
     <string name="ui_duplicate">Dupliquer</string>
     <string name="ui_copy_name">Copie de %1$s</string>
     <string name="ui_duplicated">Installation dupliquée. La copie utilise les mêmes mondes et mods.</string>
@@ -165,7 +166,7 @@
     <string name="ui_site_unavailable_title">%1$s ne fonctionne pas</string>
     <string name="ui_site_unavailable_text">Le site ne répond pas comme d’habitude. Réessayez plus tard.</string>
     <string name="ui_curseforge_key_title">CurseForge demande une clé</string>
-    <string name="ui_curseforge_key_text">Le site ne répond qu’aux applis qui en ont une. La clé est gratuite&#160;: connectez-vous sur la page de CurseForge pour les développeurs, copiez votre clé API et saisissez-la ici.</string>
+    <string name="ui_curseforge_key_text">Le site ne répond qu’aux applications qui en ont une. La clé est gratuite&#160;: connectez-vous sur la page de CurseForge pour les développeurs, copiez votre clé API et saisissez-la ici.</string>
     <string name="ui_curseforge_refused_title">CurseForge a refusé la clé</string>
     <string name="ui_curseforge_refused_text">Vérifiez-la sur la page de CurseForge pour les développeurs, puis saisissez-la de nouveau.</string>
     <string name="ui_curseforge_get_key">Obtenir une clé</string>

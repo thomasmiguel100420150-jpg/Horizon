@@ -1,7 +1,9 @@
 package app.horizon.launcher.ui
 
+import android.content.ActivityNotFoundException
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
@@ -225,7 +227,7 @@ internal fun EntryProviderScope<NavKey>.modEntries(actions: LauncherActions) {
             onUnlockGame = actions::unlockGame,
             onNewInstallation = actions::newInstallationFor,
             onOpenFolder = { actions.openGameFolder(mods.installation) },
-            onAddFiles = { pickFiles.launch(arrayOf("*/*")) }, // Many file managers don't know what a .jar file is
+            onAddFiles = { actions.pick(pickFiles, arrayOf("*/*")) }, // Many file managers don't know what a .jar file is
             onEnable = { mod, enabled -> mods.installation?.let { services.mods.setEnabled(it, mod, enabled) } },
             onRemove = { mod -> mods.installation?.let { services.mods.remove(it, mod) } },
         )
@@ -363,7 +365,7 @@ private fun JavaPageEntry(actions: LauncherActions, onBack: (() -> Unit)?) {
         onDefault = runtimes::setDefault,
         onRemove = runtimes::remove,
         onAdd = runtimes::add,
-        onInstallFile = { pickFile.launch(Unit) },
+        onInstallFile = { actions.pick(pickFile, Unit) },
         onProblemSeen = runtimes::acknowledgeProblem,
     )
 }
@@ -380,12 +382,21 @@ private fun AboutPageEntry(actions: LauncherActions, onBack: (() -> Unit)?) {
             when {
                 !services.accounts.state.value.canUseMods -> actions.unlockGame()
                 services.tasks.tasks.value.isNotEmpty() -> actions.say(R.string.ui_problem_busy_text)
-                else -> pickInstaller.launch(Unit)
+                else -> actions.pick(pickInstaller, Unit)
             }
         },
         onMoreTools = actions.screens::openClassicLauncher,
         onOpenWebsite = actions.screens::openWebsite,
     )
+}
+
+/** Lets the player pick files. Some devices, such as TV boxes, have no app for that. */
+private fun <T> LauncherActions.pick(picker: ActivityResultLauncher<T>, input: T) {
+    try {
+        picker.launch(input)
+    } catch (_: ActivityNotFoundException) {
+        say(R.string.ui_no_file_picker)
+    }
 }
 
 /** True when there is room for this screen and the list it belongs to. */

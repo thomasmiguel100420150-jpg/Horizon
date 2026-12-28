@@ -37,6 +37,9 @@ import app.horizon.launcher.ui.theme.pageColor
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
+/** The same that Android uses by itself. */
+private val IconBackground = Color.argb(0x80, 0x1B, 0x1B, 0x1B)
+
 /** The whole launcher: its theme, and either the first start or the main screen. */
 @Composable
 fun LauncherApp(
@@ -65,8 +68,12 @@ fun LauncherApp(
 private fun SystemBars(dark: Boolean) {
     val activity = LocalActivity.current as? ComponentActivity ?: return
     DisposableEffect(activity, dark) {
-        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
-        activity.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+        // The icons of the navigation bar are always white before Android 8, so they need something dark behind them.
+        val behindIcons = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) IconBackground else Color.TRANSPARENT
+        activity.enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark },
+            navigationBarStyle = SystemBarStyle.auto(behindIcons, behindIcons) { dark },
+        )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) activity.window.isNavigationBarContrastEnforced = false
         onDispose {}
     }

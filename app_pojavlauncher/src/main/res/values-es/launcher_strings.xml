@@ -87,6 +87,7 @@
     <string name="ui_version">Versión</string>
     <string name="ui_folder_shared">Compartida con tus otras instalaciones</string>
     <string name="ui_open_folder">Abrir carpeta</string>
+    <string name="ui_no_file_picker">Este dispositivo no tiene ninguna app para elegir archivos.</string>
     <string name="ui_duplicate">Duplicar</string>
     <string name="ui_copy_name">Copia de %1$s</string>
     <string name="ui_duplicated">Duplicada. La copia usa los mismos mundos y mods.</string>

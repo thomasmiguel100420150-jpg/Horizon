@@ -87,6 +87,7 @@
     <string name="ui_version">Versão</string>
     <string name="ui_folder_shared">Compartilhada com suas outras instalações</string>
     <string name="ui_open_folder">Abrir pasta</string>
+    <string name="ui_no_file_picker">Este dispositivo não tem um app para escolher arquivos.</string>
     <string name="ui_duplicate">Duplicar</string>
     <string name="ui_copy_name">Cópia de %1$s</string>
     <string name="ui_duplicated">Duplicada. A cópia usa os mesmos mundos e mods.</string>
@@ -128,7 +129,7 @@
     <string name="ui_mods_none_found_title">Nada encontrado</string>
     <string name="ui_mods_none_found_text">Nada aqui serve para %1$s. Tente outra palavra ou o outro site.</string>
     <string name="ui_mods_none_title">Nenhum mod ainda</string>
-    <string name="ui_mods_none_text">Adicione mods do Modrinth ou do CurseForge, ou escolha arquivos .jar deste aparelho.</string>
+    <string name="ui_mods_none_text">Adicione mods do Modrinth ou do CurseForge, ou escolha arquivos .jar deste dispositivo.</string>
     <string name="ui_mods_none_match">Nenhum dos mods instalados corresponde à sua pesquisa.</string>
     <string name="ui_mods_add_files">Adicionar arquivos</string>
     <string name="ui_mods_shared">Suas outras instalações com esta pasta também carregam estes mods.</string>

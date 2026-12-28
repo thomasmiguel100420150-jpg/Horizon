@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
@@ -114,7 +115,7 @@ fun StrataArtwork(
             onDrawBehind {
                 drawRect(sky)
                 drawSun(landscape, sun, colors.sun, sunHeight(), sunRotation())
-                landscape.hills.forEach { hill -> drawPath(hill.path, hill.color) }
+                clipRect { landscape.hills.forEach { hill -> drawPath(hill.path, hill.color) } }
                 drawPath(landscape.ores, colors.ore)
             }
         },
@@ -189,12 +190,15 @@ private class Wave(random: Random, columns: Int) {
 }
 
 private fun steps(tops: List<Float>, step: Float, size: Size): Path = Path().apply {
-    moveTo(0f, size.height)
+    // A little deeper than the picture, which cuts it off. Some phones draw soft edges, and this one would look
+    // like a line above the ground.
+    val bottom = size.height + 2f
+    moveTo(0f, bottom)
     tops.forEachIndexed { column, top ->
         lineTo(column * step, top)
         lineTo((column + 1) * step, top)
     }
-    lineTo(tops.size * step, size.height)
+    lineTo(tops.size * step, bottom)
     close()
 }
 

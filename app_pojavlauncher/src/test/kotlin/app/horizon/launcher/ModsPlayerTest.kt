@@ -269,6 +269,17 @@ class ModsPlayerTest(private val device: Device) : LauncherTest(device) {
         assertShown("${text(R.string.ui_mod_files_added, "Trail Map")}\n${text(R.string.ui_mod_files_refused, "b.jar")}")
     }
 
+    @Test
+    fun `says when the device has no app for picking files`() {
+        start()
+        openMods()
+        tap(R.string.ui_mods_installed)
+        shadowOf(compose.activity.application).checkActivities(true)
+        tapIcon(text(R.string.ui_mods_add_files))
+        compose.waitForIdle()
+        assertShown(text(R.string.ui_no_file_picker))
+    }
+
     // What has to happen first
 
     @Test

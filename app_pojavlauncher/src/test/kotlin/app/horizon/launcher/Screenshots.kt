@@ -1,6 +1,8 @@
 package app.horizon.launcher
 
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import app.horizon.launcher.engine.AccountsState
 import app.horizon.launcher.engine.BootState
@@ -52,6 +54,11 @@ class Screenshots(private val device: Device) : LauncherTest(device) {
     fun homeDark() {
         services.installations.select("modded")
         shoot("home-dark", dark = true)
+    }
+
+    @Test
+    fun homeScrolled() = shoot("home-scrolled") {
+        compose.onNodeWithText(text(R.string.ui_share_log)).performScrollTo()
     }
 
     @Test

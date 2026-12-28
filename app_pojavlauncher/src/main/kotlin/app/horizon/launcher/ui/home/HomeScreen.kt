@@ -1,6 +1,7 @@
 package app.horizon.launcher.ui.home
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -18,7 +19,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -32,7 +35,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.horizon.launcher.engine.AccountKind
@@ -44,11 +52,13 @@ import app.horizon.launcher.ui.components.InstallationRow
 import app.horizon.launcher.ui.components.LinkRow
 import app.horizon.launcher.ui.components.Symbol
 import app.horizon.launcher.ui.components.title
+import app.horizon.launcher.ui.theme.pageColor
 import net.kdt.pojavlaunch.R
 
 private const val RECENT_COUNT = 3
 private val CardMargin = 16.dp
 private val HeroCorner = 36.dp
+private val ProtectionDistance = 48.dp
 
 /** The first screen: what will be played, with everything needed to start it. */
 @Composable
@@ -119,8 +129,9 @@ fun HomeScreen(
             }
         } else {
             val heroHeight = (this.maxHeight * 0.64f).coerceIn(340.dp, 640.dp)
+            val scroll = rememberScrollState()
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
+                Modifier.fillMaxSize().verticalScroll(scroll),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 hero(
@@ -141,6 +152,7 @@ fun HomeScreen(
                     verticalArrangement = Arrangement.spacedBy(24.dp),
                 ) { rest() }
             }
+            StatusBarProtection(scroll)
         }
     }
 
@@ -152,6 +164,22 @@ fun HomeScreen(
             onDismiss = { choosing = false },
         )
     }
+}
+
+/** Keeps the clock readable: its color suits the sky, but not the dark ground that scrolls behind it. */
+@Composable
+private fun StatusBarProtection(scroll: ScrollState) {
+    val color = MaterialTheme.colorScheme.pageColor
+    Spacer(
+        Modifier
+            .fillMaxWidth()
+            .windowInsetsTopHeight(WindowInsets.statusBars)
+            .drawBehind {
+                val shown = (scroll.value / ProtectionDistance.toPx()).coerceAtMost(1f)
+                val fade = Brush.verticalGradient(listOf(color, color.copy(alpha = 0.8f), Color.Transparent))
+                drawRect(fade, size = Size(size.width, size.height * 1.2f), alpha = shown)
+            },
+    )
 }
 
 @Composable
@@ -242,13 +270,13 @@ private fun Shortcut(@DrawableRes icon: Int, label: String, onClick: () -> Unit,
         contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
     ) {
         Column(
-            Modifier.padding(horizontal = 8.dp, vertical = 16.dp),
+            Modifier.padding(horizontal = 4.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
             Symbol(icon)
             Spacer(Modifier.height(8.dp))
-            Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+            Text(label, style = MaterialTheme.typography.labelLarge.copy(hyphens = Hyphens.Auto), textAlign = TextAlign.Center)
         }
     }
 }
