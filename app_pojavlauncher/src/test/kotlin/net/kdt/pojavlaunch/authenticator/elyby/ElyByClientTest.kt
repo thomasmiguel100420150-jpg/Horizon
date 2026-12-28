@@ -89,4 +89,12 @@ class ElyByClientTest {
         }
         assertThat(faceOfSkin("not a picture".toByteArray())).isNull()
     }
+
+    @Test
+    fun `old skins can have a solid color in the place of a hat`() {
+        for (color in listOf(Color.BLACK, Color.TRANSPARENT)) {
+            val face = checkNotNull(faceOfSkin(FakeElyBy.oldSkin(noHat = color)))
+            assertThat(face.getPixel(face.width / 2, face.height / 2)).isEqualTo(Color.GREEN)
+        }
+    }
 }

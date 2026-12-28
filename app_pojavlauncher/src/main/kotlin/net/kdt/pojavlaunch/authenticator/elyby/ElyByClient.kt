@@ -65,8 +65,14 @@ class ElyByClient(
 
     /** The player's skin as a PNG file, or null when they have none. */
     @Throws(IOException::class)
-    fun skin(playerName: String): ByteArray? = call("$skinServer/skins/${Uri.encode(playerName)}.png") { answer ->
-        if (answer.responseCode == HttpURLConnection.HTTP_OK) answer.inputStream.readBytes() else null
+    fun skin(playerName: String): ByteArray? {
+        val location = call("$skinServer/skins/${Uri.encode(playerName)}.png") { answer ->
+            if (answer.responseCode == HttpURLConnection.HTTP_OK) return answer.inputStream.readBytes()
+            answer.getHeaderField("Location")
+        } ?: return null
+        // Ely.by sends on to an "http:" address, which Java doesn't follow and Android doesn't allow.
+        val file = if (location.startsWith("http:")) "https:" + location.removePrefix("http:") else location
+        return call(file) { if (it.responseCode == HttpURLConnection.HTTP_OK) it.inputStream.readBytes() else null }
     }
 
     private fun session(path: String, vararg fields: Pair<String, String>): ElyBySession {

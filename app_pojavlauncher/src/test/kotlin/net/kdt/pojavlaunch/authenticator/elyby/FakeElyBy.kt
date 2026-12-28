@@ -5,10 +5,14 @@ import android.graphics.Color
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import java.io.ByteArrayOutputStream
+import javax.net.ssl.HttpsURLConnection
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
+import okhttp3.Headers.Companion.headersOf
+import okhttp3.tls.HandshakeCertificates
+import okhttp3.tls.HeldCertificate
 import okio.Buffer
 import org.junit.rules.ExternalResource
 
@@ -18,6 +22,7 @@ import org.junit.rules.ExternalResource
  */
 class FakeElyBy : ExternalResource() {
     private val server = MockWebServer()
+    private val usualCertificates = HttpsURLConnection.getDefaultSSLSocketFactory()
     val requests = mutableListOf<RecordedRequest>()
 
     var playerName = "RiverStone"
@@ -50,6 +55,11 @@ class FakeElyBy : ExternalResource() {
     }
 
     override fun before() {
+        val certificate = HeldCertificate.Builder().addSubjectAlternativeName("localhost").build()
+        val certificates = HandshakeCertificates.Builder()
+            .heldCertificate(certificate).addTrustedCertificate(certificate.certificate).build()
+        server.useHttps(certificates.sslSocketFactory())
+        HttpsURLConnection.setDefaultSSLSocketFactory(certificates.sslSocketFactory())
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 requests += request
@@ -59,20 +69,28 @@ class FakeElyBy : ExternalResource() {
         server.start()
     }
 
-    override fun after() = server.close()
+    override fun after() {
+        HttpsURLConnection.setDefaultSSLSocketFactory(usualCertificates)
+        server.close()
+    }
 
     private fun answer(request: RecordedRequest): MockResponse = when (request.url.encodedPath) {
         "/" -> MockResponse.Builder().body("<html>").apply { location?.let { setHeader(LOCATION, it) } }.build()
         location ?: "/api/authlib-injector" -> MockResponse(body = description)
         "/auth/authenticate" -> signIn(request.json())
         "/auth/refresh" -> refresh(request.json())
-        "/skins/$playerName.png" -> skin?.let { MockResponse.Builder().body(Buffer().write(it)).build() } ?: MockResponse(404)
+        "/skins/$playerName.png" -> if (skin == null) MockResponse(404) else redirect("/storage/skins/69c6740d.png")
+        "/storage/skins/69c6740d.png" -> MockResponse.Builder().body(Buffer().write(skin!!)).build()
         else -> MockResponse(404)
     }
 
+    /** The real one also names an address without the "s", although nothing but "https:" is safe. */
+    private fun redirect(path: String) =
+        MockResponse(301, headersOf("Location", server.url(path).toString().replace("https:", "http:")))
+
     private fun signIn(json: JsonObject): MockResponse {
         val sent = json.get("password").asString
-        if (sent != password && sent != "$password:$code") return refusal("Invalid credentials. Invalid email or password.")
+        if (sent != password && sent != "$password:$code") return refusal("Invalid credentials. Invalid username or password.")
         if (code != null && sent == password) return refusal("Account protected with two factor auth.")
         clientToken = json.get("clientToken").asString
         return session("first-token")
@@ -98,6 +116,13 @@ class FakeElyBy : ExternalResource() {
 
     companion object {
         private const val LOCATION = "X-Authlib-Injector-API-Location"
+
+        /** A skin as they were at first, with a green face and nothing that would be a hat. */
+        fun oldSkin(noHat: Int): ByteArray {
+            val skin = Bitmap.createBitmap(64, 32, Bitmap.Config.ARGB_8888)
+            for (x in 0 until 64) for (y in 0 until 32) skin.setPixel(x, y, if (x < 32) Color.GREEN else noHat)
+            return ByteArrayOutputStream().also { skin.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        }
 
         /** A skin with a green face, and a hat that covers its upper half in red. */
         fun greenFaceWithRedHat(scale: Int = 1): ByteArray {
