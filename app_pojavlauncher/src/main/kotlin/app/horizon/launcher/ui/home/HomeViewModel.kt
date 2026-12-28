@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.horizon.launcher.LauncherServices
 import app.horizon.launcher.engine.Account
+import app.horizon.launcher.engine.AccountsState
 import app.horizon.launcher.engine.EngineTask
 import app.horizon.launcher.engine.Installation
 import app.horizon.launcher.engine.LaunchState
@@ -17,6 +18,9 @@ import kotlinx.coroutines.flow.stateIn
 data class HomeState(
     val loaded: Boolean = false,
     val account: Account? = null,
+    /** The player has shown that they own the game, see [AccountsState.ownsGame]. */
+    val ownsGame: Boolean = true,
+    val playsDemo: Boolean = false,
     val current: Installation? = null,
     /** Every installation, most recently played first. */
     val installations: List<Installation> = emptyList(),
@@ -64,6 +68,8 @@ class HomeViewModel(private val services: LauncherServices) : ViewModel() {
         return HomeState(
             loaded = accounts.loaded && installations.loaded,
             account = accounts.current,
+            ownsGame = accounts.ownsGame,
+            playsDemo = accounts.playsDemo,
             current = installations.current ?: installations.installations.firstOrNull(),
             installations = installations.installations,
             catalog = services.versions.state.value,

@@ -25,9 +25,17 @@
     <!-- Home -->
     <string name="ui_play">Jugar</string>
     <string name="ui_play_named">Jugar a %1$s</string>
-    <string name="ui_welcome_title">Inicia sesión para jugar</string>
-    <string name="ui_welcome_text">Usa la cuenta de Microsoft con la que compraste Minecraft: Java Edition.</string>
+    <string name="ui_welcome_title">Empieza a jugar</string>
+    <string name="ui_welcome_text">El juego completo con Microsoft, o la demo gratuita con Ely.by o sin conexión.</string>
+    <!-- For players who have shown that they own the game, and then removed all their accounts. -->
+    <string name="ui_welcome_text_owner">Añade una cuenta para seguir jugando.</string>
     <string name="ui_sign_in_microsoft">Iniciar sesión con Microsoft</string>
+    <string name="ui_play_demo">Jugar demo</string>
+    <string name="ui_demo_playing">Estás jugando a la demo</string>
+    <string name="ui_demo_playing_text">Es gratis y dura 100 minutos en cada mundo, sin servidores ni mods.</string>
+    <string name="ui_unlock_game">Desbloquear el juego completo</string>
+    <string name="ui_unlock_game_text">Inicia sesión una vez con la cuenta de Microsoft con la que compraste Minecraft: Java Edition. Después, las cuentas sin conexión y de Ely.by también lo tienen todo: servidores, mods y todas las versiones. Incluso puedes quitar la cuenta de Microsoft.</string>
+    <string name="ui_unlocked">El juego completo está desbloqueado para todas tus cuentas</string>
     <string name="ui_no_installations_title">Aún no hay nada a lo que jugar</string>
     <string name="ui_no_installations_text">Elige una versión de Minecraft para empezar.</string>
     <string name="ui_choose_installation">Elegir una instalación</string>
@@ -90,8 +98,7 @@
     <string name="ui_own_folder">Carpeta de juego propia</string>
     <string name="ui_own_folder_text">Separa los mundos, mods y ajustes de tus otras instalaciones</string>
     <string name="ui_mod_loader">Mods</string>
-    <string name="ui_loader_needs_account">Los cargadores de mods necesitan una cuenta de Microsoft que tenga el juego.</string>
-    <string name="ui_needs_account">Primero inicia sesión con una cuenta que tenga el juego.</string>
+    <string name="ui_mods_need_game">Los mods necesitan el juego completo.</string>
     <string name="ui_loader_vanilla_text">Minecraft tal como lo hizo Mojang, sin mods.</string>
     <string name="ui_loader_fabric_text">Ligero y rápido en actualizarse. Muchos mods también necesitan Fabric API.</string>
     <string name="ui_loader_quilt_text">Nació de Fabric y funciona con la mayoría de sus mods.</string>
@@ -111,7 +118,6 @@
     <string name="ui_install_failed_not_finished">El instalador se cerró antes de terminar. Puedes iniciarlo otra vez.</string>
 
     <!-- Accounts -->
-    <string name="ui_accounts_empty_text">Inicia sesión una vez con la cuenta de Microsoft con la que compraste Minecraft: Java Edition. Después, las cuentas sin conexión y de Ely.by funcionan por sí solas.</string>
     <string name="ui_add_account">Añadir una cuenta</string>
     <string name="ui_account_microsoft">Cuenta de Microsoft</string>
     <!-- Ely.by is the name of a website with its own accounts for Minecraft. -->
@@ -122,17 +128,17 @@
     <string name="ui_add_microsoft_text">Abre la página de inicio de sesión de Microsoft</string>
     <string name="ui_add_offline_text">Para jugar a solas, sin iniciar sesión</string>
     <string name="ui_add_elyby_text">Con sus propias skins y servidores</string>
-    <string name="ui_confirm_game_title">Primero, confirma que tienes el juego</string>
-    <string name="ui_confirm_game_text">Inicia sesión una vez con la cuenta de Microsoft con la que compraste Minecraft: Java Edition. Después, las cuentas sin conexión y de Ely.by funcionan por sí solas, aunque quites la cuenta de Microsoft.</string>
     <string name="ui_remove_account_title">¿Quitar %1$s?</string>
     <string name="ui_remove_account_text">La cuenta solo se quita de este launcher. Tus mundos se quedan en este dispositivo.</string>
     <string name="ui_offline_explanation">Sirve para jugar a solas. La mayoría de los servidores solo te dejan entrar con una cuenta de Microsoft.</string>
+    <string name="ui_offline_explanation_demo">Elige un nombre y juega, sin iniciar sesión. Es la demo gratuita hasta que desbloquees el juego completo.</string>
     <string name="ui_player_name">Nombre de jugador</string>
     <string name="ui_offline_name_rules">De 3 a 16 caracteres</string>
     <string name="ui_offline_name_characters">Solo letras de la A a la Z, números y guiones bajos</string>
     <string name="ui_offline_name_used">Ya tienes una cuenta con este nombre</string>
     <string name="ui_sign_in_elyby">Iniciar sesión con Ely.by</string>
     <string name="ui_elyby_text">Tu contraseña solo se envía a Ely.by, y el launcher no la guarda.</string>
+    <string name="ui_elyby_text_demo">Es la demo gratuita hasta que desbloquees el juego completo. Tu contraseña solo se envía a Ely.by, y el launcher no la guarda.</string>
     <string name="ui_elyby_login">Correo o nombre de usuario</string>
     <string name="ui_password">Contraseña</string>
     <string name="ui_show_password">Mostrar la contraseña</string>
@@ -166,10 +172,9 @@
     <string name="ui_problem_list_title">No se encuentra la última versión</string>
     <string name="ui_problem_list_text">No se ha podido cargar la lista de versiones. Comprueba tu conexión o elige una versión que ya tengas instalada.</string>
     <string name="ui_problem_not_installed_title">%1$s aún no está instalado</string>
-    <string name="ui_problem_not_installed_offline">Primero hay que descargarlo, y este dispositivo no tiene conexión.</string>
-    <string name="ui_problem_not_installed_account">Inicia sesión una vez con la cuenta de Microsoft con la que compraste Minecraft: Java Edition. Después se podrá descargar esta versión.</string>
+    <string name="ui_problem_not_installed_text">Primero hay que descargarlo, y este dispositivo no tiene conexión.</string>
     <string name="ui_problem_demo_title">No forma parte de la demo</string>
-    <string name="ui_problem_demo_text">Sin tener el juego puedes jugar a Minecraft 1.3.1 y versiones posteriores, sin mods.</string>
+    <string name="ui_problem_demo_text">La demo tiene Minecraft 1.3.1 y versiones posteriores, sin mods. Para todo lo demás necesitas el juego completo.</string>
     <string name="ui_problem_sodium_title">Sodium no funciona aquí</string>
     <string name="ui_problem_sodium_text">Este mod no está hecho para móviles ni tabletas e impide que el juego arranque. El launcher puede quitarlo, junto con los mods que lo necesitan.</string>
     <string name="ui_problem_sodium_action">Quitar y jugar</string>

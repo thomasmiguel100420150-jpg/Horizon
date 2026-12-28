@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.Installation
+import app.horizon.launcher.ui.accounts.DemoNotice
 import app.horizon.launcher.ui.components.ActionIconButton
 import app.horizon.launcher.ui.components.Group
 import app.horizon.launcher.ui.components.InstallationRow
@@ -60,6 +61,7 @@ fun HomeScreen(
     onEdit: (installationId: String) -> Unit = {},
     onNewInstallation: () -> Unit = {},
     onAddAccount: (AccountKind) -> Unit = {},
+    onUnlockGame: () -> Unit = {},
     onOpenAccounts: () -> Unit = {},
     onOpenGameFolder: () -> Unit = {},
     onEditControls: () -> Unit = {},
@@ -92,6 +94,7 @@ fun HomeScreen(
             )
         }
         val rest: @Composable () -> Unit = {
+            if (state.playsDemo) DemoNotice(onUnlockGame)
             Recent(state, onPlay, onSelect, onNewInstallation)
             Shortcuts(onOpenGameFolder, onEditControls, onShareLog)
         }

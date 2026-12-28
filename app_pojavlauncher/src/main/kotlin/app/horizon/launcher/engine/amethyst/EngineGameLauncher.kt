@@ -98,7 +98,10 @@ internal class EngineGameLauncher(
         // From here on, the engine works with "the current profile".
         installations.selectNow(installationId)
         val profile = LauncherProfiles.getCurrentProfile()
-        Tools.switchDemo(account.isDemo)
+        val playsDemo = account.playsDemo()
+        Tools.switchDemo(playsDemo)
+        // Settings that phones can handle, for a folder that is still empty.
+        Tools.copyAssetFile(activity, "options.txt", Tools.DIR_GAME_NEW, false)
 
         if (Tools.hasMods("sodium") && !LauncherPreferences.DEFAULT_PREF.getBoolean("sodium_override", false)) {
             if (!removeSodium) return LaunchProblem.SodiumFound
@@ -111,10 +114,10 @@ internal class EngineGameLauncher(
             return LaunchProblem.VersionListMissing
         }
         val listed = AsyncMinecraftDownloader.getListedVersion(versionId)
-        if (account.isDemo && !supportsDemo(listed)) return LaunchProblem.DemoVersion
-        if (!Tools.canDownloadGame(activity) || !Tools.isOnline(activity)) {
+        if (playsDemo && !supportsDemo(listed)) return LaunchProblem.DemoVersion
+        if (!Tools.isOnline(activity)) {
             // Nothing can be downloaded, so everything must be here already.
-            missingVersion(versionId)?.let { return LaunchProblem.NotInstalled(it, offline = !Tools.isOnline(activity)) }
+            missingVersion(versionId)?.let { return LaunchProblem.NotInstalled(it) }
         }
 
         val download = MinecraftDownloader()
@@ -140,9 +143,7 @@ internal class EngineGameLauncher(
         }
         val versionId = LWJGL3ifyUtils.getProfileID(jar)
         val clientJar = File(LWJGL3ifyUtils.getJsonPath(versionId).removeSuffix(".json") + ".jar")
-        val offline = !Tools.isOnline(context)
-        val canDownload = !offline && Tools.canDownloadGame(context)
-        return if (!clientJar.exists() && !canDownload) LaunchProblem.NotInstalled(versionId, offline) else null
+        return if (!clientJar.exists() && !Tools.isOnline(context)) LaunchProblem.NotInstalled(versionId) else null
     }
 
     /** Mojang only made a demo for plain versions from 1.3 on. */

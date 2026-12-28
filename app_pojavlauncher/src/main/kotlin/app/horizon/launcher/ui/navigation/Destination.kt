@@ -3,6 +3,7 @@ package app.horizon.launcher.ui.navigation
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.navigation3.runtime.NavKey
+import app.horizon.launcher.engine.SignInPurpose
 import kotlinx.serialization.Serializable
 import net.kdt.pojavlaunch.R
 
@@ -28,7 +29,7 @@ sealed interface Destination : NavKey {
     data object Accounts : Destination
 
     @Serializable
-    data object MicrosoftSignIn : Destination
+    data class MicrosoftSignIn(val purpose: SignInPurpose) : Destination
 
     @Serializable
     data object Settings : Destination
@@ -40,7 +41,7 @@ sealed interface Destination : NavKey {
 /** Screens for one task, such as signing in. They hide the navigation bar on phones. */
 val Destination.isFocusedTask: Boolean
     get() = when (this) {
-        is Destination.VersionPicker, is Destination.NewInstallation, Destination.MicrosoftSignIn -> true
+        is Destination.VersionPicker, is Destination.NewInstallation, is Destination.MicrosoftSignIn -> true
         else -> false
     }
 

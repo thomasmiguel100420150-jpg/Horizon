@@ -73,14 +73,14 @@ internal class EngineServices private constructor(context: Context) : LauncherSe
 
     override val appearance = AppearanceStore(context)
     override val tasks = EngineTasks()
-    override val accounts = EngineAccounts(context, scope, filesDispatcher)
+    override val accounts = EngineAccounts(context, scope, filesDispatcher, onFolderChange = { game.cancel() })
     override val installations =
         EngineInstallations(scope, filesDispatcher, isLaunching = { launchState.value is LaunchState.Preparing })
     override val versions = EngineVersions(scope)
     override val loaders = EngineLoaderInstaller(context, scope, installations, versions)
     override val runtimes = EngineRuntimes(context, scope)
     override val settings = EngineSettings(context, scope, filesDispatcher)
-    override val game = EngineGameLauncher(scope, launchState, tasks, accounts, installations)
+    override val game: GameLauncher = EngineGameLauncher(scope, launchState, tasks, accounts, installations)
     override val boot: Boot = EngineBoot(context, scope, tasks) {
         installations.reload()
         accounts.refresh()

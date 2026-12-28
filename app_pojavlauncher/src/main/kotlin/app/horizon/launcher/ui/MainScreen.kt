@@ -18,12 +18,10 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.material3.WideNavigationRailDefaults
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -49,7 +47,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.app.ActivityCompat
@@ -64,7 +61,10 @@ import app.horizon.launcher.LauncherServices
 import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.ExternalScreens
 import app.horizon.launcher.engine.Installation
+import app.horizon.launcher.engine.SignInPurpose
 import app.horizon.launcher.ui.accounts.AddAccount
+import app.horizon.launcher.ui.accounts.UnlockGame
+import app.horizon.launcher.ui.components.ShrinkingText
 import app.horizon.launcher.ui.components.Symbol
 import app.horizon.launcher.ui.home.HomeViewModel
 import app.horizon.launcher.ui.navigation.Destination
@@ -89,14 +89,22 @@ internal class LauncherActions(
     val say: (text: Int) -> Unit,
     val play: (installationId: String) -> Unit,
     adding: MutableState<AccountKind?>,
+    unlocking: MutableState<Boolean>,
 ) {
     /** The kind of account that the player is adding at the moment, see [AddAccount]. */
     var adding by adding
 
-    fun signIn() = navigation.navigate(Destination.MicrosoftSignIn)
+    /** Whether the player wants more than the demo, see [UnlockGame]. */
+    var unlocking by unlocking
+
+    fun signIn(purpose: SignInPurpose) = navigation.navigate(Destination.MicrosoftSignIn(purpose))
 
     fun addAccount(kind: AccountKind) {
-        if (kind == AccountKind.Microsoft) signIn() else adding = kind
+        if (kind == AccountKind.Microsoft) signIn(SignInPurpose.AddAccount) else adding = kind
+    }
+
+    fun unlockGame() {
+        unlocking = true
     }
 
     fun newInstallation() = navigation.navigate(Destination.VersionPicker())
@@ -106,7 +114,7 @@ internal class LauncherActions(
     }
 
     fun openGameFolder(installation: Installation?) {
-        if (services.accounts.state.value.canUseMods) screens.openGameFolder(installation) else say(R.string.ui_needs_account)
+        if (services.accounts.state.value.canUseMods) screens.openGameFolder(installation) else unlockGame()
     }
 }
 
@@ -166,6 +174,7 @@ internal fun MainScreen(services: LauncherServices, screens: ExternalScreens, sh
         )
     }
     AddAccount(actions)
+    UnlockGame(actions)
     Results(home, actions, messages)
 }
 
@@ -180,6 +189,7 @@ private fun rememberActions(
     val resources by rememberUpdatedState(LocalResources.current)
     val startGame = rememberGameStarter(services)
     val adding = rememberSaveable { mutableStateOf<AccountKind?>(null) }
+    val unlocking = rememberSaveable { mutableStateOf(false) }
     return remember(services, screens, navigation, messages) {
         LauncherActions(
             services,
@@ -193,6 +203,7 @@ private fun rememberActions(
                 startGame(installationId)
             },
             adding = adding,
+            unlocking = unlocking,
         )
     }
 }
@@ -250,7 +261,7 @@ private fun NavigationFrame(navigation: NavigationState, content: @Composable Bo
                     selected = selected,
                     onClick = { navigation.switchTo(item) },
                     icon = { Symbol(if (selected) item.selectedIcon else item.icon) },
-                    label = { NavigationLabel(stringResource(item.label)) },
+                    label = { ShrinkingText(stringResource(item.label), LocalTextStyle.current, minFontSize = 8.sp) },
                     navigationSuiteType = type,
                 )
             }
@@ -274,15 +285,3 @@ private fun NavigationFrame(navigation: NavigationState, content: @Composable Bo
 }
 
 private val NavigationBarHeight = 64.dp
-
-/** Gets smaller instead of breaking up a long word, such as "Installationen". */
-@Composable
-private fun NavigationLabel(text: String) {
-    val style = LocalTextStyle.current
-    Text(
-        text,
-        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize, stepSize = 0.5.sp),
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-    )
-}

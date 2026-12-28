@@ -346,7 +346,6 @@
     <!-- Horizon: contas -->
     <string name="auth_microsoft_account">Conta Microsoft</string>
     <string name="auth_offline_account">Conta offline</string>
-    <string name="offline_requires_owned_account">Para criar contas offline, primeiro entre com uma conta Microsoft que tenha o Minecraft: Java Edition. Depois disso você pode adicionar quantas contas offline quiser.</string>
     <string name="no_minecraft_account_found">Nenhuma conta do Minecraft encontrada</string>
     <string name="feature_requires_java_account">Este recurso precisa de uma conta Microsoft que tenha o Minecraft: Java Edition.</string>
     <string name="demo_versions_supported">Contas demo só funcionam com o Vanilla 1.3.1 ou mais novo</string>

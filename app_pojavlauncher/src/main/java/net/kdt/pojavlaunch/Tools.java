@@ -851,7 +851,7 @@ public final class Tools {
                 fromStringArray(minecraftArgs.toArray(new String[0])):
                 versionInfo.minecraftArguments;
 
-        if(profile.isDemo()) mcArguments += " --demo";
+        if(profile.playsDemo()) mcArguments += " --demo";
 
         return JSONUtils.insertJSONValueList(splitAndFilterEmpty(mcArguments), varArgMap);
     }
@@ -1837,12 +1837,13 @@ public final class Tools {
 
     public static boolean isDemoProfile(Context ctx){
         MinecraftAccount currentProfile = PojavProfile.getCurrentProfileContent(ctx, null);
-        return currentProfile != null && currentProfile.isDemo();
+        return currentProfile != null && currentProfile.playsDemo();
     }
 
     /**
      * Whether the player owns the game. Signing in with a Microsoft account that has it is enough once: from
-     * then on, offline and Ely.by accounts work on their own, even when that account is removed again.
+     * then on, offline and Ely.by accounts have the full game, even when that account is removed again.
+     * Until then they play the demo.
      */
     public static boolean hasOnlineProfile(){
         if (LauncherPreferences.DEFAULT_PREF.getBoolean(LauncherPreferences.PREF_KEY_OWNS_GAME, false)) return true;

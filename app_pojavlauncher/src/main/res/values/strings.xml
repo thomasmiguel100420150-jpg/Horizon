@@ -461,7 +461,6 @@
     <string name="delete_account_and_login">Delete account and log in</string>
     <string name="auth_microsoft_account">Microsoft account</string>
     <string name="auth_offline_account">Offline account</string>
-    <string name="offline_requires_owned_account">To create offline accounts, first sign in with a Microsoft account that owns Minecraft: Java Edition. After that you can add as many offline accounts as you like.</string>
     <string name="login_again">Please log in again</string>
     <string name="account_corrupted">Selected account is corrupted</string>
     <string name="modloader_dl_install_neoforge">Create Neoforge profile</string>

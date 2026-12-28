@@ -53,6 +53,7 @@ import app.horizon.launcher.engine.Account
 import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.AccountsState
 import app.horizon.launcher.engine.OfflineNameProblem
+import app.horizon.launcher.engine.SignInPurpose
 import app.horizon.launcher.engine.SignInState
 import app.horizon.launcher.engine.offlineNameProblem
 import app.horizon.launcher.ui.SampleData
@@ -80,17 +81,19 @@ fun AccountsScreen(
     onSelect: (id: String) -> Unit = {},
     onRemove: (id: String) -> Unit = {},
     onAdd: (AccountKind) -> Unit = {},
+    onUnlockGame: () -> Unit = {},
 ) {
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
     val title = stringResource(R.string.ui_nav_accounts)
 
     if (state.loaded && state.accounts.isEmpty() && signIn !is SignInState.Working) {
-        Page(title, modifier) { padding -> NoAccounts(onAdd, Modifier.padding(padding)) }
+        Page(title, modifier) { padding -> NoAccounts(state.ownsGame, onAdd, Modifier.padding(padding)) }
     } else {
         ListPage(title, modifier) {
             item {
                 Column(Modifier.readableWidth(), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-                    if (signIn is SignInState.Working && !signIn.renewing) SignInProgress(signIn)
+                    if (signIn is SignInState.Working && signIn.purpose != SignInPurpose.Renewal) SignInProgress(signIn)
+                    if (state.playsDemo) DemoNotice(onUnlockGame)
                     Group(Modifier.selectableGroup()) {
                         state.accounts.forEach { account ->
                             item { shapes ->
@@ -157,11 +160,11 @@ fun AccountsScreen(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun NoAccounts(onAdd: (AccountKind) -> Unit, modifier: Modifier) {
+private fun NoAccounts(ownsGame: Boolean, onAdd: (AccountKind) -> Unit, modifier: Modifier) {
     EmptyState(
         icon = R.drawable.sym_account_circle,
         title = stringResource(R.string.ui_welcome_title),
-        text = stringResource(R.string.ui_accounts_empty_text),
+        text = welcomeText(ownsGame),
         modifier = modifier,
     ) {
         val height = ButtonDefaults.MediumContainerHeight
@@ -174,6 +177,11 @@ private fun NoAccounts(onAdd: (AccountKind) -> Unit, modifier: Modifier) {
         OtherAccountButtons(onAdd, ButtonDefaults.filledTonalButtonColors(), Modifier.padding(top = 8.dp))
     }
 }
+
+/** What the kinds of accounts are good for, for someone who doesn't have one here yet. */
+@Composable
+internal fun welcomeText(ownsGame: Boolean): String =
+    stringResource(if (ownsGame) R.string.ui_welcome_text_owner else R.string.ui_welcome_text)
 
 /** The accounts besides Microsoft's, next to each other when there is room. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -260,7 +268,12 @@ private fun AccountKind.label(): Int = when (this) {
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun OfflineAccountDialog(existing: Collection<String>, onAdd: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun OfflineAccountDialog(
+    existing: Collection<String>,
+    ownsGame: Boolean,
+    onAdd: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
     val name = rememberTextFieldState()
     val focus = remember { FocusRequester() }
     var tried by rememberSaveable { mutableStateOf(false) }
@@ -279,7 +292,7 @@ internal fun OfflineAccountDialog(existing: Collection<String>, onAdd: (String) 
         title = { Text(stringResource(R.string.ui_account_offline)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(stringResource(R.string.ui_offline_explanation))
+                Text(stringResource(if (ownsGame) R.string.ui_offline_explanation else R.string.ui_offline_explanation_demo))
                 OutlinedTextField(
                     state = name,
                     modifier = Modifier.fillMaxWidth().focusRequester(focus),

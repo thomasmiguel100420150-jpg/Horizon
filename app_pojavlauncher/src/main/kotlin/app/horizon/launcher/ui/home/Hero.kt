@@ -17,6 +17,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -61,14 +62,17 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.horizon.launcher.engine.Account
 import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.EngineTask
 import app.horizon.launcher.engine.LaunchState
 import app.horizon.launcher.engine.asString
 import app.horizon.launcher.ui.accounts.OtherAccountButtons
+import app.horizon.launcher.ui.accounts.welcomeText
 import app.horizon.launcher.ui.components.AccountAvatar
 import app.horizon.launcher.ui.components.DEFAULT_SUN_HEIGHT
+import app.horizon.launcher.ui.components.ShrinkingText
 import app.horizon.launcher.ui.components.StrataArtwork
 import app.horizon.launcher.ui.components.StrataColors
 import app.horizon.launcher.ui.components.Symbol
@@ -184,7 +188,7 @@ private fun HeroText(state: HomeState, colors: StrataColors) {
         }
         state.account == null -> {
             title = stringResource(R.string.ui_welcome_title)
-            text = stringResource(R.string.ui_welcome_text)
+            text = welcomeText(state.ownsGame)
         }
         state.current == null -> {
             title = stringResource(R.string.ui_no_installations_title)
@@ -280,7 +284,7 @@ private fun PlayActions(
     Column(Modifier.widthIn(max = 640.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             BigButton(
-                label = stringResource(R.string.ui_play),
+                label = stringResource(if (state.playsDemo) R.string.ui_play_demo else R.string.ui_play),
                 icon = R.drawable.sym_play_arrow_fill,
                 colors = colors,
                 large = large,
@@ -344,11 +348,12 @@ private fun BigButton(
             disabledContainerColor = colors.onGround.copy(alpha = 0.16f),
             disabledContentColor = colors.onGround.copy(alpha = 0.6f),
         ),
-        contentPadding = ButtonDefaults.contentPaddingFor(height, hasStartIcon = true),
+        // It fills the width, so the usual large padding would only take room from long words.
+        contentPadding = PaddingValues(horizontal = 24.dp),
     ) {
         Symbol(icon, Modifier.size(ButtonDefaults.iconSizeFor(height)))
         Spacer(Modifier.width(ButtonDefaults.iconSpacingFor(height)))
-        Text(label, style = ButtonDefaults.textStyleFor(height), maxLines = 1, overflow = TextOverflow.Ellipsis)
+        ShrinkingText(label, ButtonDefaults.textStyleFor(height), minFontSize = 14.sp)
     }
 }
 

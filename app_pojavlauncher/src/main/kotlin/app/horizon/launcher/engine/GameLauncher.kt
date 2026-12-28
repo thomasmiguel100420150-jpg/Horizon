@@ -26,10 +26,10 @@ sealed interface LaunchProblem {
     /** "Latest release" can't be resolved without the version list. */
     data object VersionListMissing : LaunchProblem
 
-    /** The version isn't on this device, and this account or connection can't download it. */
-    data class NotInstalled(val versionId: String, val offline: Boolean) : LaunchProblem
+    /** The version isn't on this device, and there is no connection to download it. */
+    data class NotInstalled(val versionId: String) : LaunchProblem
 
-    /** Demo accounts only play plain versions from 1.3.1 on. */
+    /** The demo only has plain versions from 1.3.1 on. */
     data object DemoVersion : LaunchProblem
 
     /** Sodium doesn't work with the launcher's renderers. */

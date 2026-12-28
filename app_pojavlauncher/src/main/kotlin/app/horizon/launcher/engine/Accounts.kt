@@ -31,7 +31,7 @@ data class AccountsState(
     val currentId: String? = null,
     /**
      * Signing in once with a Microsoft account that has the game is enough. Offline and Ely.by accounts then
-     * work on their own, even after that account was removed again.
+     * have all of it, even after that account was removed again. Until then they play the demo.
      */
     val ownsGame: Boolean = accounts.any { it.kind == AccountKind.Microsoft },
 ) {
@@ -39,20 +39,34 @@ data class AccountsState(
 
     /** Mods, and the game's files, are for players who own it. The demo has neither. */
     val canUseMods: Boolean get() = ownsGame && current?.kind != AccountKind.Demo
+
+    /** True when the selected account only gets Mojang's free demo. */
+    val playsDemo: Boolean get() = current != null && !canUseMods
+}
+
+enum class SignInPurpose {
+    /** The player adds an account, and goes on with it. */
+    AddAccount,
+
+    /** The player shows that they own the game, and goes on with the account they had. */
+    UnlockGame,
+
+    /** The session of an account is renewed in the background. */
+    Renewal,
 }
 
 sealed interface SignInState {
     data object Idle : SignInState
 
     /** [step] goes from 0 to [STEPS]. */
-    data class Working(val step: Int, val renewing: Boolean) : SignInState
+    data class Working(val step: Int, val purpose: SignInPurpose) : SignInState
 
-    data class Done(val account: Account) : SignInState
+    data class Done(val account: Account, val purpose: SignInPurpose = SignInPurpose.AddAccount) : SignInState
 
     data class Failed(
         val message: UiText,
         val details: String?,
-        val renewing: Boolean,
+        val purpose: SignInPurpose,
         val kind: AccountKind = AccountKind.Microsoft,
     ) : SignInState
 
@@ -85,17 +99,14 @@ interface AccountRepository {
 
     fun remove(id: String)
 
-    /**
-     * Adds an offline account and selects it. Check the name with [offlineNameProblem] first.
-     * Needs [AccountsState.ownsGame], like [signInElyBy].
-     */
+    /** Adds an offline account and selects it. Check the name with [offlineNameProblem] first. */
     fun addOffline(name: String)
 
     /** Signs in with Ely.by and selects the account. [code] is empty unless Ely.by asked for one. */
     suspend fun signInElyBy(login: String, password: String, code: String): ElyByAnswer
 
     /** Finishes a Microsoft sign-in with the code that the sign-in page returned. */
-    fun signIn(authorizationCode: String)
+    fun signIn(authorizationCode: String, purpose: SignInPurpose)
 
     /** Renews the session of the current account when it has expired. Does nothing otherwise. */
     fun renewSessionIfNeeded()

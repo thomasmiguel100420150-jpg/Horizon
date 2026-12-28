@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -50,9 +51,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.horizon.launcher.engine.Account
 import app.horizon.launcher.engine.AccountKind
 import kotlinx.coroutines.Dispatchers
@@ -183,6 +188,19 @@ fun EmptyState(
         )
         actions()
     }
+}
+
+/** One line that gets smaller instead of losing its end, for long words such as "Installationen". */
+@Composable
+fun ShrinkingText(text: String, style: TextStyle, minFontSize: TextUnit, modifier: Modifier = Modifier) {
+    Text(
+        text,
+        modifier = modifier,
+        style = style,
+        autoSize = TextAutoSize.StepBased(minFontSize, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /** A short note inside a screen, such as "You're offline". */

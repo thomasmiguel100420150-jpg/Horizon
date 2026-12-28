@@ -60,6 +60,7 @@ internal fun EntryProviderScope<NavKey>.homeEntry(
             onEdit = { id -> actions.navigation.showDetail(Destination.InstallationDetails(id), TopLevel.Installations) },
             onNewInstallation = actions::newInstallation,
             onAddAccount = actions::addAccount,
+            onUnlockGame = actions::unlockGame,
             onOpenAccounts = { actions.navigation.switchTo(TopLevel.Accounts) },
             onOpenGameFolder = { actions.openGameFolder(state.current) },
             onEditControls = actions.screens::editControls,
@@ -163,6 +164,7 @@ private fun NewInstallationEntry(versionId: String, actions: LauncherActions) {
         onLoader = model::setLoader,
         onLoaderVersion = model::setLoaderVersion,
         onRetry = model::loadVersions,
+        onUnlockGame = actions::unlockGame,
         onOwnFolder = model::setOwnFolder,
         onCreate = {
             val loaderVersion = state.loaderVersion
@@ -189,14 +191,15 @@ internal fun EntryProviderScope<NavKey>.accountEntries(actions: LauncherActions,
             onSelect = accounts::select,
             onRemove = accounts::remove,
             onAdd = actions::addAccount,
+            onUnlockGame = actions::unlockGame,
         )
     }
 
-    entry<Destination.MicrosoftSignIn> {
+    entry<Destination.MicrosoftSignIn> { key ->
         MicrosoftSignInScreen(
             onClose = actions.navigation::goBack,
             onCode = { code ->
-                accounts.signIn(code)
+                accounts.signIn(code, key.purpose)
                 actions.navigation.goBack()
             },
             onOpenWebsite = actions.screens::openWebsite,
@@ -302,7 +305,7 @@ private fun AboutPageEntry(actions: LauncherActions, onBack: (() -> Unit)?) {
         onBack = onBack,
         onRunInstaller = {
             when {
-                !services.accounts.state.value.canUseMods -> actions.say(R.string.ui_needs_account)
+                !services.accounts.state.value.canUseMods -> actions.unlockGame()
                 services.tasks.tasks.value.isNotEmpty() -> actions.say(R.string.ui_problem_busy_text)
                 services.runtimes.state.value.installed.none { it.major == 8 && it.usable } ->
                     actions.say(R.string.ui_installer_needs_java)

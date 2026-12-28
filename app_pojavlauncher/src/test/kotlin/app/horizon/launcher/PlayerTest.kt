@@ -27,6 +27,7 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
@@ -136,32 +137,85 @@ class PlayerTest(device: Device) : LauncherTest(device) {
     }
 
     @Test
-    fun `offline accounts need the Microsoft account only once`() {
+    fun `an offline account plays the demo right away`() {
         services.accounts.state.value = AccountsState(loaded = true)
         start()
         tap(R.string.ui_account_offline)
-        compose.onNodeWithText(text(R.string.ui_confirm_game_text)).assertIsDisplayed()
+        compose.onNodeWithText(text(R.string.ui_offline_explanation_demo)).assertIsDisplayed()
+        compose.onNode(hasSetTextAction()).performTextInput("Birch_7")
+        tap(R.string.ui_add)
+
+        compose.onNodeWithText(text(R.string.ui_demo_playing)).assertIsDisplayed()
+        tapButton(R.string.ui_play_demo)
+        assertThat(services.accounts.state.value.current?.name).isEqualTo("Birch_7")
+        assertThat(services.game.launched).containsExactly(SampleData.latest.id)
+    }
+
+    @Test
+    fun `one Microsoft sign-in unlocks the full game for the other accounts`() {
+        playDemoOffline()
+        start()
+        tap(R.string.ui_unlock_game)
+        compose.onNodeWithText(text(R.string.ui_unlock_game_text)).assertIsDisplayed()
         tapInDialog(R.string.ui_sign_in_microsoft)
         signInOnMicrosoftsPage()
         services.accounts.finishSignIn(SampleData.microsoft)
+        compose.onNodeWithText(text(R.string.ui_unlocked)).assertIsDisplayed()
 
-        // What the player wanted opens by itself
-        compose.onNodeWithText(text(R.string.ui_offline_explanation)).assertIsDisplayed()
-        compose.onNode(hasSetTextAction()).performTextInput("Birch_7")
-        tap(R.string.ui_add)
-        assertThat(services.accounts.state.value.current?.name).isEqualTo("Birch_7")
-
-        // The Microsoft account isn't needed anymore
+        // The player goes on with the account they had, and doesn't need the other one anymore.
         services.accounts.remove(SampleData.microsoft.id)
-        services.accounts.select("Birch_7")
-        tap(R.string.ui_nav_accounts)
-        tap(R.string.ui_add_offline_text)
-        compose.onNode(hasSetTextAction()).performTextInput("Cedar_8")
-        tap(R.string.ui_add)
-        tap(R.string.ui_nav_home)
+        services.accounts.select(SampleData.offline.id)
+        compose.onNodeWithText(text(R.string.ui_demo_playing)).assertDoesNotExist()
         tapButton(R.string.ui_play)
-        assertThat(services.accounts.state.value.current?.name).isEqualTo("Cedar_8")
         assertThat(services.game.launched).containsExactly(SampleData.latest.id)
+    }
+
+    @Test
+    fun `everything outside the demo leads to the full game`() {
+        playDemoOffline()
+        start()
+        compose.onNodeWithText(text(R.string.ui_game_folder)).performScrollTo()
+        tap(R.string.ui_game_folder)
+        tapInDialog(R.string.ui_cancel)
+        assertThat(screens.opened).isEmpty()
+
+        services.game.state.value = LaunchState.Stopped(SampleData.modded.id, LaunchProblem.DemoVersion)
+        tapInDialog(R.string.ui_unlock_game)
+        compose.onNodeWithText(text(R.string.ui_unlock_game_text)).assertIsDisplayed()
+        tapInDialog(R.string.ui_cancel)
+
+        openNewInstallation()
+        tap("1.21.4")
+        compose.onNodeWithText("Fabric").assertIsNotEnabled()
+        tap(R.string.ui_unlock_game)
+        tapInDialog(R.string.ui_sign_in_microsoft)
+        signInOnMicrosoftsPage()
+        services.accounts.finishSignIn(SampleData.microsoft)
+        tap("Fabric") // The new installation is still open
+        compose.onNodeWithText(text(R.string.ui_loader_fabric_text)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `an account without the game doesn't unlock anything`() {
+        playDemoOffline()
+        start()
+        tap(R.string.ui_unlock_game)
+        tapInDialog(R.string.ui_sign_in_microsoft)
+        back()
+        compose.onNode(isDialog()).assertDoesNotExist()
+
+        tap(R.string.ui_unlock_game)
+        tapInDialog(R.string.ui_sign_in_microsoft)
+        signInOnMicrosoftsPage()
+        services.accounts.finishSignIn(SampleData.demo)
+        compose.onNodeWithText(text(R.string.ui_demo_title)).assertIsDisplayed()
+        tapInDialog(R.string.ui_ok)
+        compose.onNodeWithText(text(R.string.ui_demo_playing)).assertIsDisplayed()
+        assertThat(services.accounts.state.value.currentId).isEqualTo(SampleData.offline.id)
+    }
+
+    private fun playDemoOffline() {
+        services.accounts.state.value = AccountsState(true, listOf(SampleData.offline), SampleData.offline.id)
     }
 
     @Test
@@ -178,24 +232,6 @@ class PlayerTest(device: Device) : LauncherTest(device) {
         MissingWebView.missing = false
         tap(R.string.ui_try_again)
         compose.onNodeWithText(text(R.string.ui_no_webview)).assertDoesNotExist()
-    }
-
-    @Test
-    fun `doesn't ask again when the player goes back or has only the demo`() {
-        services.accounts.state.value = AccountsState(loaded = true)
-        start()
-        tap(R.string.ui_account_offline)
-        tapInDialog(R.string.ui_sign_in_microsoft)
-        back()
-        compose.onNode(isDialog()).assertDoesNotExist()
-
-        tap(ELY_BY)
-        tapInDialog(R.string.ui_sign_in_microsoft)
-        signInOnMicrosoftsPage()
-        services.accounts.finishSignIn(SampleData.demo)
-        compose.onNodeWithText(text(R.string.ui_demo_title)).assertIsDisplayed()
-        tapInDialog(R.string.ui_ok)
-        compose.onNode(isDialog()).assertDoesNotExist()
     }
 
     @Test

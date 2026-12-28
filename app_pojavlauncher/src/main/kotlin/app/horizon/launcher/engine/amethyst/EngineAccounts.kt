@@ -8,6 +8,7 @@ import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.AccountRepository
 import app.horizon.launcher.engine.AccountsState
 import app.horizon.launcher.engine.ElyByAnswer
+import app.horizon.launcher.engine.SignInPurpose
 import app.horizon.launcher.engine.SignInState
 import app.horizon.launcher.engine.UiText
 import app.horizon.launcher.engine.offlineNameProblem
@@ -43,6 +44,9 @@ internal class EngineAccounts(
     /** Runs one piece of work at a time, so that the account files are never written twice at once. */
     private val dispatcher: CoroutineDispatcher,
     private val elyBy: ElyByClient = ElyByClient(),
+    private val microsoft: (isRefresh: Boolean, code: String) -> MicrosoftBackgroundLogin = ::MicrosoftBackgroundLogin,
+    /** The next game uses another folder, so a download for the old one must not go on. */
+    private val onFolderChange: () -> Unit = {},
 ) : AccountRepository {
     private val _state = MutableStateFlow(AccountsState())
     override val state: StateFlow<AccountsState> = _state.asStateFlow()
@@ -69,7 +73,7 @@ internal class EngineAccounts(
 
     override fun addOffline(name: String) = onDisk {
         val names = PojavProfile.getAllProfilesList()
-        if (!Tools.hasOnlineProfile() || offlineNameProblem(name, names) != null) return@onDisk
+        if (offlineNameProblem(name, names) != null) return@onDisk
         MinecraftAccount().apply {
             username = name
             // The id that servers without accounts give to this name, so the player is the same one everywhere.
@@ -81,7 +85,6 @@ internal class EngineAccounts(
 
     override suspend fun signInElyBy(login: String, password: String, code: String): ElyByAnswer =
         withContext(Dispatchers.IO) {
-            if (!Tools.hasOnlineProfile()) return@withContext ElyByAnswer.Refused(UiText(R.string.ui_needs_account))
             try {
                 val clientToken = UUID.randomUUID().toString()
                 val session = elyBy.signIn(login, password, code, clientToken)
@@ -137,7 +140,7 @@ internal class EngineAccounts(
     }
 
     private fun renewElyBy(account: MinecraftAccount) {
-        if (!startSigningIn(renewing = true)) return
+        if (!startSigningIn(SignInPurpose.Renewal)) return
         scope.launch(Dispatchers.IO) {
             _signIn.value = try {
                 val session = elyBy.refresh(account.accessToken, account.clientToken)
@@ -152,7 +155,9 @@ internal class EngineAccounts(
                 if (renewed != null) fetchElyByExtras(renewed)
                 SignInState.Idle
             } catch (e: ElyByRefusedException) {
-                SignInState.Failed(UiText(R.string.ui_session_expired_elyby), e.message, renewing = true, AccountKind.ElyBy)
+                SignInState.Failed(
+                    UiText(R.string.ui_session_expired_elyby), e.message, SignInPurpose.Renewal, AccountKind.ElyBy,
+                )
             } catch (e: IOException) {
                 // The old session can still be good, and the next start tries again.
                 Log.w(TAG, "Failed to renew the Ely.by session", e)
@@ -168,15 +173,29 @@ internal class EngineAccounts(
         if (wasCurrent) setCurrent(id)
     }
 
-    override fun signIn(authorizationCode: String) = logIn(authorizationCode, renewedName = null)
+    override fun signIn(authorizationCode: String, purpose: SignInPurpose) = logIn(authorizationCode, purpose) { account ->
+        val before = PojavProfile.getCurrentProfileContent(context, null)
+        // An account of someone who doesn't own the game stays a demo, so there is no use in going on with it.
+        val staysWithOld = purpose == SignInPurpose.UnlockGame && before != null && !before.isDemo
+        if (!staysWithOld) setCurrent(account.id)
+        publish()
+        _signIn.value = SignInState.Done(account.toAccount(), purpose)
+    }
 
     override fun renewSessionIfNeeded() = onDisk { renewExpiredSession() }
 
     private fun renewExpiredSession() {
         val account = PojavProfile.getCurrentProfileContent(context, null) ?: return
         if (System.currentTimeMillis() <= account.expiresAt || !Tools.isOnline(context)) return
-        if (account.isMicrosoft) logIn(account.msaRefreshToken, renewedName = account.username)
+        if (account.isMicrosoft) renewMicrosoft(account)
         if (account.isElyBy) renewElyBy(account)
+    }
+
+    private fun renewMicrosoft(old: MinecraftAccount) = logIn(old.msaRefreshToken, SignInPurpose.Renewal) { account ->
+        // The player may have changed their name on minecraft.net.
+        if (old.username != account.username && !account.isDemo) replaceWith(account.id, old = old.username)
+        publish()
+        _signIn.value = SignInState.Idle
     }
 
     /** Renews the session when needed and waits for it, but never long enough to keep the player from playing. */
@@ -194,33 +213,21 @@ internal class EngineAccounts(
     }
 
     /** Returns false when the player is already being signed in. */
-    private fun startSigningIn(renewing: Boolean): Boolean {
+    private fun startSigningIn(purpose: SignInPurpose): Boolean {
         while (true) {
             val before = _signIn.value
             if (before is SignInState.Working) return false
-            if (_signIn.compareAndSet(before, SignInState.Working(0, renewing))) return true
+            if (_signIn.compareAndSet(before, SignInState.Working(0, purpose))) return true
         }
     }
 
-    private fun logIn(code: String, renewedName: String?) {
-        val renewing = renewedName != null
-        if (!startSigningIn(renewing)) return
-        MicrosoftBackgroundLogin(renewing, code).performLogin(
-            { step -> _signIn.value = SignInState.Working(step, renewing) },
-            { account -> onLoggedIn(account, renewedName) },
-            { error -> _signIn.value = error.toFailure(renewing) },
+    private fun logIn(code: String, purpose: SignInPurpose, onDone: (MinecraftAccount) -> Unit) {
+        if (!startSigningIn(purpose)) return
+        microsoft(purpose == SignInPurpose.Renewal, code).performLogin(
+            { step -> _signIn.value = SignInState.Working(step, purpose) },
+            { account -> onDisk { onDone(account) } },
+            { error -> _signIn.value = error.toFailure(purpose) },
         )
-    }
-
-    private fun onLoggedIn(account: MinecraftAccount, renewedName: String?) = onDisk {
-        if (renewedName == null) {
-            setCurrent(account.id)
-        } else if (renewedName != account.username && !account.isDemo) {
-            // The player changed their name on minecraft.net.
-            replaceWith(account.id, old = renewedName)
-        }
-        publish()
-        _signIn.value = if (renewedName == null) SignInState.Done(account.toAccount()) else SignInState.Idle
     }
 
     private fun publish() {
@@ -230,13 +237,17 @@ internal class EngineAccounts(
             current = accounts.minBy { it.kind }.id
             setCurrent(current)
         }
+        useFolderOfCurrent()
         _state.value = AccountsState(loaded = true, accounts, current.ifEmpty { null }, ownsGame = Tools.hasOnlineProfile())
     }
 
-    private fun setCurrent(id: String?) {
-        PojavProfile.setCurrentProfile(context, id)
-        // Demo accounts keep their game files in a folder of their own.
+    private fun setCurrent(id: String?) = PojavProfile.setCurrentProfile(context, id)
+
+    /** The demo keeps its files in a folder of its own. */
+    private fun useFolderOfCurrent() {
+        val before = Tools.DIR_GAME_NEW
         Tools.switchDemo(Tools.isDemoProfile(context))
+        if (Tools.DIR_GAME_NEW != before) onFolderChange()
     }
 
     private fun deleteFiles(id: String) {
@@ -256,11 +267,11 @@ internal class EngineAccounts(
         id = id,
     )
 
-    private fun Throwable.toFailure(renewing: Boolean): SignInState.Failed = when (this) {
+    private fun Throwable.toFailure(purpose: SignInPurpose): SignInState.Failed = when (this) {
         is PresentedException ->
-            SignInState.Failed(UiText.Resource(localizationStringId, extraArgs.toList()), cause?.message, renewing)
-        is IOException -> SignInState.Failed(UiText(R.string.ui_sign_in_no_connection), toString(), renewing)
-        else -> SignInState.Failed(UiText(R.string.ui_sign_in_failed), toString(), renewing)
+            SignInState.Failed(UiText.Resource(localizationStringId, extraArgs.toList()), cause?.message, purpose)
+        is IOException -> SignInState.Failed(UiText(R.string.ui_sign_in_no_connection), toString(), purpose)
+        else -> SignInState.Failed(UiText(R.string.ui_sign_in_failed), toString(), purpose)
     }
 
     private fun onDisk(work: suspend () -> Unit) {

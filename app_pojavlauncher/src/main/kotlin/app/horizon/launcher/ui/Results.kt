@@ -15,6 +15,7 @@ import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.InstallProblem
 import app.horizon.launcher.engine.InstallState
 import app.horizon.launcher.engine.LaunchState
+import app.horizon.launcher.engine.SignInPurpose
 import app.horizon.launcher.engine.SignInState
 import app.horizon.launcher.engine.asString
 import app.horizon.launcher.ui.components.MessageDialog
@@ -49,8 +50,9 @@ private fun LaunchResult(home: HomeState, actions: LauncherActions) {
     LaunchProblemDialog(
         problem = stopped.problem,
         onDismiss = game::dismissProblem,
-        onSignIn = { actions.navigation.switchTo(TopLevel.Accounts) },
+        onAddAccount = { actions.navigation.switchTo(TopLevel.Accounts) },
         onNewInstallation = actions::newInstallation,
+        onUnlockGame = actions::unlockGame,
         onRetry = {
             // Without the list there is nothing to retry, so get that one first.
             if (home.catalog.versions.isEmpty()) actions.services.versions.refresh()
@@ -82,13 +84,16 @@ private fun SignInResult(actions: LauncherActions, messages: SnackbarHostState) 
                 dismissLabel = null,
             )
         } else {
-            val text = stringResource(R.string.ui_signed_in, result.account.name)
+            val text = when (result.purpose) {
+                SignInPurpose.UnlockGame -> stringResource(R.string.ui_unlocked)
+                else -> stringResource(R.string.ui_signed_in, result.account.name)
+            }
             LaunchedEffect(result) {
                 messages.showSnackbar(text)
                 accounts.acknowledgeSignIn()
             }
         }
-        is SignInState.Failed -> if (result.renewing) {
+        is SignInState.Failed -> if (result.purpose == SignInPurpose.Renewal) {
             val text = result.message.asString()
             val signIn = stringResource(R.string.ui_sign_in)
             LaunchedEffect(result) {
@@ -104,7 +109,7 @@ private fun SignInResult(actions: LauncherActions, messages: SnackbarHostState) 
                 confirmLabel = stringResource(R.string.ui_try_again),
                 onConfirm = {
                     accounts.acknowledgeSignIn()
-                    actions.signIn()
+                    actions.signIn(result.purpose)
                 },
                 onDismiss = accounts::acknowledgeSignIn,
             )
@@ -133,7 +138,7 @@ private fun InstallResult(home: HomeState, actions: LauncherActions, messages: S
             title = stringResource(R.string.ui_install_failed_title),
             text = stringResource(
                 when (result.problem) {
-                    InstallProblem.AccountRequired -> R.string.ui_loader_needs_account
+                    InstallProblem.AccountRequired -> R.string.ui_mods_need_game
                     InstallProblem.Busy -> R.string.ui_problem_busy_text
                     InstallProblem.NotAvailable -> R.string.ui_install_failed_not_available
                     InstallProblem.Network -> R.string.ui_install_failed_network

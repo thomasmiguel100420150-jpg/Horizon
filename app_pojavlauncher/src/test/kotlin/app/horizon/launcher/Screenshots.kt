@@ -69,7 +69,7 @@ class Screenshots(private val device: Device) : LauncherTest(device) {
 
     @Test
     fun homeProblem() {
-        services.game.state.value = LaunchState.Stopped("latest", LaunchProblem.NotInstalled("1.21.4", offline = true))
+        services.game.state.value = LaunchState.Stopped("latest", LaunchProblem.NotInstalled("1.21.4"))
         shoot("home-problem")
     }
 
@@ -103,9 +103,44 @@ class Screenshots(private val device: Device) : LauncherTest(device) {
     }
 
     @Test
-    fun confirmGame() {
+    fun offlineAccount() {
         services.accounts.state.value = AccountsState(loaded = true)
-        shoot("confirm-game") { tap(R.string.ui_account_offline) }
+        shoot("offline-account") { tap(R.string.ui_account_offline) }
+    }
+
+    @Test
+    fun homeDemo() {
+        playDemoOffline()
+        shoot("home-demo")
+    }
+
+    @Test
+    fun accountsDemo() {
+        playDemoOffline()
+        shoot("accounts-demo", dark = true) { tap(R.string.ui_nav_accounts) }
+    }
+
+    @Test
+    fun unlockGame() {
+        playDemoOffline()
+        shoot("unlock-game") {
+            tap(R.string.ui_nav_accounts)
+            tap(R.string.ui_unlock_game)
+        }
+    }
+
+    @Test
+    fun newInstallationDemo() {
+        playDemoOffline()
+        shoot("new-installation-demo") {
+            openNewInstallation()
+            scrollTo("1.21.1")
+            tap("1.21.1")
+        }
+    }
+
+    private fun playDemoOffline() {
+        services.accounts.state.value = AccountsState(true, listOf(SampleData.offline), SampleData.offline.id)
     }
 
     @Test

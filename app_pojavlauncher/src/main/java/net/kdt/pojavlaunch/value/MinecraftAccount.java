@@ -58,8 +58,18 @@ public class MinecraftAccount {
         return accessToken.equals("0") && !isDemo();
     }
 
+    /** Whether this is a Microsoft account that doesn't have the game. */
     public boolean isDemo(){
         return !isElyBy && username.startsWith("Demo.");
+    }
+
+    /**
+     * Whether this account plays the demo. Besides Microsoft accounts without the game, these are the offline
+     * and Ely.by accounts, until the player has shown once that they own the game.
+     * See {@link Tools#hasOnlineProfile()}.
+     */
+    public boolean playsDemo(){
+        return isDemo() || (!isMicrosoft && !Tools.hasOnlineProfile());
     }
     
     public void updateSkinFace() {

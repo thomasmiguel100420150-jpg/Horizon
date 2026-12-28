@@ -28,6 +28,7 @@ import app.horizon.launcher.engine.RuntimeRepository
 import app.horizon.launcher.engine.RuntimesState
 import app.horizon.launcher.engine.SettingsSnapshot
 import app.horizon.launcher.engine.SettingsStore
+import app.horizon.launcher.engine.SignInPurpose
 import app.horizon.launcher.engine.SignInState
 import app.horizon.launcher.engine.SwitchSetting
 import app.horizon.launcher.engine.TaskMonitor
@@ -101,20 +102,25 @@ class FakeAccounts : AccountRepository {
         return answer
     }
 
-    override fun signIn(authorizationCode: String) {
+    override fun signIn(authorizationCode: String, purpose: SignInPurpose) {
         codes += authorizationCode
-        signIn.value = SignInState.Working(1, renewing = false)
+        signIn.value = SignInState.Working(1, purpose)
     }
 
     /** Ends a sign-in that [signIn] started. */
     fun finishSignIn(account: Account) {
-        add(account)
-        signIn.value = SignInState.Done(account)
+        val purpose = (signIn.value as SignInState.Working).purpose
+        add(account, select = purpose == SignInPurpose.AddAccount)
+        signIn.value = SignInState.Done(account, purpose)
     }
 
-    private fun add(account: Account) = state.update { before ->
-        val accounts = before.accounts.filterNot { it.id == account.id } + account
-        AccountsState(true, accounts, account.id, before.ownsGame || account.kind == AccountKind.Microsoft)
+    private fun add(account: Account, select: Boolean = true) = state.update { before ->
+        AccountsState(
+            loaded = true,
+            accounts = before.accounts.filterNot { it.id == account.id } + account,
+            currentId = if (select) account.id else before.currentId,
+            ownsGame = before.ownsGame || account.kind == AccountKind.Microsoft,
+        )
     }
 
     override fun renewSessionIfNeeded() {}

@@ -103,20 +103,21 @@ class ElyByViewModel(private val accounts: AccountRepository) : ViewModel() {
 
 /** Asks for the name and the password, and for a code when the account is protected with one. */
 @Composable
-internal fun ElyBySignIn(model: ElyByViewModel, onRegister: () -> Unit, onDone: () -> Unit) {
+internal fun ElyBySignIn(model: ElyByViewModel, ownsGame: Boolean, onRegister: () -> Unit, onDone: () -> Unit) {
     val state by model.state.collectAsStateWithLifecycle()
     val close = {
         model.forget()
         onDone()
     }
     LaunchedEffect(state.signedIn) { if (state.signedIn) close() }
-    ElyByDialog(state, model.login, model.password, model.code, model::submit, onRegister, close)
+    ElyByDialog(state, ownsGame, model.login, model.password, model.code, model::submit, onRegister, close)
 }
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun ElyByDialog(
     state: ElyByState,
+    ownsGame: Boolean,
     login: TextFieldState,
     password: TextFieldState,
     code: TextFieldState,
@@ -150,7 +151,7 @@ internal fun ElyByDialog(
                         onKeyboardAction = { onSubmit() },
                     )
                 } else {
-                    Text(stringResource(R.string.ui_elyby_text))
+                    Text(stringResource(if (ownsGame) R.string.ui_elyby_text else R.string.ui_elyby_text_demo))
                     OutlinedTextField(
                         state = login,
                         modifier = field

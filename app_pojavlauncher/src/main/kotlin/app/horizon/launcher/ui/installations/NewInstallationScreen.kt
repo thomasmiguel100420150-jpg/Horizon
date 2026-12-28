@@ -58,7 +58,7 @@ fun NewInstallationScreen(
     state: NewInstallationState,
     name: TextFieldState,
     loaders: List<ModLoader>,
-    /** False when no account owns the game. Mod loaders need one that does. */
+    /** Mod loaders need the full game. */
     canUseLoaders: Boolean,
     install: InstallState,
     installTask: EngineTask?,
@@ -67,6 +67,7 @@ fun NewInstallationScreen(
     onLoader: (ModLoader) -> Unit = {},
     onLoaderVersion: (LoaderVersion) -> Unit = {},
     onRetry: () -> Unit = {},
+    onUnlockGame: () -> Unit = {},
     onOwnFolder: (Boolean) -> Unit = {},
     onCreate: () -> Unit = {},
 ) {
@@ -81,7 +82,9 @@ fun NewInstallationScreen(
                 )
                 NameField(name, placeholder = versionTitle(versionId))
                 if (loaders.isNotEmpty()) {
-                    LoaderPicker(state, loaders, canUseLoaders, enabled = !installing, onLoader, onLoaderVersion, onRetry)
+                    LoaderPicker(
+                        state, loaders, canUseLoaders, enabled = !installing, onLoader, onLoaderVersion, onRetry, onUnlockGame,
+                    )
                 }
                 Group {
                     item { shapes ->
@@ -102,6 +105,7 @@ fun NewInstallationScreen(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun LoaderPicker(
     state: NewInstallationState,
@@ -111,6 +115,7 @@ private fun LoaderPicker(
     onLoader: (ModLoader) -> Unit,
     onLoaderVersion: (LoaderVersion) -> Unit,
     onRetry: () -> Unit,
+    onUnlockGame: () -> Unit,
 ) {
     Column {
         GroupTitle(stringResource(R.string.ui_mod_loader))
@@ -128,11 +133,16 @@ private fun LoaderPicker(
             }
         }
         Text(
-            stringResource(if (canUseLoaders) state.loader.description() else R.string.ui_loader_needs_account),
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+            stringResource(if (canUseLoaders) state.loader.description() else R.string.ui_mods_need_game),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = if (canUseLoaders) 16.dp else 0.dp),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        if (!canUseLoaders) {
+            TextButton(onClick = onUnlockGame, shapes = ButtonDefaults.shapes(), modifier = Modifier.padding(start = 4.dp)) {
+                Text(stringResource(R.string.ui_unlock_game))
+            }
+        }
         if (state.loader != ModLoader.Vanilla) {
             Group { item { shapes -> LoaderVersionRow(state, enabled, shapes, onLoaderVersion, onRetry) } }
         }

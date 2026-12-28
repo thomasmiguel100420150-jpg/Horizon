@@ -10,6 +10,7 @@ import app.horizon.launcher.engine.Account
 import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.AccountsState
 import app.horizon.launcher.engine.ElyByAnswer
+import app.horizon.launcher.engine.SignInPurpose
 import app.horizon.launcher.engine.SignInState
 import app.horizon.launcher.engine.UiText
 import com.google.common.truth.Truth.assertThat
@@ -28,6 +29,10 @@ import net.kdt.pojavlaunch.R
 import net.kdt.pojavlaunch.Tools
 import net.kdt.pojavlaunch.authenticator.elyby.ElyByGame
 import net.kdt.pojavlaunch.authenticator.elyby.FakeElyBy
+import net.kdt.pojavlaunch.authenticator.listener.DoneListener
+import net.kdt.pojavlaunch.authenticator.listener.ErrorListener
+import net.kdt.pojavlaunch.authenticator.listener.ProgressListener
+import net.kdt.pojavlaunch.authenticator.microsoft.MicrosoftBackgroundLogin
 import net.kdt.pojavlaunch.prefs.LauncherPreferences
 import net.kdt.pojavlaunch.value.MinecraftAccount
 import org.junit.After
@@ -55,8 +60,25 @@ class EngineAccountsTest {
     private val context: Context = RuntimeEnvironment.getApplication()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+    /** How often a download had to stop because the game moved to another folder. */
+    @Volatile
+    private var folderChanges = 0
+
+    /** Who Microsoft says the player is. */
+    private lateinit var microsoftAccount: MinecraftAccount
+
+    private inner class FakeMicrosoft(isRefresh: Boolean, code: String) : MicrosoftBackgroundLogin(isRefresh, code) {
+        override fun performLogin(progress: ProgressListener?, done: DoneListener?, error: ErrorListener?) {
+            microsoftAccount.save()
+            done?.onLoginDone(microsoftAccount)
+        }
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    private val accounts by lazy { EngineAccounts(context, scope, Dispatchers.IO.limitedParallelism(1), elyBy.client()) }
+    private val accounts by lazy {
+        val files = Dispatchers.IO.limitedParallelism(1)
+        EngineAccounts(context, scope, files, elyBy.client(), ::FakeMicrosoft) { folderChanges++ }
+    }
 
     @Before
     fun setUp() {
@@ -65,18 +87,19 @@ class EngineAccountsTest {
         Tools.DIR_CACHE = folder.newFolder("cache")
         Tools.DIR_GAME_HOME = folder.newFolder("games").path
         Tools.DIR_ACCOUNT_NEW = folder.newFolder("accounts").path
+        Tools.switchDemo(false)
         LauncherPreferences.DEFAULT_PREF = PreferenceManager.getDefaultSharedPreferences(context)
     }
 
     @After
     fun tearDown() = scope.cancel()
 
-    private fun saveMicrosoftAccount(name: String = "RiverStone") = MinecraftAccount().apply {
+    private fun microsoftAccount(name: String = "RiverStone") = MinecraftAccount().apply {
         username = name
         accessToken = "microsoft-token"
         isMicrosoft = true
         expiresAt = Long.MAX_VALUE
-    }.save()
+    }
 
     private fun saved(id: String) = checkNotNull(MinecraftAccount.load(id)) { "$id isn't on disk" }
 
@@ -90,19 +113,79 @@ class EngineAccountsTest {
     private fun reason(answer: ElyByAnswer) = ((answer as ElyByAnswer.Refused).reason as UiText.Resource).id
 
     private fun startWithTheGame() {
-        saveMicrosoftAccount()
+        microsoftAccount().save()
         accounts.refresh()
         waitFor { it.ownsGame }
     }
 
     @Test
-    fun `without the game there are no other accounts`() {
+    fun `without the game the other accounts play the demo`() {
         accounts.addOffline("Birch_7")
+        var state = waitFor { it.accounts.isNotEmpty() }
+        assertThat(state.ownsGame).isFalse()
+        assertThat(state.playsDemo).isTrue()
+        assertThat(saved("Birch_7").playsDemo()).isTrue()
+        assertThat(Tools.DIR_GAME_NEW).isEqualTo("${Tools.DIR_DATA}/demo/.minecraft")
+        assertThat(Tools.canDownloadGame(context)).isTrue()
+
+        assertThat(signIn()).isEqualTo(ElyByAnswer.SignedIn)
+        state = waitFor { it.accounts.size == 2 }
+        assertThat(state.current?.kind).isEqualTo(AccountKind.ElyBy)
+        assertThat(state.playsDemo).isTrue()
+        assertThat(saved("RiverStone@ely.by").playsDemo()).isTrue()
+        assertThat(folderChanges).isEqualTo(1)
+    }
+
+    @Test
+    fun `the full game has its own folder, and a download for the demo stops`() {
+        accounts.addOffline("Birch_7")
+        waitFor { it.playsDemo }
+        assertThat(folderChanges).isEqualTo(1)
+
+        // Without the game nothing changes, not even the account.
+        val stranger = microsoftAccount("Demo.Player")
+        assertThat(signInWithMicrosoft(stranger, SignInPurpose.UnlockGame).account.kind).isEqualTo(AccountKind.Demo)
+        assertThat(accounts.state.value.currentId).isEqualTo("Birch_7")
+        assertThat(accounts.state.value.playsDemo).isTrue()
+
+        val owner = microsoftAccount()
+        assertThat(signInWithMicrosoft(owner, SignInPurpose.UnlockGame).account.kind).isEqualTo(AccountKind.Microsoft)
+        val state = accounts.state.value
+        assertThat(state.current).isEqualTo(Account("Birch_7", AccountKind.Offline))
+        assertThat(state.playsDemo).isFalse()
+        assertThat(saved("Birch_7").playsDemo()).isFalse()
+        assertThat(Tools.DIR_GAME_NEW).isEqualTo("${Tools.DIR_GAME_HOME}/.minecraft")
+        assertThat(folderChanges).isEqualTo(2)
+    }
+
+    @Test
+    fun `goes on with the Microsoft account that has the game instead of the one without it`() {
+        signInWithMicrosoft(microsoftAccount("Demo.Player"), SignInPurpose.AddAccount)
+        assertThat(accounts.state.value.current?.kind).isEqualTo(AccountKind.Demo)
+        assertThat(accounts.state.value.playsDemo).isTrue()
+
+        signInWithMicrosoft(microsoftAccount(), SignInPurpose.UnlockGame)
+        assertThat(accounts.state.value.current?.name).isEqualTo("RiverStone")
+        assertThat(accounts.state.value.playsDemo).isFalse()
+    }
+
+    @Test
+    fun `follows a new name at Microsoft`() {
+        microsoftAccount().apply { expiresAt = 0 }.save()
         accounts.refresh()
-        assertThat(waitFor { true }).isEqualTo(AccountsState(loaded = true, ownsGame = false))
-        assertThat(reason(signIn())).isEqualTo(R.string.ui_needs_account)
-        assertThat(elyBy.requests).isEmpty()
-        assertThat(Tools.canDownloadGame(context)).isFalse()
+        waitFor { it.ownsGame }
+        microsoftAccount = microsoftAccount("MountainStone")
+        accounts.renewSessionIfNeeded()
+        val state = waitFor { it.current?.name == "MountainStone" }
+        assertThat(state.accounts.map { it.id }).containsExactly("MountainStone")
+    }
+
+    private fun signInWithMicrosoft(account: MinecraftAccount, purpose: SignInPurpose): SignInState.Done {
+        microsoftAccount = account
+        accounts.signIn("code", purpose)
+        val done = runBlocking { withTimeout(10_000) { accounts.signIn.first { it is SignInState.Done } } }
+        accounts.acknowledgeSignIn()
+        return done as SignInState.Done
     }
 
     @Test
@@ -229,7 +312,7 @@ class EngineAccountsTest {
         runBlocking { accounts.ensureFreshSession() }
         val failure = accounts.signIn.value as SignInState.Failed
         assertThat(failure.kind).isEqualTo(AccountKind.ElyBy)
-        assertThat(failure.renewing).isTrue()
+        assertThat(failure.purpose).isEqualTo(SignInPurpose.Renewal)
         assertThat(saved("RiverStone@ely.by").accessToken).isEqualTo(oldToken)
     }
 }
