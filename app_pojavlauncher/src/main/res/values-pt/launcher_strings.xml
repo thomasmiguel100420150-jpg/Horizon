@@ -148,6 +148,9 @@
     <string name="ui_signed_in">Você entrou como %1$s</string>
     <string name="ui_sign_in_no_connection">Sem conexão</string>
     <string name="ui_sign_in_page_failed">Não foi possível abrir a página de login da Microsoft. Verifique sua conexão e tente de novo.</string>
+    <string name="ui_no_webview">Não dá para mostrar a página</string>
+    <string name="ui_no_webview_text">Ela precisa do Android System WebView, que está ausente, desativado ou sendo atualizado. Ative ou atualize o app na Play Store e tente de novo.</string>
+    <string name="ui_open_play_store">Abrir a Play Store</string>
     <string name="ui_sign_in_failed">Algo deu errado ao entrar.</string>
     <string name="ui_sign_in_failed_title">Não foi possível entrar</string>
     <string name="ui_session_expired">Entre de novo na sua conta da Microsoft para jogar em servidores.</string>

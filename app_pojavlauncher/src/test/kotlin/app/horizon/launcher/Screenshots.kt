@@ -17,6 +17,7 @@ import com.github.takahirom.roborazzi.captureScreenRoboImage
 import net.kdt.pojavlaunch.R
 import org.junit.Test
 import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /** Draws every screen on several screen sizes. The pictures are in build/outputs/screenshots. */
 class Screenshots(private val device: Device) : LauncherTest(device) {
@@ -105,6 +106,14 @@ class Screenshots(private val device: Device) : LauncherTest(device) {
     fun confirmGame() {
         services.accounts.state.value = AccountsState(loaded = true)
         shoot("confirm-game") { tap(R.string.ui_account_offline) }
+    }
+
+    @Test
+    @Config(shadows = [MissingWebView::class])
+    fun noWebView() {
+        MissingWebView.missing = true
+        services.accounts.state.value = AccountsState(loaded = true)
+        shoot("no-webview") { tap(R.string.ui_sign_in_microsoft) }
     }
 
     @Test

@@ -148,6 +148,9 @@
     <string name="ui_signed_in">Angemeldet als %1$s</string>
     <string name="ui_sign_in_no_connection">Keine Verbindung</string>
     <string name="ui_sign_in_page_failed">Die Anmeldeseite von Microsoft ist nicht erreichbar. Prüfe deine Verbindung und versuche es noch einmal.</string>
+    <string name="ui_no_webview">Die Seite kann nicht angezeigt werden</string>
+    <string name="ui_no_webview_text">Sie braucht Android System WebView. Es fehlt, ist ausgeschaltet oder wird gerade aktualisiert. Aktiviere oder aktualisiere es im Play Store und versuche es noch einmal.</string>
+    <string name="ui_open_play_store">Play Store öffnen</string>
     <string name="ui_sign_in_failed">Beim Anmelden ist etwas schiefgegangen.</string>
     <string name="ui_sign_in_failed_title">Du bist nicht angemeldet</string>
     <string name="ui_session_expired">Melde dich neu mit deinem Microsoft-Konto an, um auf Servern zu spielen.</string>

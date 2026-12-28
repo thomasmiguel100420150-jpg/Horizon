@@ -148,6 +148,9 @@
     <string name="ui_signed_in">Has iniciado sesión como %1$s</string>
     <string name="ui_sign_in_no_connection">Sin conexión</string>
     <string name="ui_sign_in_page_failed">No se puede abrir la página de inicio de sesión de Microsoft. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <string name="ui_no_webview">No se puede mostrar la página</string>
+    <string name="ui_no_webview_text">Necesita Android System WebView, que falta, está desactivado o se está actualizando. Actívalo o actualízalo en Play Store e inténtalo de nuevo.</string>
+    <string name="ui_open_play_store">Abrir Play Store</string>
     <string name="ui_sign_in_failed">Algo ha fallado al iniciar sesión.</string>
     <string name="ui_sign_in_failed_title">No has iniciado sesión</string>
     <string name="ui_session_expired">Vuelve a iniciar sesión con tu cuenta de Microsoft para entrar en servidores.</string>

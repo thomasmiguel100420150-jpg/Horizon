@@ -167,6 +167,9 @@
     <string name="ui_signed_in">Signed in as %1$s</string>
     <string name="ui_sign_in_no_connection">No connection</string>
     <string name="ui_sign_in_page_failed">Microsoft’s sign-in page can’t be reached. Check your connection and try again.</string>
+    <string name="ui_no_webview">The page can’t be shown</string>
+    <string name="ui_no_webview_text">It needs Android System WebView, which is missing, turned off or being updated. Turn it on or update it in the Play Store, then try again.</string>
+    <string name="ui_open_play_store">Open Play Store</string>
     <string name="ui_sign_in_failed">Something went wrong while signing in.</string>
     <string name="ui_sign_in_failed_title">You’re not signed in</string>
     <string name="ui_session_expired">Your Microsoft account needs a new sign-in before you can join servers.</string>

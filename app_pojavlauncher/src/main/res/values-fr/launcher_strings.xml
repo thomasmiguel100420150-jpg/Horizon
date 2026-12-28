@@ -148,6 +148,9 @@
     <string name="ui_signed_in">Connexion réussie en tant que %1$s</string>
     <string name="ui_sign_in_no_connection">Pas de connexion</string>
     <string name="ui_sign_in_page_failed">La page de connexion de Microsoft est injoignable. Vérifiez votre connexion et réessayez.</string>
+    <string name="ui_no_webview">Impossible d’afficher la page</string>
+    <string name="ui_no_webview_text">Elle a besoin d’Android System WebView, qui est absent, désactivé ou en cours de mise à jour. Activez-le ou mettez-le à jour dans le Play Store, puis réessayez.</string>
+    <string name="ui_open_play_store">Ouvrir le Play Store</string>
     <string name="ui_sign_in_failed">Un problème est survenu pendant la connexion.</string>
     <string name="ui_sign_in_failed_title">La connexion a échoué</string>
     <string name="ui_session_expired">Reconnectez-vous à votre compte Microsoft pour rejoindre des serveurs.</string>

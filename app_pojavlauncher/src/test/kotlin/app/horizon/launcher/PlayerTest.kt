@@ -53,6 +53,7 @@ import org.junit.Test
 import org.robolectric.ParameterizedRobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
 
 /** What players do with the launcher, from the first tap to the last. */
 class PlayerTest(device: Device) : LauncherTest(device) {
@@ -161,6 +162,22 @@ class PlayerTest(device: Device) : LauncherTest(device) {
         tapButton(R.string.ui_play)
         assertThat(services.accounts.state.value.current?.name).isEqualTo("Cedar_8")
         assertThat(services.game.launched).containsExactly(SampleData.latest.id)
+    }
+
+    @Test
+    @Config(shadows = [MissingWebView::class])
+    fun `explains why Microsoft's page can't be shown`() {
+        MissingWebView.missing = true
+        services.accounts.state.value = AccountsState(loaded = true)
+        start()
+        tap(R.string.ui_sign_in_microsoft)
+        compose.onNodeWithText(text(R.string.ui_no_webview)).assertIsDisplayed()
+        tap(R.string.ui_open_play_store)
+        assertThat(screens.opened.single()).contains("com.google.android.webview")
+
+        MissingWebView.missing = false
+        tap(R.string.ui_try_again)
+        compose.onNodeWithText(text(R.string.ui_no_webview)).assertDoesNotExist()
     }
 
     @Test

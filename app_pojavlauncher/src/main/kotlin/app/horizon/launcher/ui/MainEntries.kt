@@ -199,6 +199,7 @@ internal fun EntryProviderScope<NavKey>.accountEntries(actions: LauncherActions,
                 accounts.signIn(code)
                 actions.navigation.goBack()
             },
+            onOpenWebsite = actions.screens::openWebsite,
         )
     }
 }

@@ -1,14 +1,19 @@
 package app.horizon.launcher.ui.accounts
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.graphics.Bitmap
 import android.os.Bundle
+import android.util.Log
+import android.view.View
 import android.webkit.CookieManager
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -23,6 +28,7 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,10 +55,11 @@ fun MicrosoftSignInScreen(
     modifier: Modifier = Modifier,
     onClose: () -> Unit = {},
     onCode: (authorizationCode: String) -> Unit = {},
+    onOpenWebsite: (url: String) -> Unit = {},
 ) {
     var webView by remember { mutableStateOf<WebView?>(null) }
     var loading by remember { mutableStateOf(true) }
-    var failed by rememberSaveable { mutableStateOf(false) }
+    var problem by rememberSaveable { mutableStateOf<SignInPageProblem?>(null) }
     var canGoBack by remember { mutableStateOf(false) }
     val savedPages = rememberSaveable { Bundle() }
 
@@ -60,7 +67,7 @@ fun MicrosoftSignInScreen(
         savedPages.clear()
         webView?.saveState(savedPages)
     }
-    BackHandler(enabled = canGoBack && !failed) { webView?.goBack() }
+    BackHandler(enabled = canGoBack && problem == null) { webView?.goBack() }
 
     Scaffold(
         modifier = modifier,
@@ -76,24 +83,28 @@ fun MicrosoftSignInScreen(
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             Column {
-                if (loading && !failed) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
-                SignInPage(
-                    savedPages = savedPages,
-                    onCreated = { webView = it },
-                    onLoading = { isLoading ->
-                        loading = isLoading
-                        canGoBack = webView?.canGoBack() == true
-                    },
-                    onFailed = { failed = true },
-                    onResult = { code -> if (code != null) onCode(code) else onClose() },
-                )
+                if (loading && problem == null) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+                if (problem != SignInPageProblem.NoWebView) {
+                    SignInPage(
+                        savedPages = savedPages,
+                        onCreated = { webView = it },
+                        onLoading = { isLoading ->
+                            loading = isLoading
+                            canGoBack = webView?.canGoBack() == true
+                        },
+                        onProblem = { problem = it },
+                        onResult = { code -> if (code != null) onCode(code) else onClose() },
+                    )
+                }
             }
-            if (failed) {
-                NoConnection(
+            problem?.let {
+                SignInPageProblemMessage(
+                    problem = it,
                     onRetry = {
-                        failed = false
+                        problem = null
                         webView?.startSignIn()
                     },
+                    onOpenWebsite = onOpenWebsite,
                     modifier = Modifier.align(Alignment.Center),
                 )
             }
@@ -101,16 +112,31 @@ fun MicrosoftSignInScreen(
     }
 }
 
+internal enum class SignInPageProblem(@DrawableRes val icon: Int, @StringRes val title: Int, @StringRes val text: Int) {
+    NoConnection(R.drawable.sym_cloud_off, R.string.ui_sign_in_no_connection, R.string.ui_sign_in_page_failed),
+
+    /** The part of Android that shows web pages is missing, turned off or being updated. */
+    NoWebView(R.drawable.sym_web_asset_off, R.string.ui_no_webview, R.string.ui_no_webview_text),
+}
+
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun NoConnection(onRetry: () -> Unit, modifier: Modifier) {
+internal fun SignInPageProblemMessage(
+    problem: SignInPageProblem,
+    onRetry: () -> Unit,
+    onOpenWebsite: (url: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Surface(modifier.fillMaxSize()) {
-        EmptyState(
-            icon = R.drawable.sym_cloud_off,
-            title = stringResource(R.string.ui_sign_in_no_connection),
-            text = stringResource(R.string.ui_sign_in_page_failed),
-        ) {
-            Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.ui_try_again)) }
+        EmptyState(problem.icon, stringResource(problem.title), stringResource(problem.text)) {
+            if (problem == SignInPageProblem.NoWebView) {
+                Button(onClick = { onOpenWebsite(WEBVIEW_IN_PLAY_STORE) }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(R.string.ui_open_play_store))
+                }
+                TextButton(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.ui_try_again)) }
+            } else {
+                Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.ui_try_again)) }
+            }
         }
     }
 }
@@ -121,28 +147,36 @@ private fun SignInPage(
     savedPages: Bundle,
     onCreated: (WebView) -> Unit,
     onLoading: (Boolean) -> Unit,
-    onFailed: () -> Unit,
+    onProblem: (SignInPageProblem) -> Unit,
     onResult: (code: String?) -> Unit,
 ) {
     val currentOnLoading by rememberUpdatedState(onLoading)
-    val currentOnFailed by rememberUpdatedState(onFailed)
+    val currentOnProblem by rememberUpdatedState(onProblem)
     val currentOnResult by rememberUpdatedState(onResult)
     AndroidView(
         factory = { context ->
-            WebView(context).apply {
+            newWebView(context)?.apply {
                 settings.javaScriptEnabled = true
                 webViewClient = SignInClient(
                     onLoading = { currentOnLoading(it) },
-                    onFailed = { currentOnFailed() },
+                    onFailed = { currentOnProblem(SignInPageProblem.NoConnection) },
                     onResult = { currentOnResult(it) },
                 )
                 onCreated(this)
                 if (savedPages.isEmpty || restoreState(savedPages) == null) startSignIn()
-            }
+            } ?: View(context).also { onProblem(SignInPageProblem.NoWebView) }
         },
         modifier = Modifier.fillMaxSize(),
-        onRelease = { it.destroy() },
+        onRelease = { (it as? WebView)?.destroy() },
     )
+}
+
+/** Null if there is no working WebView. Which error that causes depends on the Android version. */
+private fun newWebView(context: Context): WebView? = try {
+    WebView(context)
+} catch (e: RuntimeException) {
+    Log.w("MicrosoftSignIn", "No WebView", e)
+    null
 }
 
 private class SignInClient(
@@ -185,6 +219,8 @@ private fun WebView.startSignIn() {
         loadUrl(SIGN_IN_URL)
     }
 }
+
+private const val WEBVIEW_IN_PLAY_STORE = "https://play.google.com/store/apps/details?id=com.google.android.webview"
 
 /** The official launcher's id. Microsoft sends the code to an address with it. */
 private const val CLIENT_ID = "00000000402b5328"
