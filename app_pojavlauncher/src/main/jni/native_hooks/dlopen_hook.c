@@ -138,6 +138,8 @@ void *custom_dlsym(void *handle, const char *symbol) {
             return get_jni_onload_wrapper(redirect);
         }
     }
+    // Not for SDL2: its functions have the same names and other parameters
+    if (redirect == &libRedirectInfo[0]) result = sdl_window_function(symbol, result);
     BYTEHOOK_POP_STACK();
     return result;
 }

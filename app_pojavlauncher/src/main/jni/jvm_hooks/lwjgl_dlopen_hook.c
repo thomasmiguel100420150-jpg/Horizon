@@ -46,6 +46,17 @@ static jlong ndlopen_bugfix(__attribute__((unused)) JNIEnv *env,
 }
 
 /**
+ * The same as LWJGL's ndlsym(), but this library is loaded before the native hooks are installed and LWJGL's is not.
+ * Looking functions up from here makes sure that the dlsym hook sees it, whatever the device does with later libraries.
+ */
+static jlong ndlsym_hookable(__attribute__((unused)) JNIEnv *env,
+                             __attribute__((unused)) jclass class,
+                             jlong handle,
+                             jlong name_ptr) {
+    return (jlong) dlsym((void*) handle, (const char*) name_ptr);
+}
+
+/**
  * Install the LWJGL dlopen hook. This allows us to mitigate linker bugs and add custom library overrides.
  */
 void installLwjglDlopenHook(JNIEnv *env) {
@@ -56,11 +67,12 @@ void installLwjglDlopenHook(JNIEnv *env) {
         (*env)->ExceptionClear(env);
         return;
     }
-    JNINativeMethod ndlopenMethod[] = {
-            {"ndlopen", "(JI)J", &ndlopen_bugfix}
+    JNINativeMethod methods[] = {
+            {"ndlopen", "(JI)J", &ndlopen_bugfix},
+            {"ndlsym", "(JJ)J", &ndlsym_hookable}
     };
-    if((*env)->RegisterNatives(env, dynamicLinkLoader, ndlopenMethod, 1) != 0) {
-        LOGE("Failed to register the hooked method");
+    if((*env)->RegisterNatives(env, dynamicLinkLoader, methods, 2) != 0) {
+        LOGE("Failed to register the hooked methods");
         (*env)->ExceptionClear(env);
     }
 }
