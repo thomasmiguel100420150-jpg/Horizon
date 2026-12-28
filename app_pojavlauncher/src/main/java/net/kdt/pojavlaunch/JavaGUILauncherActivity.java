@@ -41,6 +41,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -205,6 +206,13 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
             finalErrorDialog(getString(R.string.execute_jar_failed_to_read_file));
             return null;
         }
+        try {
+            prepareRuntimeFor(javaVersion);
+        } catch (RuntimeException e) {
+            Log.e("JavaGUILauncher", "There is no Java for this program", e);
+            finalErrorDialog(e.getLocalizedMessage());
+            return null;
+        }
         String nearestRuntime = MultiRTUtils.getNearestJreName(javaVersion);
         if(nearestRuntime == null) {
             finalErrorDialog(getString(R.string.multirt_nocompatiblert, javaVersion));
@@ -213,6 +221,21 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
         Runtime selectedRuntime = MultiRTUtils.forceReread(nearestRuntime);
         int selectedJavaVersion = Math.max(javaVersion, selectedRuntime.javaVersion);
         return selectedRuntime;
+    }
+
+    /** Unpacks or downloads the right Java if it isn't there yet. Takes a while, so not for the UI thread. */
+    private void prepareRuntimeFor(int javaVersion) {
+        AtomicReference<ProgressDialog> dialog = new AtomicReference<>();
+        runOnUiThread(() -> {
+            if(!isFinishing()) dialog.set(Tools.getWaitingDialog(this, R.string.ui_java_preparing));
+        });
+        try {
+            NewJREUtil.installJreFor(this, javaVersion);
+        } finally {
+            runOnUiThread(() -> {
+                if(dialog.get() != null) dialog.get().dismiss();
+            });
+        }
     }
 
     private File findModPath(List<String> argList) {

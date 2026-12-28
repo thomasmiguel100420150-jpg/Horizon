@@ -314,7 +314,7 @@
     <!-- %1$d is a number, such as 21. -->
     <string name="ui_java_version">Java %1$d</string>
     <string name="ui_java_damaged">Damaged Java files</string>
-    <string name="ui_java_note">The launcher downloads the right Java for each Minecraft version by itself. You only need this page for special cases.</string>
+    <string name="ui_java_note">The launcher picks the right Java for each Minecraft version by itself. You only need this page for special cases.</string>
     <string name="ui_java_automatic_text">The right one for the Minecraft version</string>
     <string name="ui_java_installed">Installed</string>
     <string name="ui_java_add">Add</string>
@@ -324,7 +324,11 @@
     <string name="ui_java_25_use">For Minecraft 26.1 and newer</string>
     <string name="ui_java_from_file">From a file</string>
     <string name="ui_java_from_file_text">A Java for Android, as .tar.xz</string>
-    <string name="ui_java_remove_text">Versions that need it can’t start until you add it again.</string>
+    <!-- Shown for a Java version that is already in the app and only has to be unpacked -->
+    <string name="ui_java_included">Comes with the app</string>
+    <!-- Shown for a moment before the installer of a mod loader starts -->
+    <string name="ui_java_preparing">Getting Java ready…</string>
+    <string name="ui_java_remove_text">If a version needs it, the launcher gets a suitable Java again by itself.</string>
     <string name="ui_java_problem_title">Java wasn’t changed</string>
     <string name="ui_java_arguments">Java arguments</string>
     <string name="ui_java_arguments_all">For every installation without arguments of its own</string>
@@ -352,7 +356,6 @@
     <string name="ui_tools">Tools</string>
     <string name="ui_run_installer">Run an installer</string>
     <string name="ui_run_installer_text">For mods that come as a .jar with a window of its own</string>
-    <string name="ui_installer_needs_java">Installers need Java 8. Add it on the Java page first.</string>
     <string name="ui_more_tools">More tools</string>
     <string name="ui_more_tools_text">Modpacks, OptiFine and other things from the engine’s older screens</string>
     <string name="ui_credits">Built with</string>

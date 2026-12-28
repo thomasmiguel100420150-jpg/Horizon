@@ -23,7 +23,7 @@ internal class EngineTasks : TaskMonitor {
     }
 
     /** Waits for the files that the launcher unpacks by itself when it starts. */
-    suspend fun awaitUnpacked() = await(TaskKind.ExtractFiles, TaskKind.ExtractComponents)
+    suspend fun awaitUnpacked() = await(TaskKind.ExtractFiles, TaskKind.ExtractComponents, TaskKind.UnpackRuntime)
 
     /** Waits until none of these [kinds] of work are going on. */
     suspend fun await(vararg kinds: TaskKind) {

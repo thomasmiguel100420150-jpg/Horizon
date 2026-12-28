@@ -290,7 +290,7 @@
     <string name="ui_java">Java</string>
     <string name="ui_java_version">Java %1$d</string>
     <string name="ui_java_damaged">Arquivos do Java danificados</string>
-    <string name="ui_java_note">O launcher baixa sozinho o Java certo para cada versão do Minecraft. Você só precisa desta página em casos especiais.</string>
+    <string name="ui_java_note">O launcher escolhe sozinho o Java certo para cada versão do Minecraft. Você só precisa desta página em casos especiais.</string>
     <string name="ui_java_automatic_text">O certo para a versão do Minecraft</string>
     <string name="ui_java_installed">Instalados</string>
     <string name="ui_java_add">Adicionar</string>
@@ -300,7 +300,11 @@
     <string name="ui_java_25_use">Para o Minecraft 26.1 e mais novos</string>
     <string name="ui_java_from_file">De um arquivo</string>
     <string name="ui_java_from_file_text">Um Java para Android, em .tar.xz</string>
-    <string name="ui_java_remove_text">As versões que precisam dele só vão iniciar quando você adicioná-lo de novo.</string>
+    <!-- Shown for a Java version that is already in the app and only has to be unpacked -->
+    <string name="ui_java_included">Já vem com o app</string>
+    <!-- Shown for a moment before the installer of a mod loader starts -->
+    <string name="ui_java_preparing">Preparando o Java…</string>
+    <string name="ui_java_remove_text">Se uma versão precisar dele, o launcher pega de novo um Java adequado sozinho.</string>
     <string name="ui_java_problem_title">O Java não foi alterado</string>
     <string name="ui_java_arguments">Argumentos do Java</string>
     <string name="ui_java_arguments_all">Para todas as instalações sem argumentos próprios</string>
@@ -327,7 +331,6 @@
     <string name="ui_tools">Ferramentas</string>
     <string name="ui_run_installer">Executar um instalador</string>
     <string name="ui_run_installer_text">Para mods que vêm em um .jar com janela própria</string>
-    <string name="ui_installer_needs_java">Os instaladores precisam do Java 8. Adicione-o primeiro na página do Java.</string>
     <string name="ui_more_tools">Mais ferramentas</string>
     <string name="ui_more_tools_text">Modpacks, OptiFine e outras coisas das telas antigas do motor</string>
     <string name="ui_credits">Feito com</string>

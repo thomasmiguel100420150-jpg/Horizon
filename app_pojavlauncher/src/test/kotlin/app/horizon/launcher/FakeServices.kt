@@ -7,6 +7,7 @@ import app.horizon.launcher.engine.Account
 import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.AccountRepository
 import app.horizon.launcher.engine.AccountsState
+import app.horizon.launcher.engine.AvailableJava
 import app.horizon.launcher.engine.Boot
 import app.horizon.launcher.engine.BootState
 import app.horizon.launcher.engine.DeviceTraits
@@ -211,8 +212,9 @@ class FakeLoaders : LoaderInstaller {
 }
 
 class FakeRuntimes : RuntimeRepository {
-    override val state = MutableStateFlow(RuntimesState(true, SampleData.runtimes, listOf(17, 25), "Internal-21"))
-    val downloads = mutableListOf<Int>()
+    private val available = listOf(AvailableJava(17, included = true), AvailableJava(25, included = false))
+    override val state = MutableStateFlow(RuntimesState(true, SampleData.runtimes, available, "Internal-21"))
+    val added = mutableListOf<Int>()
 
     override fun refresh() {}
 
@@ -221,8 +223,8 @@ class FakeRuntimes : RuntimeRepository {
     override fun remove(name: String) =
         state.update { it.copy(installed = it.installed.filterNot { runtime -> runtime.name == name }) }
 
-    override fun download(major: Int) {
-        downloads += major
+    override fun add(major: Int) {
+        added += major
     }
 
     override fun install(archive: Uri) {}

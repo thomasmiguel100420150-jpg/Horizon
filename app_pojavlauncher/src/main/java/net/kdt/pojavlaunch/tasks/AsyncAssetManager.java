@@ -1,7 +1,6 @@
 package net.kdt.pojavlaunch.tasks;
 
 
-import static net.kdt.pojavlaunch.Architecture.archAsString;
 import static net.kdt.pojavlaunch.Architecture.archAsStringAndroid;
 import static net.kdt.pojavlaunch.Architecture.getDeviceArchitecture;
 import static net.kdt.pojavlaunch.PojavApplication.sExecutorService;
@@ -13,6 +12,7 @@ import android.widget.Toast;
 
 import com.kdt.mcgui.ProgressLayout;
 
+import net.kdt.pojavlaunch.NewJREUtil;
 import net.kdt.pojavlaunch.R;
 import net.kdt.pojavlaunch.Tools;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
@@ -35,31 +35,20 @@ public class AsyncAssetManager {
      */
     public static void unpackRuntime(AssetManager am) {
         /* Check if JRE is included */
-        String rt_version = null;
+        NewJREUtil.InternalRuntime runtime = NewJREUtil.InternalRuntime.JRE_8;
+        String rt_version = runtime.getIncludedVersion(am);
         String current_rt_version = MultiRTUtils.readInternalRuntimeVersion("Internal");
-        try {
-            rt_version = Tools.read(am.open("components/jre/version"));
-        } catch (IOException e) {
-            Log.e("JREAuto", "JRE was not included on this APK.", e);
-        }
+        if(rt_version == null) Log.i("JREAuto", "JRE was not included on this APK.");
         String exactJREName = MultiRTUtils.getExactJreName(8);
         if(current_rt_version == null && exactJREName != null && !exactJREName.equals("Internal")/*this clause is for when the internal runtime is goofed*/) return;
         if(rt_version == null) return;
         if(rt_version.equals(current_rt_version)) return;
 
         // Install the runtime in an async manner, hope for the best
-        String finalRt_version = rt_version;
+        ProgressLayout.setProgress(ProgressLayout.UNPACK_RUNTIME, 0);
         sExecutorService.execute(() -> {
-
-            try {
-                MultiRTUtils.installRuntimeNamedBinpack(
-                        am.open("components/jre/universal.tar.xz"),
-                        am.open("components/jre/bin-" + archAsString(Tools.DEVICE_ARCHITECTURE) + ".tar.xz"),
-                        "Internal", finalRt_version);
-                MultiRTUtils.postPrepare("Internal");
-            }catch (IOException e) {
-                Log.e("JREAuto", "Internal JRE unpack failed", e);
-            }
+            NewJREUtil.checkInternalRuntime(am, runtime);
+            ProgressLayout.clearProgress(ProgressLayout.UNPACK_RUNTIME);
         });
     }
 

@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.horizon.launcher.engine.AvailableJava
 import app.horizon.launcher.engine.EngineTask
 import app.horizon.launcher.engine.JavaRuntime
 import app.horizon.launcher.engine.RuntimeProblem
@@ -44,7 +45,7 @@ fun JavaPage(
     onBack: (() -> Unit)? = null,
     onDefault: (name: String) -> Unit = {},
     onRemove: (name: String) -> Unit = {},
-    onDownload: (major: Int) -> Unit = {},
+    onAdd: (major: Int) -> Unit = {},
     onInstallFile: () -> Unit = {},
     onProblemSeen: () -> Unit = {},
 ) {
@@ -76,13 +77,16 @@ fun JavaPage(
             }
         }
         Group(title = stringResource(R.string.ui_java_add)) {
-            state.downloadable.forEach { major ->
+            state.available.forEach { java ->
                 item { shapes ->
                     LinkRow(
-                        title = stringResource(R.string.ui_java_version, major),
-                        text = javaUse(major)?.let { stringResource(it) },
-                        icon = R.drawable.sym_download,
-                        onClick = { onDownload(major) },
+                        title = stringResource(R.string.ui_java_version, java.major),
+                        text = listOfNotNull(
+                            javaUse(java.major)?.let { stringResource(it) },
+                            if (java.included) stringResource(R.string.ui_java_included) else null,
+                        ).joinToString("\n"),
+                        icon = if (java.included) R.drawable.sym_unarchive else R.drawable.sym_download,
+                        onClick = { onAdd(java.major) },
                         shapes = shapes,
                         enabled = task == null,
                     )
@@ -159,7 +163,7 @@ private fun JavaPagePreview() = LauncherTheme {
         RuntimesState(
             loaded = true,
             installed = SampleData.runtimes + JavaRuntime("broken", null, 17),
-            downloadable = listOf(17, 25),
+            available = listOf(AvailableJava(17, included = true), AvailableJava(25, included = false)),
             defaultName = "Internal-21",
         ),
         task = null,

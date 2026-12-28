@@ -78,7 +78,7 @@ internal class EngineServices private constructor(context: Context) : LauncherSe
         EngineInstallations(scope, filesDispatcher, isLaunching = { launchState.value is LaunchState.Preparing })
     override val versions = EngineVersions(scope)
     override val loaders = EngineLoaderInstaller(context, scope, installations, versions)
-    override val runtimes = EngineRuntimes(context, scope)
+    override val runtimes = EngineRuntimes(context, scope, tasks)
     override val settings = EngineSettings(context, scope, filesDispatcher)
     override val game: GameLauncher = EngineGameLauncher(scope, launchState, tasks, accounts, installations)
     override val boot: Boot = EngineBoot(context, scope, tasks) {

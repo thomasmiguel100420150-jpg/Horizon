@@ -28,12 +28,15 @@ import java.util.Arrays;
 import java.util.List;
 
 public class NewJREUtil {
-    private static boolean checkInternalRuntime(AssetManager assetManager, InternalRuntime internalRuntime) {
-        String launcher_runtime_version;
+    /**
+     * Unpacks a runtime that comes with the app, or updates it after the app was updated.
+     * Only one thread at a time, because the launcher also does this by itself when it starts.
+     * @return true if the runtime can be used
+     */
+    public static synchronized boolean checkInternalRuntime(AssetManager assetManager, InternalRuntime internalRuntime) {
+        String launcher_runtime_version = internalRuntime.getIncludedVersion(assetManager);
         String installed_runtime_version = MultiRTUtils.readInternalRuntimeVersion(internalRuntime.name);
-        try {
-            launcher_runtime_version = Tools.read(assetManager.open(internalRuntime.path+"/version"));
-        }catch (IOException exc) {
+        if(launcher_runtime_version == null) {
             //we don't have a runtime included!
             //if we have one installed -> return true -> proceed (no updates but the current one should be functional)
             //if we don't -> return false -> Cannot find compatible Java runtime
@@ -47,15 +50,18 @@ public class NewJREUtil {
 
     private static boolean unpackInternalRuntime(AssetManager assetManager, InternalRuntime internalRuntime, String version) {
         try {
-            MultiRTUtils.installRuntimeNamedBinpack(
-                    assetManager.open(internalRuntime.path+"/universal.tar.xz"),
-                    assetManager.open(internalRuntime.path+"/bin-" + archAsString(Tools.DEVICE_ARCHITECTURE) + ".tar.xz"),
-                    internalRuntime.name, version);
+            MultiRTUtils.installRuntimeFromAssets(assetManager, internalRuntime.path, internalRuntime.name, version);
             MultiRTUtils.postPrepare(internalRuntime.name);
             return true;
         }catch (IOException e) {
             Log.e("NewJREAuto", "Internal JRE unpack failed", e);
+            // Without this, the half that was unpacked would count as an installed runtime
+            try {
+                MultiRTUtils.removeRuntimeNamed(internalRuntime.name);
+            }catch (IOException ignored) {}
             return false;
+        }finally {
+            ProgressLayout.clearProgress(ProgressLayout.UNPACK_RUNTIME);
         }
     }
 
@@ -78,8 +84,8 @@ public class NewJREUtil {
 
 
     /**
-     * Horizon: this APK does not bundle Java 8, so versions that use the legacy runtime
-     * (Minecraft 1.16.5 and older) get Java 8 from GitHub the first time they are played.
+     * Horizon: versions that use the legacy runtime (Minecraft 1.16.5 and older) need Java 8 itself, not a newer one.
+     * If it isn't there yet, it's unpacked from the app or else downloaded from GitHub.
      * A runtime the user picked for the profile is always respected.
      * Runs on the download executor thread, never on the UI thread.
      * @return true if a usable runtime is set up, false otherwise.
@@ -208,9 +214,30 @@ public class NewJREUtil {
         return String.format("https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download/download_jre%1$s/jre%1$s-android-%2$s.tar.xz", javaVersion, arch);
     }
     /**
-     * @return whether installation was successful or not
+     * Gets the Java for a program with a window, such as the installer of a mod loader. A newer one than it was made
+     * for is only the second choice, because old installers use parts of Java that were removed since.
+     * @throws RuntimeException if there is none, with a message for the player
+     */
+    public static void installJreFor(Context context, int javaVersion) {
+        MathUtils.RankedValue<Runtime> installed = getNearestInstalledRuntime(javaVersion);
+        MathUtils.RankedValue<InternalRuntime> best = getNearestInternalRuntime(javaVersion);
+        if (best == null || (installed != null && installed.rank <= best.rank)) return;
+        try {
+            tryDownloadRuntime(context, best.value.majorVersion);
+        } catch (RuntimeException e) {
+            if (installed == null) throw e;
+            Log.w("NewJREAuto", "Going on with a newer Java", e);
+        }
+    }
+
+    /**
+     * Installs a runtime. The ones that come with the app only have to be unpacked.
+     * @throws RuntimeException if that didn't work, with a message for the player
      */
     private static void tryDownloadRuntime(Context activity, int javaVersion){
+        for (InternalRuntime internalRuntime : InternalRuntime.values()) {
+            if (internalRuntime.majorVersion == javaVersion && checkInternalRuntime(activity.getAssets(), internalRuntime)) return;
+        }
         if (!isOnline(activity)) throw new RuntimeException(activity.getString(R.string.multirt_no_internet));
         String arch = archAsString(getDeviceArchitecture());
         // Checks for using this method
@@ -239,7 +266,9 @@ public class NewJREUtil {
         }
     }
 
-    private enum InternalRuntime {
+    /** The runtimes that can come with the app. PackJava in build.gradle puts them there. */
+    public enum InternalRuntime {
+        JRE_8(8, "Internal", "components/jre"),
         JRE_17(17, "Internal-17", "components/jre-new"),
         JRE_21(21, "Internal-21", "components/jre-21"),
         JRE_25(25, "Internal-25", "components/jre-25");
@@ -250,6 +279,18 @@ public class NewJREUtil {
             this.majorVersion = majorVersion;
             this.name = name;
             this.path = path;
+        }
+
+        /** @return which build of this runtime comes with the app, or null if it has none for this processor */
+        public String getIncludedVersion(AssetManager assetManager) {
+            String arch = archAsString(Tools.DEVICE_ARCHITECTURE);
+            try {
+                List<String> files = Arrays.asList(assetManager.list(path));
+                if(!files.contains(arch + ".tar.xz") && !files.contains("bin-" + arch + ".tar.xz")) return null;
+                return Tools.read(assetManager.open(path + "/version"));
+            }catch (IOException e) {
+                return null;
+            }
         }
     }
 

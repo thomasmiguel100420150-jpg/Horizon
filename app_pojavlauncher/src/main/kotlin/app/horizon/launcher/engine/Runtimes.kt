@@ -13,11 +13,17 @@ data class JavaRuntime(
     val usable: Boolean get() = version != null
 }
 
+/** A Java version that isn't installed yet. */
+data class AvailableJava(
+    val major: Int,
+    /** It comes with the app, so it only has to be unpacked. Otherwise it is downloaded. */
+    val included: Boolean,
+)
+
 data class RuntimesState(
     val loaded: Boolean = false,
     val installed: List<JavaRuntime> = emptyList(),
-    /** Java versions that can be downloaded and aren't installed yet. */
-    val downloadable: List<Int> = emptyList(),
+    val available: List<AvailableJava> = emptyList(),
     val defaultName: String? = null,
     /** What went wrong with the last download or installation. */
     val problem: RuntimeProblem? = null,
@@ -37,7 +43,8 @@ interface RuntimeRepository {
 
     fun remove(name: String)
 
-    fun download(major: Int)
+    /** Installs one of the [RuntimesState.available] versions. */
+    fun add(major: Int)
 
     /** Installs a runtime from a .tar.xz file. */
     fun install(archive: Uri)

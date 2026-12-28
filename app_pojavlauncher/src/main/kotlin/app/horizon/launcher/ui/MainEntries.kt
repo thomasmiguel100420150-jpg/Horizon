@@ -289,7 +289,7 @@ private fun JavaPageEntry(actions: LauncherActions, onBack: (() -> Unit)?) {
         onBack = onBack,
         onDefault = runtimes::setDefault,
         onRemove = runtimes::remove,
-        onDownload = runtimes::download,
+        onAdd = runtimes::add,
         onInstallFile = { pickFile.launch(Unit) },
         onProblemSeen = runtimes::acknowledgeProblem,
     )
@@ -307,8 +307,6 @@ private fun AboutPageEntry(actions: LauncherActions, onBack: (() -> Unit)?) {
             when {
                 !services.accounts.state.value.canUseMods -> actions.unlockGame()
                 services.tasks.tasks.value.isNotEmpty() -> actions.say(R.string.ui_problem_busy_text)
-                services.runtimes.state.value.installed.none { it.major == 8 && it.usable } ->
-                    actions.say(R.string.ui_installer_needs_java)
                 else -> pickInstaller.launch(Unit)
             }
         },

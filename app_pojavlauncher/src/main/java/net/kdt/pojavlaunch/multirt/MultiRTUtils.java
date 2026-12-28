@@ -1,9 +1,11 @@
 package net.kdt.pojavlaunch.multirt;
 
+import static net.kdt.pojavlaunch.Architecture.archAsString;
 import static net.kdt.pojavlaunch.Architecture.getDeviceArchitecture;
 import static net.kdt.pojavlaunch.Tools.NATIVE_LIB_DIR;
 import static org.apache.commons.io.FileUtils.listFiles;
 
+import android.content.res.AssetManager;
 import android.system.Os;
 import android.util.Log;
 
@@ -27,6 +29,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -112,6 +115,22 @@ public class MultiRTUtils {
 
         // Refresh libraries
         copyDummyNativeLib("libawt_xawt.so", dest, libFolder);
+    }
+
+    /**
+     * Installs a runtime that comes with the app. Its folder has one archive for each processor,
+     * or one for all of them and the rest for each processor, which is how upstream's builds do it.
+     */
+    public static void installRuntimeFromAssets(AssetManager assetManager, String path, String name, String version) throws IOException {
+        String arch = archAsString(Tools.DEVICE_ARCHITECTURE);
+        if(Arrays.asList(assetManager.list(path)).contains(arch + ".tar.xz")) {
+            installRuntimeNamed(NATIVE_LIB_DIR, assetManager.open(path + "/" + arch + ".tar.xz"), name);
+            Tools.write(RUNTIME_FOLDER + "/" + name + "/pojav_version", version);
+            forceReread(name);
+        }else {
+            installRuntimeNamedBinpack(assetManager.open(path + "/universal.tar.xz"),
+                    assetManager.open(path + "/bin-" + arch + ".tar.xz"), name, version);
+        }
     }
 
     public static void installRuntimeNamedBinpack(InputStream universalFileInputStream, InputStream platformBinsInputStream, String name, String binpackVersion) throws IOException {

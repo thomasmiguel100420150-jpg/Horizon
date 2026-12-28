@@ -1,3 +1,6 @@
+import java.security.MessageDigest
+import javax.inject.Inject
+
 plugins {
     id 'com.android.application' version '9.3.1'
     alias(libs.plugins.kotlin.compose)
@@ -88,6 +91,11 @@ configurations {
         canBeResolved = true
         transitive = false
     }
+    includedJava {
+        canBeConsumed = false
+        canBeResolved = true
+        transitive = false
+    }
 }
 
 /** Puts a Java agent for the game where AsyncAssetManager looks for it. */
@@ -110,6 +118,54 @@ abstract class PackAgent extends DefaultTask {
         new File(folder, "${agentName.get()}.jar").bytes = content
         // A different version makes the app unpack it again after an update.
         new File(folder, 'version').text = content.sha256()
+    }
+}
+
+/** Puts Java where NewJREUtil.InternalRuntime looks for the versions that come with the app. */
+abstract class PackJava extends DefaultTask {
+    static final Map<String, String> FOLDERS = ['8': 'jre', '17': 'jre-new', '21': 'jre-21', '25': 'jre-25']
+
+    /** The versions and processors to pack, such as "21-arm64". */
+    @Input
+    abstract ListProperty<String> getWanted()
+
+    /** Their archives, such as "jre21-android-arm64.tar.xz", without the ones that couldn't be downloaded. */
+    @InputFiles @PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract ConfigurableFileCollection getArchives()
+
+    @OutputDirectory
+    abstract DirectoryProperty getOutputFolder()
+
+    @Inject
+    abstract FileSystemOperations getFileSystem()
+
+    @TaskAction
+    void pack() {
+        def output = outputFolder.get().asFile
+        fileSystem.delete { it.delete(output) }
+        output.mkdirs()
+        def packed = []
+        FOLDERS.each { version, folder ->
+            def hashes = []
+            archives.files.sort { it.name }.each { archive ->
+                def name = archive.name =~ /^jre${version}-\w+-(\w+)\.tar\.xz$/
+                if (!name) return
+                def processor = name[0][1]
+                fileSystem.copy {
+                    it.from(archive)
+                    it.into(new File(output, "components/$folder"))
+                    it.rename { "${processor}.tar.xz" }
+                }
+                hashes << archive.withInputStream { MessageDigest.getInstance('SHA-256').digest(it.bytes).encodeHex() }
+                packed << "$version-$processor"
+                logger.lifecycle("Java $version for $processor comes with the app (${archive.length().intdiv(1_000_000)} MB)")
+            }
+            // A different version makes the app unpack it again after an update.
+            if (hashes) new File(output, "components/$folder/version").text = hashes.join('\n').sha256()
+        }
+        (wanted.get() - packed).each {
+            logger.warn("BUILD: Java $it could not be downloaded, so the app will do that when a game needs it.")
+        }
     }
 }
 
@@ -240,6 +296,11 @@ android {
         }
     }
 
+    androidResources {
+        // Java comes as .tar.xz, which can't get any smaller
+        noCompress += 'xz'
+    }
+
     lint {
         abortOnError false
     }
@@ -269,14 +330,31 @@ def packAuthlibInjector = tasks.register('packAuthlibInjector', PackAgent) {
     jar.from(configurations.authlibInjector)
     agentName = 'authlib-injector'
 }
+
+// Java for the game, see gradle.properties. Android Studio tells for which device it builds.
+def javaVersions = providers.gradleProperty('launcher.includedJava').getOrElse('').tokenize(', ')
+def deviceAbi = providers.gradleProperty('android.injected.build.abi').getOrElse('').tokenize(',')[0]
+def javaProcessors = deviceAbi != null
+        ? [['arm64-v8a': 'arm64', 'armeabi-v7a': 'arm'].getOrDefault(deviceAbi, deviceAbi)]
+        : providers.gradleProperty('launcher.includedJavaFor').getOrElse('').tokenize(', ')
+def javaToInclude = [javaVersions, javaProcessors].combinations()
+        .findAll { version, processor -> !(processor == 'x86' && version.toInteger() >= 21) } // Not made anymore
+def packJava = tasks.register('packJava', PackJava) {
+    wanted = javaToInclude.collect { version, processor -> "$version-$processor".toString() }
+    // Lenient, because the app can also be built without a connection
+    archives.from(configurations.includedJava.incoming.artifactView { lenient = true }.files)
+}
+
 androidComponents {
     onVariants(selector().all()) { variant ->
         variant.sources.assets.addGeneratedSourceDirectory(packAuthlibInjector) { it.outputFolder }
+        variant.sources.assets.addGeneratedSourceDirectory(packJava) { it.outputFolder }
     }
 }
 
 dependencies {
     authlibInjector 'org.glavo.hmcl:authlib-injector:1.2.8'
+    javaToInclude.each { version, processor -> includedJava "java-for-android:jre$version:release:$processor@tar.xz" }
 
     implementation 'javax.annotation:javax.annotation-api:1.3.2'
     implementation 'commons-codec:commons-codec:1.15'

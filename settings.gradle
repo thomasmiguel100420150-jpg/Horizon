@@ -12,6 +12,18 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven { url "https://jitpack.io" }
+        // Java for Android, the same files that the app itself downloads if it comes without them (NewJREUtil)
+        exclusiveContent {
+            forRepository {
+                ivy {
+                    name = 'JavaForAndroid'
+                    url = 'https://github.com/AngelAuraMC/angelauramc-openjdk-build/releases/download'
+                    patternLayout { artifact 'download_[module]/[module]-android-[classifier].[ext]' }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeGroup 'java-for-android' }
+        }
     }
 }
 

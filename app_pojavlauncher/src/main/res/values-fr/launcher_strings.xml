@@ -290,7 +290,7 @@
     <string name="ui_java">Java</string>
     <string name="ui_java_version">Java %1$d</string>
     <string name="ui_java_damaged">Fichiers Java endommagés</string>
-    <string name="ui_java_note">Le launcher télécharge lui-même le bon Java pour chaque version de Minecraft. Cette page ne sert que dans des cas particuliers.</string>
+    <string name="ui_java_note">Le launcher choisit tout seul le bon Java pour chaque version de Minecraft. Cette page ne sert que dans des cas particuliers.</string>
     <string name="ui_java_automatic_text">Celui qui convient à la version de Minecraft</string>
     <string name="ui_java_installed">Installés</string>
     <string name="ui_java_add">Ajouter</string>
@@ -300,7 +300,11 @@
     <string name="ui_java_25_use">Pour Minecraft 26.1 et plus récent</string>
     <string name="ui_java_from_file">Depuis un fichier</string>
     <string name="ui_java_from_file_text">Un Java pour Android, en .tar.xz</string>
-    <string name="ui_java_remove_text">Les versions qui en ont besoin ne démarreront plus tant que vous ne l’aurez pas ajouté de nouveau.</string>
+    <!-- Shown for a Java version that is already in the app and only has to be unpacked -->
+    <string name="ui_java_included">Fourni avec l’application</string>
+    <!-- Shown for a moment before the installer of a mod loader starts -->
+    <string name="ui_java_preparing">Préparation de Java…</string>
+    <string name="ui_java_remove_text">Si une version en a besoin, le launcher récupère tout seul un Java adapté.</string>
     <string name="ui_java_problem_title">Java n’a pas changé</string>
     <string name="ui_java_arguments">Arguments Java</string>
     <string name="ui_java_arguments_all">Pour toutes les installations sans arguments propres</string>
@@ -327,7 +331,6 @@
     <string name="ui_tools">Outils</string>
     <string name="ui_run_installer">Lancer un installateur</string>
     <string name="ui_run_installer_text">Pour les mods fournis en .jar avec leur propre fenêtre</string>
-    <string name="ui_installer_needs_java">Les installateurs ont besoin de Java 8. Ajoutez-le d’abord sur la page Java.</string>
     <string name="ui_more_tools">Autres outils</string>
     <string name="ui_more_tools_text">Modpacks, OptiFine et d’autres fonctions des anciens écrans du moteur</string>
     <string name="ui_credits">Créé avec</string>
