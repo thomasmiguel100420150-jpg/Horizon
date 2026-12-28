@@ -2,10 +2,10 @@ package app.horizon.launcher.ui.accounts
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
@@ -14,9 +14,11 @@ import androidx.compose.foundation.text.input.maxLength
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonColors
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemShapes
 import androidx.compose.material3.MaterialTheme
@@ -75,17 +77,15 @@ fun AccountsScreen(
     state: AccountsState,
     signIn: SignInState,
     modifier: Modifier = Modifier,
-    onSelect: (name: String) -> Unit = {},
-    onRemove: (name: String) -> Unit = {},
-    onSignIn: () -> Unit = {},
-    onAddOffline: (name: String) -> Unit = {},
+    onSelect: (id: String) -> Unit = {},
+    onRemove: (id: String) -> Unit = {},
+    onAdd: (AccountKind) -> Unit = {},
 ) {
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
-    var addingOffline by rememberSaveable { mutableStateOf(false) }
     val title = stringResource(R.string.ui_nav_accounts)
 
     if (state.loaded && state.accounts.isEmpty() && signIn !is SignInState.Working) {
-        Page(title, modifier) { padding -> NoAccounts(onSignIn, Modifier.padding(padding)) }
+        Page(title, modifier) { padding -> NoAccounts(onAdd, Modifier.padding(padding)) }
     } else {
         ListPage(title, modifier) {
             item {
@@ -96,10 +96,10 @@ fun AccountsScreen(
                             item { shapes ->
                                 AccountRow(
                                     account = account,
-                                    selected = account.name == state.currentName,
+                                    selected = account.id == state.currentId,
                                     shapes = shapes,
-                                    onSelect = { onSelect(account.name) },
-                                    onRemove = { removing = account.name },
+                                    onSelect = { onSelect(account.id) },
+                                    onRemove = { removing = account.id },
                                 )
                             }
                         }
@@ -110,21 +110,27 @@ fun AccountsScreen(
                                 title = stringResource(R.string.ui_account_microsoft),
                                 text = stringResource(R.string.ui_add_microsoft_text),
                                 icon = R.drawable.sym_person_add,
-                                onClick = onSignIn,
+                                onClick = { onAdd(AccountKind.Microsoft) },
                                 shapes = shapes,
                                 enabled = signIn !is SignInState.Working,
                             )
                         }
                         item { shapes ->
                             LinkRow(
-                                title = stringResource(R.string.ui_account_offline),
-                                text = stringResource(
-                                    if (state.ownsGame) R.string.ui_add_offline_text else R.string.ui_add_offline_locked,
-                                ),
-                                icon = R.drawable.sym_wifi_off,
-                                onClick = { addingOffline = true },
+                                title = stringResource(R.string.ui_account_elyby),
+                                text = stringResource(R.string.ui_add_elyby_text),
+                                icon = R.drawable.sym_apparel,
+                                onClick = { onAdd(AccountKind.ElyBy) },
                                 shapes = shapes,
-                                enabled = state.ownsGame,
+                            )
+                        }
+                        item { shapes ->
+                            LinkRow(
+                                title = stringResource(R.string.ui_account_offline),
+                                text = stringResource(R.string.ui_add_offline_text),
+                                icon = R.drawable.sym_wifi_off,
+                                onClick = { onAdd(AccountKind.Offline) },
+                                shapes = shapes,
                             )
                         }
                     }
@@ -133,35 +139,25 @@ fun AccountsScreen(
         }
     }
 
-    removing?.let { name ->
+    state.accounts.firstOrNull { it.id == removing }?.let { account ->
         MessageDialog(
             icon = R.drawable.sym_person_off,
-            title = stringResource(R.string.ui_remove_account_title, name),
+            title = stringResource(R.string.ui_remove_account_title, account.name),
             text = stringResource(R.string.ui_remove_account_text),
             confirmLabel = stringResource(R.string.ui_remove),
             onConfirm = {
                 removing = null
-                onRemove(name)
+                onRemove(account.id)
             },
             onDismiss = { removing = null },
             destructive = true,
-        )
-    }
-    if (addingOffline) {
-        OfflineAccountDialog(
-            existing = state.accounts.map { it.name },
-            onAdd = {
-                addingOffline = false
-                onAddOffline(it)
-            },
-            onDismiss = { addingOffline = false },
         )
     }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun NoAccounts(onSignIn: () -> Unit, modifier: Modifier) {
+private fun NoAccounts(onAdd: (AccountKind) -> Unit, modifier: Modifier) {
     EmptyState(
         icon = R.drawable.sym_account_circle,
         title = stringResource(R.string.ui_welcome_title),
@@ -170,13 +166,41 @@ private fun NoAccounts(onSignIn: () -> Unit, modifier: Modifier) {
     ) {
         val height = ButtonDefaults.MediumContainerHeight
         Button(
-            onClick = onSignIn,
+            onClick = { onAdd(AccountKind.Microsoft) },
             shapes = ButtonDefaults.shapesFor(height),
             modifier = Modifier.heightIn(min = height),
             contentPadding = ButtonDefaults.contentPaddingFor(height, hasStartIcon = true),
         ) { ButtonContent(R.drawable.sym_login, stringResource(R.string.ui_sign_in_microsoft)) }
+        OtherAccountButtons(onAdd, ButtonDefaults.filledTonalButtonColors(), Modifier.padding(top = 8.dp))
     }
 }
+
+/** The accounts besides Microsoft's, next to each other when there is room. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+internal fun OtherAccountButtons(onAdd: (AccountKind) -> Unit, colors: ButtonColors, modifier: Modifier = Modifier) {
+    FlowRow(
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilledTonalButton(
+            onClick = { onAdd(AccountKind.ElyBy) },
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.heightIn(min = 48.dp),
+            colors = colors,
+        ) { ButtonContent(R.drawable.sym_apparel, ELY_BY) }
+        FilledTonalButton(
+            onClick = { onAdd(AccountKind.Offline) },
+            shapes = ButtonDefaults.shapes(),
+            modifier = Modifier.heightIn(min = 48.dp),
+            colors = colors,
+        ) { ButtonContent(R.drawable.sym_wifi_off, stringResource(R.string.ui_account_offline)) }
+    }
+}
+
+/** A name, so it is the same in every language. */
+internal const val ELY_BY = "Ely.by"
 
 @Composable
 private fun SignInProgress(state: SignInState.Working) {
@@ -229,6 +253,7 @@ private fun AccountRow(
 
 private fun AccountKind.label(): Int = when (this) {
     AccountKind.Microsoft -> R.string.ui_account_microsoft
+    AccountKind.ElyBy -> R.string.ui_account_elyby
     AccountKind.Offline -> R.string.ui_account_offline
     AccountKind.Demo -> R.string.ui_account_demo
 }
@@ -257,7 +282,7 @@ internal fun OfflineAccountDialog(existing: Collection<String>, onAdd: (String) 
                 Text(stringResource(R.string.ui_offline_explanation))
                 OutlinedTextField(
                     state = name,
-                    modifier = Modifier.widthIn(max = 400.dp).fillMaxWidth().focusRequester(focus),
+                    modifier = Modifier.fillMaxWidth().focusRequester(focus),
                     label = { Text(stringResource(R.string.ui_player_name)) },
                     supportingText = { Text(stringResource(shownProblem.message())) },
                     isError = shownProblem != null,
@@ -293,7 +318,7 @@ private fun OfflineNameProblem?.message(): Int = when (this) {
 @Composable
 private fun AccountsScreenPreview() = LauncherTheme {
     AccountsScreen(
-        AccountsState(true, listOf(SampleData.microsoft, SampleData.offline), SampleData.microsoft.name),
+        AccountsState(true, SampleData.accounts, SampleData.microsoft.id),
         SignInState.Idle,
     )
 }

@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 
 public class LauncherPreferences {
     public static final String PREF_KEY_CURRENT_PROFILE = "currentProfile";
+    public static final String PREF_KEY_OWNS_GAME = "ownsGame"; // See Tools.hasOnlineProfile()
     public static final String PREF_KEY_SKIP_NOTIFICATION_CHECK = "skipNotificationPermissionCheck";
 
     public static SharedPreferences DEFAULT_PREF;

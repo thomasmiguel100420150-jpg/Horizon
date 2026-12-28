@@ -20,8 +20,10 @@ internal object SampleData {
     private fun ago(amount: Long, unit: TimeUnit): Long = System.currentTimeMillis() - unit.toMillis(amount)
 
     val microsoft = Account("RiverStone", AccountKind.Microsoft)
+    val elyBy = Account("RiverStone", AccountKind.ElyBy, id = "RiverStone@ely.by")
     val offline = Account("OakAndIron", AccountKind.Offline)
     val demo = Account("JustLooking", AccountKind.Demo)
+    val accounts = listOf(microsoft, elyBy, offline)
 
     val latest = Installation(
         id = "latest",

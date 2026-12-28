@@ -110,7 +110,7 @@ fun AccountAvatar(account: Account?, modifier: Modifier = Modifier, size: Dp = 4
                 bitmap = picture,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().clip(MaterialTheme.shapes.medium),
             )
         }
         return

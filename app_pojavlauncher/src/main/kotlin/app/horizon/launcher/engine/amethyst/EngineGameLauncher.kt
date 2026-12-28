@@ -36,7 +36,6 @@ import net.kdt.pojavlaunch.progresskeeper.ProgressKeeper
 import net.kdt.pojavlaunch.tasks.AsyncMinecraftDownloader
 import net.kdt.pojavlaunch.tasks.MinecraftDownloader
 import net.kdt.pojavlaunch.utils.DateUtils
-import net.kdt.pojavlaunch.value.MinecraftAccount
 import net.kdt.pojavlaunch.value.launcherprofiles.LauncherProfiles
 import net.kdt.pojavlaunch.value.launcherprofiles.MinecraftProfile
 
@@ -105,7 +104,7 @@ internal class EngineGameLauncher(
             if (!removeSodium) return LaunchProblem.SodiumFound
             Tools.deleteSodiumMods()
         }
-        prepareLwjgl3ify(profile, account, activity)?.let { return it }
+        prepareLwjgl3ify(profile, activity)?.let { return it }
 
         val versionId: String? = AsyncMinecraftDownloader.normalizeVersionId(profile.lastVersionId)
         if (versionId == null || versionId == VersionIds.LATEST_RELEASE || versionId == VersionIds.LATEST_SNAPSHOT) {
@@ -113,8 +112,8 @@ internal class EngineGameLauncher(
         }
         val listed = AsyncMinecraftDownloader.getListedVersion(versionId)
         if (account.isDemo && !supportsDemo(listed)) return LaunchProblem.DemoVersion
-        if (account.isLocal || !Tools.isOnline(activity)) {
-            // The engine can't download with these, so everything must be here already.
+        if (!Tools.canDownloadGame(activity) || !Tools.isOnline(activity)) {
+            // Nothing can be downloaded, so everything must be here already.
             missingVersion(versionId)?.let { return LaunchProblem.NotInstalled(it, offline = !Tools.isOnline(activity)) }
         }
 
@@ -130,7 +129,7 @@ internal class EngineGameLauncher(
     }
 
     /** lwjgl3ify runs Minecraft 1.7.10 on a modern Java, and needs its own version file for that. */
-    private fun prepareLwjgl3ify(profile: MinecraftProfile, account: MinecraftAccount, context: Context): LaunchProblem? {
+    private fun prepareLwjgl3ify(profile: MinecraftProfile, context: Context): LaunchProblem? {
         val jars = Tools.getMods("lwjgl3ify-3")
         if (jars.isEmpty()) return null
         if (jars.size > 1) return LaunchProblem.DuplicateMod("lwjgl3ify")
@@ -142,7 +141,8 @@ internal class EngineGameLauncher(
         val versionId = LWJGL3ifyUtils.getProfileID(jar)
         val clientJar = File(LWJGL3ifyUtils.getJsonPath(versionId).removeSuffix(".json") + ".jar")
         val offline = !Tools.isOnline(context)
-        return if (!clientJar.exists() && (account.isLocal || offline)) LaunchProblem.NotInstalled(versionId, offline) else null
+        val canDownload = !offline && Tools.canDownloadGame(context)
+        return if (!clientJar.exists() && !canDownload) LaunchProblem.NotInstalled(versionId, offline) else null
     }
 
     /** Mojang only made a demo for plain versions from 1.3 on. */

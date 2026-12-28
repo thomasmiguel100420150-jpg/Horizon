@@ -26,15 +26,24 @@ public class MinecraftAccount {
     public String username = "Steve";
     public String selectedVersion = "1.7.10";
     public boolean isMicrosoft = false;
+    public boolean isElyBy = false;
     public String msaRefreshToken = "0";
     public String xuid;
     public long expiresAt;
     public String skinFaceBase64;
-    private Bitmap mFaceCache;
-    
+    private transient Bitmap mFaceCache; // Not a part of the saved file
+
+    /**
+     * What the launcher calls this account: the name of its file, and "the current profile".
+     * Ely.by has its own names, so a player can have the same one there and with Microsoft.
+     */
+    public String getId() {
+        return isElyBy ? username + "@ely.by" : username;
+    }
+
     void updateSkinFace(String uuid) {
         try {
-            File skinFile = getSkinFaceFile(username);
+            File skinFile = getSkinFaceFile(getId());
             Tools.downloadFile("https://mc-heads.net/head/" + uuid + "/100", skinFile.getAbsolutePath());
             
             Log.i("SkinLoader", "Update skin face success");
@@ -46,11 +55,11 @@ public class MinecraftAccount {
     }
 
     public boolean isLocal(){
-        return accessToken.equals("0") && !username.startsWith("Demo.");
+        return accessToken.equals("0") && !isDemo();
     }
 
     public boolean isDemo(){
-        return username.startsWith("Demo.");
+        return !isElyBy && username.startsWith("Demo.");
     }
     
     public void updateSkinFace() {
@@ -63,7 +72,7 @@ public class MinecraftAccount {
     }
     
     public String save() throws IOException {
-        return save(Tools.DIR_ACCOUNT_NEW + "/" + username + ".json");
+        return save(Tools.DIR_ACCOUNT_NEW + "/" + getId() + ".json");
     }
     
     public static MinecraftAccount parse(String content) throws JsonSyntaxException {
@@ -102,7 +111,7 @@ public class MinecraftAccount {
     public Bitmap getSkinFace(){
         if(isLocal()) return null;
 
-        File skinFaceFile = getSkinFaceFile(username);
+        File skinFaceFile = getSkinFaceFile(getId());
         if (!skinFaceFile.exists()) {
             // Legacy version, storing the head inside the json as base 64
             if(skinFaceBase64 == null) return null;
@@ -117,15 +126,15 @@ public class MinecraftAccount {
         return mFaceCache;
     }
 
-    public static Bitmap getSkinFace(String username) {
-        return BitmapFactory.decodeFile(getSkinFaceFile(username).getAbsolutePath());
+    public static Bitmap getSkinFace(String accountId) {
+        return BitmapFactory.decodeFile(getSkinFaceFile(accountId).getAbsolutePath());
     }
 
-    private static File getSkinFaceFile(String username) {
-        return new File(Tools.DIR_CACHE, username + ".png");
+    public static File getSkinFaceFile(String accountId) {
+        return new File(Tools.DIR_CACHE, accountId + ".png");
     }
 
-    private static boolean accountExists(String username){
-        return new File(Tools.DIR_ACCOUNT_NEW + "/" + username + ".json").exists();
+    private static boolean accountExists(String accountId){
+        return new File(Tools.DIR_ACCOUNT_NEW + "/" + accountId + ".json").exists();
     }
 }

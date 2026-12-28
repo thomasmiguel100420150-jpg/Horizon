@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.Installation
 import app.horizon.launcher.ui.components.ActionIconButton
 import app.horizon.launcher.ui.components.Group
@@ -58,7 +59,7 @@ fun HomeScreen(
     onSelect: (installationId: String) -> Unit = {},
     onEdit: (installationId: String) -> Unit = {},
     onNewInstallation: () -> Unit = {},
-    onSignIn: () -> Unit = {},
+    onAddAccount: (AccountKind) -> Unit = {},
     onOpenAccounts: () -> Unit = {},
     onOpenGameFolder: () -> Unit = {},
     onEditControls: () -> Unit = {},
@@ -85,7 +86,7 @@ fun HomeScreen(
                 onCancel = onCancel,
                 onSwitch = { choosing = true },
                 onEdit = onEdit,
-                onSignIn = onSignIn,
+                onAddAccount = onAddAccount,
                 onOpenAccounts = onOpenAccounts,
                 onNewInstallation = onNewInstallation,
             )

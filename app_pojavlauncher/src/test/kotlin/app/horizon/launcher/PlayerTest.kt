@@ -2,6 +2,11 @@ package app.horizon.launcher
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.view.View
+import android.view.ViewGroup
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
@@ -10,6 +15,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.onAllNodesWithText
@@ -20,16 +26,20 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.core.view.children
 import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.AccountsState
+import app.horizon.launcher.engine.ElyByAnswer
 import app.horizon.launcher.engine.InstallProblem
 import app.horizon.launcher.engine.InstallState
 import app.horizon.launcher.engine.LaunchProblem
 import app.horizon.launcher.engine.LaunchState
 import app.horizon.launcher.engine.LoaderVersion
 import app.horizon.launcher.engine.ModLoader
+import app.horizon.launcher.engine.UiText
 import app.horizon.launcher.engine.VersionIds
 import app.horizon.launcher.ui.SampleData
+import app.horizon.launcher.ui.accounts.ELY_BY
 import app.horizon.launcher.ui.navigation.Shortcut
 import com.google.common.truth.Truth.assertThat
 import net.kdt.pojavlaunch.R
@@ -120,16 +130,102 @@ class PlayerTest(device: Device) : LauncherTest(device) {
     }
 
     @Test
+    fun `offline accounts need the Microsoft account only once`() {
+        services.accounts.state.value = AccountsState(loaded = true)
+        start()
+        tap(R.string.ui_account_offline)
+        compose.onNodeWithText(text(R.string.ui_confirm_game_text)).assertIsDisplayed()
+        tapInDialog(R.string.ui_sign_in_microsoft)
+        signInOnMicrosoftsPage()
+        services.accounts.finishSignIn(SampleData.microsoft)
+
+        // What the player wanted opens by itself
+        compose.onNodeWithText(text(R.string.ui_offline_explanation)).assertIsDisplayed()
+        compose.onNode(hasSetTextAction()).performTextInput("Birch_7")
+        tap(R.string.ui_add)
+        assertThat(services.accounts.state.value.current?.name).isEqualTo("Birch_7")
+
+        // The Microsoft account isn't needed anymore
+        services.accounts.remove(SampleData.microsoft.id)
+        services.accounts.select("Birch_7")
+        tap(R.string.ui_nav_accounts)
+        tap(R.string.ui_add_offline_text)
+        compose.onNode(hasSetTextAction()).performTextInput("Cedar_8")
+        tap(R.string.ui_add)
+        tap(R.string.ui_nav_home)
+        tapButton(R.string.ui_play)
+        assertThat(services.accounts.state.value.current?.name).isEqualTo("Cedar_8")
+        assertThat(services.game.launched).containsExactly(SampleData.latest.id)
+    }
+
+    @Test
+    fun `doesn't ask again when the player goes back or has only the demo`() {
+        services.accounts.state.value = AccountsState(loaded = true)
+        start()
+        tap(R.string.ui_account_offline)
+        tapInDialog(R.string.ui_sign_in_microsoft)
+        back()
+        compose.onNode(isDialog()).assertDoesNotExist()
+
+        tap(ELY_BY)
+        tapInDialog(R.string.ui_sign_in_microsoft)
+        signInOnMicrosoftsPage()
+        services.accounts.finishSignIn(SampleData.demo)
+        compose.onNodeWithText(text(R.string.ui_demo_title)).assertIsDisplayed()
+        tapInDialog(R.string.ui_ok)
+        compose.onNode(isDialog()).assertDoesNotExist()
+    }
+
+    @Test
+    fun `signs in with Ely_by`() {
+        services.accounts.elyByAnswers += listOf(
+            ElyByAnswer.Refused(UiText(R.string.ui_elyby_wrong)),
+            ElyByAnswer.CodeNeeded,
+            ElyByAnswer.Refused(UiText(R.string.ui_elyby_wrong_code)),
+            ElyByAnswer.SignedIn,
+        )
+        services.accounts.remove(SampleData.elyBy.id)
+        start()
+        tap(R.string.ui_nav_accounts)
+        tap(R.string.ui_add_elyby_text)
+        tapInDialog(R.string.ui_sign_in)
+        assertThat(services.accounts.elyByRequests).isEmpty() // Nothing was typed yet
+
+        compose.onNode(hasSetTextAction() and hasText(text(R.string.ui_elyby_login))).performTextInput("River ")
+        compose.onNode(hasSetTextAction() and hasText(text(R.string.ui_password))).performTextInput("wrong")
+        tapInDialog(R.string.ui_sign_in)
+        compose.onNodeWithText(text(R.string.ui_elyby_wrong)).assertIsDisplayed()
+
+        compose.onNode(hasSetTextAction() and hasText(text(R.string.ui_password))).performTextReplacement("right")
+        tapInDialog(R.string.ui_sign_in)
+        compose.onNode(hasSetTextAction()).performTextInput("111111")
+        tapInDialog(R.string.ui_sign_in)
+        compose.onNodeWithText(text(R.string.ui_elyby_wrong_code)).assertIsDisplayed()
+        compose.onNode(hasSetTextAction()).performTextReplacement("222222")
+        tapInDialog(R.string.ui_sign_in)
+
+        assertThat(services.accounts.elyByRequests)
+            .containsExactly("River wrong", "River right", "River right 111111", "River right 222222").inOrder()
+        compose.onNode(isDialog()).assertDoesNotExist()
+        assertThat(services.accounts.state.value.current).isEqualTo(SampleData.elyBy)
+
+        // Nothing that was typed is still there the next time
+        tap(R.string.ui_add_elyby_text)
+        tapInDialog(R.string.ui_sign_in)
+        assertThat(services.accounts.elyByRequests).hasSize(4)
+    }
+
+    @Test
     fun `removes an account only after asking`() {
         start()
         tap(R.string.ui_nav_accounts)
         val question = text(R.string.ui_remove_account_title, SampleData.offline.name)
         tapIcon(question)
         tap(R.string.ui_cancel)
-        assertThat(services.accounts.state.value.accounts).hasSize(2)
+        assertThat(services.accounts.state.value.accounts).hasSize(3)
         tapIcon(question)
         tap(R.string.ui_remove)
-        assertThat(services.accounts.state.value.accounts).containsExactly(SampleData.microsoft)
+        assertThat(services.accounts.state.value.accounts).containsExactly(SampleData.microsoft, SampleData.elyBy)
     }
 
     @Test
@@ -265,6 +361,25 @@ class PlayerTest(device: Device) : LauncherTest(device) {
         restoration.emulateSavedInstanceStateRestore()
         compose.onNodeWithText(text(R.string.ui_language_note)).assertIsDisplayed()
         assertSelected(R.string.ui_nav_settings)
+    }
+
+    /** Microsoft's page ends with an address that only the launcher knows what to do with. */
+    private fun signInOnMicrosoftsPage() {
+        fun View.findPage(): WebView? = this as? WebView ?: (this as? ViewGroup)?.children?.firstNotNullOfOrNull { it.findPage() }
+        compose.runOnUiThread {
+            val page = checkNotNull(compose.activity.window.decorView.findPage()) { "The sign-in page isn't open" }
+            val request = object : WebResourceRequest {
+                override fun getUrl() = Uri.parse("ms-xal-00000000402b5328://auth/?code=M.C123")
+                override fun isForMainFrame() = true
+                override fun isRedirect() = true
+                override fun hasGesture() = false
+                override fun getMethod() = "GET"
+                override fun getRequestHeaders() = emptyMap<String, String>()
+            }
+            assertThat(shadowOf(page).webViewClient.shouldOverrideUrlLoading(page, request)).isTrue()
+        }
+        compose.waitForIdle()
+        assertThat(services.accounts.codes.last()).isEqualTo("M.C123")
     }
 
     private fun assertSelected(label: Int) {

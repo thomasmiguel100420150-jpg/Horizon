@@ -64,6 +64,7 @@ import net.kdt.pojavlaunch.memory.SelfMapsParser;
 import net.kdt.pojavlaunch.multirt.MultiRTUtils;
 import net.kdt.pojavlaunch.multirt.Runtime;
 import net.kdt.pojavlaunch.plugins.FFmpegPlugin;
+import net.kdt.pojavlaunch.authenticator.elyby.ElyByGame;
 import net.kdt.pojavlaunch.prefs.LauncherPreferences;
 import net.kdt.pojavlaunch.tasks.AsyncAssetManager;
 import net.kdt.pojavlaunch.utils.DateUtils;
@@ -489,6 +490,8 @@ public final class Tools {
             javaArgList.add("-Djna.boot.library.path="+dirPath);
         }
         javaArgList.add("-Djava.library.path="+javaLibraryPath);
+
+        if (minecraftAccount.isElyBy) javaArgList.addAll(ElyByGame.getJavaArguments());
 
         javaArgList.addAll(Arrays.asList(getMinecraftJVMArgs(versionId, gamedir)));
         javaArgList.add("-cp"); javaArgList.add(launchClasspath);
@@ -1837,17 +1840,24 @@ public final class Tools {
         return currentProfile != null && currentProfile.isDemo();
     }
 
-    public static boolean isLocalProfile(Context ctx){
-        MinecraftAccount currentProfile = PojavProfile.getCurrentProfileContent(ctx, null);
-        return currentProfile == null || currentProfile.isLocal();
-    }
+    /**
+     * Whether the player owns the game. Signing in with a Microsoft account that has it is enough once: from
+     * then on, offline and Ely.by accounts work on their own, even when that account is removed again.
+     */
     public static boolean hasOnlineProfile(){
+        if (LauncherPreferences.DEFAULT_PREF.getBoolean(LauncherPreferences.PREF_KEY_OWNS_GAME, false)) return true;
         for (MinecraftAccount accountToCheck : getAllProfiles()) {
-            if (!accountToCheck.isLocal() && !accountToCheck.isDemo()) {
+            if (accountToCheck.isMicrosoft && !accountToCheck.isDemo()) {
+                LauncherPreferences.DEFAULT_PREF.edit().putBoolean(LauncherPreferences.PREF_KEY_OWNS_GAME, true).apply();
                 return true;
             }
         }
         return false;
+    }
+
+    /** Whether the game's files may be downloaded: by its owners, and by everyone for the demo. */
+    public static boolean canDownloadGame(Context ctx) {
+        return hasOnlineProfile() || isDemoProfile(ctx);
     }
 
     public static void hasNoOnlineProfileDialog(Activity activity, @Nullable Runnable run, @Nullable String customTitle, @Nullable String customMessage){

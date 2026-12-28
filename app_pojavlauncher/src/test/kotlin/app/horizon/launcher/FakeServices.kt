@@ -10,6 +10,7 @@ import app.horizon.launcher.engine.AccountsState
 import app.horizon.launcher.engine.Boot
 import app.horizon.launcher.engine.BootState
 import app.horizon.launcher.engine.DeviceTraits
+import app.horizon.launcher.engine.ElyByAnswer
 import app.horizon.launcher.engine.EngineTask
 import app.horizon.launcher.engine.ExternalScreens
 import app.horizon.launcher.engine.GameLauncher
@@ -36,6 +37,7 @@ import app.horizon.launcher.engine.VersionCatalogState
 import app.horizon.launcher.ui.SampleData
 import app.horizon.launcher.ui.theme.AppearanceStore
 import java.io.IOException
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -71,26 +73,48 @@ class FakeTasks : TaskMonitor {
 }
 
 class FakeAccounts : AccountRepository {
-    override val state = MutableStateFlow(
-        AccountsState(true, listOf(SampleData.microsoft, SampleData.offline), SampleData.microsoft.name),
-    )
+    override val state = MutableStateFlow(AccountsState(true, SampleData.accounts, SampleData.microsoft.id))
     override val signIn = MutableStateFlow<SignInState>(SignInState.Idle)
     val codes = mutableListOf<String>()
 
+    /** What Ely.by says to the next requests. Without an answer it takes forever. */
+    val elyByAnswers = ArrayDeque<ElyByAnswer>()
+
+    /** The requests so far, as "login password code". */
+    val elyByRequests = mutableListOf<String>()
+
     override fun refresh() {}
 
-    override fun select(name: String) = state.update { it.copy(currentName = name) }
+    override fun select(id: String) = state.update { it.copy(currentId = id) }
 
-    override fun remove(name: String) = state.update { before ->
-        val left = before.accounts.filterNot { it.name == name }
-        before.copy(accounts = left, currentName = left.firstOrNull()?.name)
+    override fun remove(id: String) = state.update { before ->
+        val left = before.accounts.filterNot { it.id == id }
+        before.copy(accounts = left, currentId = left.firstOrNull()?.id)
     }
 
-    override fun addOffline(name: String) =
-        state.update { it.copy(accounts = it.accounts + Account(name, AccountKind.Offline), currentName = name) }
+    override fun addOffline(name: String) = add(Account(name, AccountKind.Offline))
+
+    override suspend fun signInElyBy(login: String, password: String, code: String): ElyByAnswer {
+        elyByRequests += "$login $password $code".trim()
+        val answer = elyByAnswers.removeFirstOrNull() ?: awaitCancellation()
+        if (answer == ElyByAnswer.SignedIn) add(SampleData.elyBy)
+        return answer
+    }
 
     override fun signIn(authorizationCode: String) {
         codes += authorizationCode
+        signIn.value = SignInState.Working(1, renewing = false)
+    }
+
+    /** Ends a sign-in that [signIn] started. */
+    fun finishSignIn(account: Account) {
+        add(account)
+        signIn.value = SignInState.Done(account)
+    }
+
+    private fun add(account: Account) = state.update { before ->
+        val accounts = before.accounts.filterNot { it.id == account.id } + account
+        AccountsState(true, accounts, account.id, before.ownsGame || account.kind == AccountKind.Microsoft)
     }
 
     override fun renewSessionIfNeeded() {}

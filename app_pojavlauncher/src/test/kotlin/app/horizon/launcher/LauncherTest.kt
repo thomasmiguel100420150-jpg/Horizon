@@ -8,8 +8,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
@@ -79,6 +82,9 @@ abstract class LauncherTest(private val device: Device) {
         .tap()
 
     protected fun tapIcon(description: String) = compose.onNodeWithContentDescription(description).tap()
+
+    protected fun tapInDialog(@StringRes label: Int) =
+        compose.onNode(hasText(text(label)) and hasClickAction() and hasAnyAncestor(isDialog())).tap()
 
     private fun SemanticsNodeInteraction.tap() {
         performClick()

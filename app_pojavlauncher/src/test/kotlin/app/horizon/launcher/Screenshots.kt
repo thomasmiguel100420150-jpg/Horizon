@@ -1,9 +1,13 @@
 package app.horizon.launcher
 
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.performTextInput
 import app.horizon.launcher.engine.AccountsState
 import app.horizon.launcher.engine.BootState
+import app.horizon.launcher.engine.ElyByAnswer
 import app.horizon.launcher.engine.LaunchProblem
 import app.horizon.launcher.engine.LaunchState
+import app.horizon.launcher.engine.UiText
 import app.horizon.launcher.ui.SampleData
 import app.horizon.launcher.ui.theme.Palette
 import app.horizon.launcher.ui.theme.ThemeMode
@@ -31,6 +35,13 @@ class Screenshots(private val device: Device) : LauncherTest(device) {
             "build/outputs/screenshots/$name-${device.name}.png",
             RoborazziOptions(taskType = RoborazziTaskType.Record),
         )
+    }
+
+    private fun typeElyByAccount() {
+        val fields = compose.onAllNodes(hasSetTextAction())
+        fields[0].performTextInput("RiverStone")
+        fields[1].performTextInput("not a real password")
+        tapInDialog(R.string.ui_sign_in)
     }
 
     @Test
@@ -88,6 +99,40 @@ class Screenshots(private val device: Device) : LauncherTest(device) {
     fun accountsEmpty() {
         services.accounts.state.value = AccountsState(loaded = true)
         shoot("accounts-empty", dark = true) { tap(R.string.ui_nav_accounts) }
+    }
+
+    @Test
+    fun confirmGame() {
+        services.accounts.state.value = AccountsState(loaded = true)
+        shoot("confirm-game") { tap(R.string.ui_account_offline) }
+    }
+
+    @Test
+    fun elyBy() = shoot("elyby") {
+        tap(R.string.ui_nav_accounts)
+        scrollTo(text(R.string.ui_add_elyby_text))
+        tap(R.string.ui_add_elyby_text)
+    }
+
+    @Test
+    fun elyByWorking() = shoot("elyby-working") {
+        tap(R.string.ui_nav_accounts)
+        scrollTo(text(R.string.ui_add_elyby_text))
+        tap(R.string.ui_add_elyby_text)
+        typeElyByAccount()
+    }
+
+    @Test
+    fun elyByCode() {
+        services.accounts.elyByAnswers += listOf(ElyByAnswer.CodeNeeded, ElyByAnswer.Refused(UiText(R.string.ui_elyby_wrong_code)))
+        shoot("elyby-code", dark = true) {
+            tap(R.string.ui_nav_accounts)
+            scrollTo(text(R.string.ui_add_elyby_text))
+            tap(R.string.ui_add_elyby_text)
+            typeElyByAccount()
+            compose.onNode(hasSetTextAction()).performTextInput("123456")
+            tapInDialog(R.string.ui_sign_in)
+        }
     }
 
     @Test

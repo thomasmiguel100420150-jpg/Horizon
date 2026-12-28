@@ -28,6 +28,7 @@ private data class Credit(val name: String, val license: String, val url: String
 private val Credits = listOf(
     Credit("Amethyst (AngelAuraMC)", "LGPL-3.0", "https://github.com/AngelAuraMC/Amethyst-Android"),
     Credit("PojavLauncher", "LGPL-3.0", "https://github.com/PojavLauncherTeam/PojavLauncher"),
+    Credit("authlib-injector", "AGPL-3.0", "https://github.com/yushijinhun/authlib-injector"),
     Credit("Jetpack Compose", "Apache-2.0", "https://developer.android.com/compose"),
     Credit("Material Symbols", "Apache-2.0", "https://fonts.google.com/icons"),
     Credit("Google Sans Flex", "OFL-1.1", "https://fonts.google.com/specimen/Google+Sans+Flex"),

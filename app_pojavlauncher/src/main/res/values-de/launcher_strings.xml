@@ -111,15 +111,19 @@
     <string name="ui_install_failed_not_finished">Das Installationsprogramm wurde geschlossen, bevor es fertig war. Du kannst es neu starten.</string>
 
     <!-- Accounts -->
-    <string name="ui_accounts_empty_text">Verwende das Microsoft-Konto, mit dem du Minecraft: Java Edition gekauft hast. Danach kannst du hier weitere Konten hinzufügen.</string>
+    <string name="ui_accounts_empty_text">Melde dich einmal mit dem Microsoft-Konto an, mit dem du Minecraft: Java Edition gekauft hast. Danach funktionieren Offline- und Ely.by-Konten für sich allein.</string>
     <string name="ui_add_account">Konto hinzufügen</string>
     <string name="ui_account_microsoft">Microsoft-Konto</string>
+    <!-- Ely.by is the name of a website with its own accounts for Minecraft. -->
+    <string name="ui_account_elyby">Ely.by-Konto</string>
     <string name="ui_account_offline">Offline-Konto</string>
     <string name="ui_account_demo">Demo</string>
     <string name="ui_account_in_use">%1$s, in Verwendung</string>
     <string name="ui_add_microsoft_text">Öffnet die Anmeldeseite von Microsoft</string>
     <string name="ui_add_offline_text">Zum Alleinspielen, ohne Anmeldung</string>
-    <string name="ui_add_offline_locked">Verfügbar, sobald du dich mit einem Konto angemeldet hast, das das Spiel besitzt</string>
+    <string name="ui_add_elyby_text">Mit eigenen Skins und Servern</string>
+    <string name="ui_confirm_game_title">Bestätige zuerst, dass du das Spiel hast</string>
+    <string name="ui_confirm_game_text">Melde dich einmal mit dem Microsoft-Konto an, mit dem du Minecraft: Java Edition gekauft hast. Danach funktionieren Offline- und Ely.by-Konten für sich allein, auch wenn du das Microsoft-Konto wieder entfernst.</string>
     <string name="ui_remove_account_title">%1$s entfernen?</string>
     <string name="ui_remove_account_text">Das Konto wird nur aus diesem Launcher entfernt. Deine Welten bleiben auf diesem Gerät.</string>
     <string name="ui_offline_explanation">Reicht zum Alleinspielen. Auf die meisten Server kommst du nur mit einem Microsoft-Konto.</string>
@@ -127,6 +131,19 @@
     <string name="ui_offline_name_rules">3 bis 16 Zeichen</string>
     <string name="ui_offline_name_characters">Nur die Buchstaben A bis Z, Ziffern und Unterstriche</string>
     <string name="ui_offline_name_used">Du hast schon ein Konto mit diesem Namen</string>
+    <string name="ui_sign_in_elyby">Mit Ely.by anmelden</string>
+    <string name="ui_elyby_text">Dein Passwort geht nur an Ely.by, und der Launcher speichert es nicht.</string>
+    <string name="ui_elyby_login">E-Mail oder Benutzername</string>
+    <string name="ui_password">Passwort</string>
+    <string name="ui_show_password">Passwort anzeigen</string>
+    <string name="ui_hide_password">Passwort verbergen</string>
+    <string name="ui_elyby_register">Ely.by-Konto erstellen</string>
+    <string name="ui_elyby_code_text">Dieses Konto ist mit einem zweiten Schritt geschützt. Gib den Code aus deiner Authenticator-App ein.</string>
+    <string name="ui_elyby_code">Code</string>
+    <string name="ui_elyby_wrong">Name, E-Mail oder Passwort stimmt nicht</string>
+    <string name="ui_elyby_wrong_code">Dieser Code stimmt nicht. Warte auf den nächsten und versuche es noch einmal.</string>
+    <string name="ui_elyby_refused">Ely.by antwortet: %1$s</string>
+    <string name="ui_elyby_unavailable">Ely.by ist nicht erreichbar. Versuche es später noch einmal.</string>
     <string name="ui_signing_in">Du wirst angemeldet…</string>
     <string name="ui_signed_in">Angemeldet als %1$s</string>
     <string name="ui_sign_in_no_connection">Keine Verbindung</string>
@@ -134,6 +151,7 @@
     <string name="ui_sign_in_failed">Beim Anmelden ist etwas schiefgegangen.</string>
     <string name="ui_sign_in_failed_title">Du bist nicht angemeldet</string>
     <string name="ui_session_expired">Melde dich neu mit deinem Microsoft-Konto an, um auf Servern zu spielen.</string>
+    <string name="ui_session_expired_elyby">Melde dich neu mit deinem Ely.by-Konto an, um auf Servern zu spielen.</string>
     <string name="ui_sign_in">Anmelden</string>
     <string name="ui_demo_title">Dieses Konto besitzt das Spiel nicht</string>
     <string name="ui_demo_text">Du kannst trotzdem die Demo von Minecraft: Java Edition spielen. Für das ganze Spiel kaufst du es mit diesem Konto, oder du meldest dich mit einem anderen an.</string>
@@ -146,7 +164,7 @@
     <string name="ui_problem_list_text">Die Versionsliste konnte nicht geladen werden. Prüfe deine Verbindung oder wähle eine Version, die schon installiert ist.</string>
     <string name="ui_problem_not_installed_title">%1$s ist noch nicht installiert</string>
     <string name="ui_problem_not_installed_offline">Diese Version muss erst heruntergeladen werden, und dieses Gerät ist nicht online.</string>
-    <string name="ui_problem_not_installed_account">Offline-Konten können das Spiel nicht herunterladen. Starte diese Version einmal mit deinem Microsoft-Konto.</string>
+    <string name="ui_problem_not_installed_account">Melde dich einmal mit dem Microsoft-Konto an, mit dem du Minecraft: Java Edition gekauft hast. Danach kann diese Version heruntergeladen werden.</string>
     <string name="ui_problem_demo_title">Nicht Teil der Demo</string>
     <string name="ui_problem_demo_text">Ohne das Spiel zu besitzen, kannst du Minecraft 1.3.1 und neuer spielen, ohne Mods.</string>
     <string name="ui_problem_sodium_title">Sodium funktioniert hier nicht</string>

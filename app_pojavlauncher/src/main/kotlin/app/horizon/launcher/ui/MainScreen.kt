@@ -36,6 +36,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,8 +61,10 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import app.horizon.launcher.LauncherServices
+import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.ExternalScreens
 import app.horizon.launcher.engine.Installation
+import app.horizon.launcher.ui.accounts.AddAccount
 import app.horizon.launcher.ui.components.Symbol
 import app.horizon.launcher.ui.home.HomeViewModel
 import app.horizon.launcher.ui.navigation.Destination
@@ -85,8 +88,16 @@ internal class LauncherActions(
     /** Shows a short message at the bottom. */
     val say: (text: Int) -> Unit,
     val play: (installationId: String) -> Unit,
+    adding: MutableState<AccountKind?>,
 ) {
+    /** The kind of account that the player is adding at the moment, see [AddAccount]. */
+    var adding by adding
+
     fun signIn() = navigation.navigate(Destination.MicrosoftSignIn)
+
+    fun addAccount(kind: AccountKind) {
+        if (kind == AccountKind.Microsoft) signIn() else adding = kind
+    }
 
     fun newInstallation() = navigation.navigate(Destination.VersionPicker())
 
@@ -154,6 +165,7 @@ internal fun MainScreen(services: LauncherServices, screens: ExternalScreens, sh
             Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing),
         )
     }
+    AddAccount(actions)
     Results(home, actions, messages)
 }
 
@@ -167,6 +179,7 @@ private fun rememberActions(
     val scope = rememberCoroutineScope()
     val resources by rememberUpdatedState(LocalResources.current)
     val startGame = rememberGameStarter(services)
+    val adding = rememberSaveable { mutableStateOf<AccountKind?>(null) }
     return remember(services, screens, navigation, messages) {
         LauncherActions(
             services,
@@ -179,6 +192,7 @@ private fun rememberActions(
                 navigation.returnHome()
                 startGame(installationId)
             },
+            adding = adding,
         )
     }
 }

@@ -59,7 +59,7 @@ internal fun EntryProviderScope<NavKey>.homeEntry(
             onSelect = actions.services.installations::select,
             onEdit = { id -> actions.navigation.showDetail(Destination.InstallationDetails(id), TopLevel.Installations) },
             onNewInstallation = actions::newInstallation,
-            onSignIn = actions::signIn,
+            onAddAccount = actions::addAccount,
             onOpenAccounts = { actions.navigation.switchTo(TopLevel.Accounts) },
             onOpenGameFolder = { actions.openGameFolder(state.current) },
             onEditControls = actions.screens::editControls,
@@ -188,8 +188,7 @@ internal fun EntryProviderScope<NavKey>.accountEntries(actions: LauncherActions,
             signIn = signIn,
             onSelect = accounts::select,
             onRemove = accounts::remove,
-            onSignIn = actions::signIn,
-            onAddOffline = accounts::addOffline,
+            onAdd = actions::addAccount,
         )
     }
 
@@ -197,8 +196,8 @@ internal fun EntryProviderScope<NavKey>.accountEntries(actions: LauncherActions,
         MicrosoftSignInScreen(
             onClose = actions.navigation::goBack,
             onCode = { code ->
-                actions.navigation.goBack()
                 accounts.signIn(code)
+                actions.navigation.goBack()
             },
         )
     }

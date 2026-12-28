@@ -6,6 +6,9 @@ enum class AccountKind {
     /** Signed in with Microsoft and owns Minecraft: Java Edition. */
     Microsoft,
 
+    /** Signed in with Ely.by, which has its own skins and servers. */
+    ElyBy,
+
     /** A name used without signing in. */
     Offline,
 
@@ -18,17 +21,21 @@ data class Account(
     val kind: AccountKind,
     /** File with a picture of the player's head, when there is one. */
     val avatarPath: String? = null,
+    /** Different from the name when the player can have the same one somewhere else. */
+    val id: String = name,
 )
 
 data class AccountsState(
     val loaded: Boolean = false,
     val accounts: List<Account> = emptyList(),
-    val currentName: String? = null,
+    val currentId: String? = null,
+    /**
+     * Signing in once with a Microsoft account that has the game is enough. Offline and Ely.by accounts then
+     * work on their own, even after that account was removed again.
+     */
+    val ownsGame: Boolean = accounts.any { it.kind == AccountKind.Microsoft },
 ) {
-    val current: Account? get() = accounts.firstOrNull { it.name == currentName }
-
-    /** Offline accounts need one account that owns the game. */
-    val ownsGame: Boolean get() = accounts.any { it.kind == AccountKind.Microsoft }
+    val current: Account? get() = accounts.firstOrNull { it.id == currentId }
 
     /** Mods, and the game's files, are for players who own it. The demo has neither. */
     val canUseMods: Boolean get() = ownsGame && current?.kind != AccountKind.Demo
@@ -42,11 +49,26 @@ sealed interface SignInState {
 
     data class Done(val account: Account) : SignInState
 
-    data class Failed(val message: UiText, val details: String?, val renewing: Boolean) : SignInState
+    data class Failed(
+        val message: UiText,
+        val details: String?,
+        val renewing: Boolean,
+        val kind: AccountKind = AccountKind.Microsoft,
+    ) : SignInState
 
     companion object {
         const val STEPS = 5
     }
+}
+
+/** What came back from Ely.by. */
+sealed interface ElyByAnswer {
+    data object SignedIn : ElyByAnswer
+
+    /** The account is protected, so the player also has to type the code from their authenticator app. */
+    data object CodeNeeded : ElyByAnswer
+
+    data class Refused(val reason: UiText) : ElyByAnswer
 }
 
 /** Why a name can't be used for an offline account. */
@@ -59,17 +81,23 @@ interface AccountRepository {
     /** Reads the accounts from disk again. */
     fun refresh()
 
-    fun select(name: String)
+    fun select(id: String)
 
-    fun remove(name: String)
+    fun remove(id: String)
 
-    /** Adds an offline account and selects it. Check the name with [offlineNameProblem] first. */
+    /**
+     * Adds an offline account and selects it. Check the name with [offlineNameProblem] first.
+     * Needs [AccountsState.ownsGame], like [signInElyBy].
+     */
     fun addOffline(name: String)
+
+    /** Signs in with Ely.by and selects the account. [code] is empty unless Ely.by asked for one. */
+    suspend fun signInElyBy(login: String, password: String, code: String): ElyByAnswer
 
     /** Finishes a Microsoft sign-in with the code that the sign-in page returned. */
     fun signIn(authorizationCode: String)
 
-    /** Renews the current Microsoft session when it has expired. Does nothing otherwise. */
+    /** Renews the session of the current account when it has expired. Does nothing otherwise. */
     fun renewSessionIfNeeded()
 
     /** Clears [SignInState.Done] and [SignInState.Failed] once the player has seen them. */

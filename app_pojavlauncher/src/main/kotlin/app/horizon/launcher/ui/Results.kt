@@ -22,6 +22,7 @@ import app.horizon.launcher.ui.components.title
 import app.horizon.launcher.ui.home.HomeState
 import app.horizon.launcher.ui.home.LaunchProblemDialog
 import app.horizon.launcher.ui.navigation.Destination
+import app.horizon.launcher.ui.navigation.TopLevel
 import net.kdt.pojavlaunch.R
 
 /** How launching, signing in and installing ended. They go on in the background, so any screen can be open. */
@@ -48,7 +49,7 @@ private fun LaunchResult(home: HomeState, actions: LauncherActions) {
     LaunchProblemDialog(
         problem = stopped.problem,
         onDismiss = game::dismissProblem,
-        onSignIn = actions::signIn,
+        onSignIn = { actions.navigation.switchTo(TopLevel.Accounts) },
         onNewInstallation = actions::newInstallation,
         onRetry = {
             // Without the list there is nothing to retry, so get that one first.
@@ -88,12 +89,12 @@ private fun SignInResult(actions: LauncherActions, messages: SnackbarHostState) 
             }
         }
         is SignInState.Failed -> if (result.renewing) {
-            val text = stringResource(R.string.ui_session_expired)
+            val text = result.message.asString()
             val signIn = stringResource(R.string.ui_sign_in)
             LaunchedEffect(result) {
                 val answer = messages.showSnackbar(text, signIn, withDismissAction = true, SnackbarDuration.Long)
                 accounts.acknowledgeSignIn()
-                if (answer == SnackbarResult.ActionPerformed) actions.signIn()
+                if (answer == SnackbarResult.ActionPerformed) actions.addAccount(result.kind)
             }
         } else {
             MessageDialog(

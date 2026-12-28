@@ -326,7 +326,7 @@ public class mcAccountSpinner extends AppCompatSpinner implements AdapterView.On
             selectedAccount = PojavProfile.getCurrentProfileContent(getContext(), null);
             int spinnerPosition = selectedAccount == null
                     ? mAccountList.size() <= 1 ? 0 : 1
-                    : mAccountList.indexOf(selectedAccount.username);
+                    : mAccountList.indexOf(selectedAccount.getId());
             setSelection(spinnerPosition, false);
         }
 

@@ -62,9 +62,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.horizon.launcher.engine.Account
+import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.EngineTask
 import app.horizon.launcher.engine.LaunchState
 import app.horizon.launcher.engine.asString
+import app.horizon.launcher.ui.accounts.OtherAccountButtons
 import app.horizon.launcher.ui.components.AccountAvatar
 import app.horizon.launcher.ui.components.DEFAULT_SUN_HEIGHT
 import app.horizon.launcher.ui.components.StrataArtwork
@@ -98,7 +100,7 @@ internal fun Hero(
     onCancel: () -> Unit,
     onSwitch: () -> Unit,
     onEdit: (String) -> Unit,
-    onSignIn: () -> Unit,
+    onAddAccount: (AccountKind) -> Unit,
     onOpenAccounts: () -> Unit,
     onNewInstallation: () -> Unit,
 ) {
@@ -123,7 +125,7 @@ internal fun Hero(
             ) {
                 HeroText(state, colors)
                 Spacer(Modifier.height(if (largeButton) 24.dp else 16.dp))
-                HeroActions(state, colors, largeButton, onPlay, onCancel, onSwitch, onSignIn, onNewInstallation)
+                HeroActions(state, colors, largeButton, onPlay, onCancel, onSwitch, onAddAccount, onNewInstallation)
             }
         }
         Row(
@@ -221,7 +223,7 @@ private fun HeroActions(
     onPlay: (String) -> Unit,
     onCancel: () -> Unit,
     onSwitch: () -> Unit,
-    onSignIn: () -> Unit,
+    onAddAccount: (AccountKind) -> Unit,
     onNewInstallation: () -> Unit,
 ) {
     val kind = when {
@@ -240,14 +242,17 @@ private fun HeroActions(
     ) { shown ->
         when (shown) {
             ActionKind.None -> Spacer(Modifier.height(buttonHeight(large)))
-            ActionKind.SignIn -> BigButton(
-                label = stringResource(R.string.ui_sign_in_microsoft),
-                icon = R.drawable.sym_login,
-                colors = colors,
-                large = false,
-                onClick = onSignIn,
-                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
-            )
+            ActionKind.SignIn -> Column(Modifier.widthIn(max = 420.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                BigButton(
+                    label = stringResource(R.string.ui_sign_in_microsoft),
+                    icon = R.drawable.sym_login,
+                    colors = colors,
+                    large = false,
+                    onClick = { onAddAccount(AccountKind.Microsoft) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OtherAccountButtons(onAddAccount, colors.overlayButton(), Modifier.padding(top = 8.dp))
+            }
             ActionKind.SigningIn -> TaskLine(stringResource(R.string.ui_signing_in), colors, Modifier.height(buttonHeight(large)))
             ActionKind.NewInstallation -> BigButton(
                 label = stringResource(R.string.ui_new_installation),
@@ -305,6 +310,13 @@ private fun TaskLine(text: String, colors: StrataColors, modifier: Modifier) {
         Text(text, style = MaterialTheme.typography.bodyMedium, color = colors.onGround)
     }
 }
+
+/** For the buttons that matter less than the big one. */
+@Composable
+private fun StrataColors.overlayButton() = ButtonDefaults.filledTonalButtonColors(
+    containerColor = onGround.copy(alpha = 0.16f),
+    contentColor = onGround,
+)
 
 private fun buttonHeight(large: Boolean) =
     if (large) ButtonDefaults.LargeContainerHeight else ButtonDefaults.MediumContainerHeight
