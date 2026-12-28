@@ -11,12 +11,15 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.getSystemService
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
 import app.horizon.launcher.engine.BootState
 import app.horizon.launcher.engine.amethyst.EngineScreens
 import app.horizon.launcher.ui.LauncherApp
 import app.horizon.launcher.ui.navigation.Shortcut
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import net.kdt.pojavlaunch.R
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor
 import net.kdt.pojavlaunch.prefs.LauncherPreferences
@@ -46,7 +49,11 @@ class AppActivity : AppCompatActivity() {
         services.appearance.applyNightMode()
         services.boot.start()
         ProgressKeeper.addTaskCountListener(startNotification)
-        ProgressKeeper.addTaskCountListener(backgroundWork)
+        lifecycleScope.launch {
+            // Unpacking files at the start is quick, that needs no notification.
+            services.boot.state.first { it == BootState.Ready }
+            ProgressKeeper.addTaskCountListener(backgroundWork)
+        }
         val screens = EngineScreens(this)
         setContent { LauncherApp(services, screens, shortcuts) }
     }

@@ -134,7 +134,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
         Intent gameServiceIntent = new Intent(this, GameService.class);
         // Start the service a bit early
-        ContextCompat.startForegroundService(this, gameServiceIntent);
+        startGameService(gameServiceIntent);
         initLayout(R.layout.activity_basemain);
         CallbackBridge.addGrabListener(touchpad);
         CallbackBridge.addGrabListener(minecraftGLView);
@@ -213,6 +213,16 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
         ContextExecutor.setActivity(this);
         //Now, attach to the service. The game will only start when this happens, to make sure that we know the right state.
         bindService(gameServiceIntent, this, 0);
+    }
+
+    private void startGameService(Intent intent) {
+        try {
+            // startForegroundService() would end the app if a slow device needs more than a few seconds
+            // to get to the notification
+            startService(intent);
+        }catch (IllegalStateException e) {
+            ContextCompat.startForegroundService(this, intent);
+        }
     }
 
     protected void initLayout(int resId) {
