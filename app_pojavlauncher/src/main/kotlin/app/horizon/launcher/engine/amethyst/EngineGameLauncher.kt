@@ -6,6 +6,7 @@ import android.util.Log
 import app.horizon.launcher.engine.GameLauncher
 import app.horizon.launcher.engine.LaunchProblem
 import app.horizon.launcher.engine.LaunchState
+import app.horizon.launcher.engine.ModLoader
 import app.horizon.launcher.engine.TaskKind
 import app.horizon.launcher.engine.VersionIds
 import java.io.File
@@ -27,6 +28,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 import net.kdt.pojavlaunch.JMinecraftVersionList
 import net.kdt.pojavlaunch.PojavProfile
 import net.kdt.pojavlaunch.Tools
+import net.kdt.pojavlaunch.extra.ExtraConstants
+import net.kdt.pojavlaunch.extra.ExtraCore
 import net.kdt.pojavlaunch.lifecycle.ContextAwareDoneListener
 import net.kdt.pojavlaunch.lifecycle.ContextExecutor
 import net.kdt.pojavlaunch.lifecycle.ContextExecutorTask
@@ -114,7 +117,12 @@ internal class EngineGameLauncher(
             return LaunchProblem.VersionListMissing
         }
         val listed = AsyncMinecraftDownloader.getListedVersion(versionId)
-        if (playsDemo && !supportsDemo(listed)) return LaunchProblem.DemoVersion
+        if (playsDemo && !supportsDemo(listed)) {
+            // Without the list there is no telling, unless it's a version with a mod loader.
+            val isUnknown = ExtraCore.getValue(ExtraConstants.RELEASE_TABLE) == null &&
+                VersionIds.describe(versionId).loader == ModLoader.Vanilla
+            return if (isUnknown) LaunchProblem.VersionListMissing else LaunchProblem.DemoVersion
+        }
         if (!Tools.isOnline(activity)) {
             // Nothing can be downloaded, so everything must be here already.
             missingVersion(versionId)?.let { return LaunchProblem.NotInstalled(it) }

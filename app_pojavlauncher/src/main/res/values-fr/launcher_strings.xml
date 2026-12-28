@@ -226,7 +226,7 @@
     <string name="ui_problem_no_account_title">Pas encore de compte</string>
     <string name="ui_problem_busy_title">Une autre tâche est en cours</string>
     <string name="ui_problem_busy_text">Attendez la fin du téléchargement ou de l’installation en cours, puis réessayez.</string>
-    <string name="ui_problem_list_title">Dernière version introuvable</string>
+    <string name="ui_problem_list_title">Version introuvable</string>
     <string name="ui_problem_list_text">La liste des versions n’a pas pu être chargée. Vérifiez votre connexion, ou choisissez une version déjà installée.</string>
     <string name="ui_problem_not_installed_title">%1$s n’est pas encore installé</string>
     <string name="ui_problem_not_installed_text">Il faut d’abord le télécharger, et cet appareil n’est pas en ligne.</string>

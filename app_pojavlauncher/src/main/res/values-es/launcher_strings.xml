@@ -226,7 +226,7 @@
     <string name="ui_problem_no_account_title">Aún no hay ninguna cuenta</string>
     <string name="ui_problem_busy_title">Hay otra tarea en marcha</string>
     <string name="ui_problem_busy_text">Espera a que termine la descarga o instalación actual e inténtalo de nuevo.</string>
-    <string name="ui_problem_list_title">No se encuentra la última versión</string>
+    <string name="ui_problem_list_title">No se encuentra esta versión</string>
     <string name="ui_problem_list_text">No se ha podido cargar la lista de versiones. Comprueba tu conexión o elige una versión que ya tengas instalada.</string>
     <string name="ui_problem_not_installed_title">%1$s aún no está instalado</string>
     <string name="ui_problem_not_installed_text">Primero hay que descargarlo, y este dispositivo no tiene conexión.</string>

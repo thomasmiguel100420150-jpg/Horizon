@@ -226,7 +226,7 @@
     <string name="ui_problem_no_account_title">Noch kein Konto</string>
     <string name="ui_problem_busy_title">Etwas anderes läuft noch</string>
     <string name="ui_problem_busy_text">Warte, bis der Download oder die Installation fertig ist, und versuche es dann noch einmal.</string>
-    <string name="ui_problem_list_title">Neueste Version nicht gefunden</string>
+    <string name="ui_problem_list_title">Version nicht gefunden</string>
     <string name="ui_problem_list_text">Die Versionsliste konnte nicht geladen werden. Prüfe deine Verbindung oder wähle eine Version, die schon installiert ist.</string>
     <string name="ui_problem_not_installed_title">%1$s ist noch nicht installiert</string>
     <string name="ui_problem_not_installed_text">Diese Version muss erst heruntergeladen werden, und dieses Gerät ist nicht online.</string>

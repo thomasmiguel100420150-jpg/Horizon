@@ -23,7 +23,7 @@ sealed interface LaunchProblem {
     /** Something else is still downloading or installing. */
     data object Busy : LaunchProblem
 
-    /** "Latest release" can't be resolved without the version list. */
+    /** Without the version list, nobody knows what "Latest release" is, or what has a demo. */
     data object VersionListMissing : LaunchProblem
 
     /** The version isn't on this device, and there is no connection to download it. */
