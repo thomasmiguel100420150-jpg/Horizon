@@ -12,7 +12,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
@@ -144,7 +144,7 @@ internal fun ElyByDialog(
                         label = { Text(stringResource(R.string.ui_elyby_code)) },
                         supportingText = problem?.let { { Text(it) } },
                         isError = problem != null,
-                        inputTransformation = InputTransformation.maxLength(MAX_CODE_LENGTH),
+                        inputTransformation = InputTransformation.maxLengthTrim(MAX_CODE_LENGTH),
                         lineLimits = TextFieldLineLimits.SingleLine,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
                         onKeyboardAction = { onSubmit() },

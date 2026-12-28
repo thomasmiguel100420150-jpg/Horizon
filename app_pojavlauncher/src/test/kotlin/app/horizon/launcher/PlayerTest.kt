@@ -7,12 +7,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
@@ -24,12 +27,14 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.core.view.children
 import app.horizon.launcher.engine.AccountKind
 import app.horizon.launcher.engine.AccountsState
 import app.horizon.launcher.engine.ElyByAnswer
+import app.horizon.launcher.engine.GameSettings
 import app.horizon.launcher.engine.InstallProblem
 import app.horizon.launcher.engine.InstallState
 import app.horizon.launcher.engine.LaunchProblem
@@ -321,6 +326,18 @@ class PlayerTest(device: Device) : LauncherTest(device) {
         compose.onNodeWithText(text(R.string.ui_delete_title, SampleData.modded.name)).assertIsDisplayed()
         tap(R.string.ui_delete)
         assertThat(installations.installations.map { it.id }).doesNotContain(SampleData.modded.id)
+    }
+
+    @Test
+    fun `a slider keeps to its steps and follows other changes`() {
+        start()
+        openSettings(R.string.ui_settings_performance)
+        scrollTo(text(R.string.ui_resolution))
+        val slider = compose.onNodeWithContentDescription(text(R.string.ui_resolution))
+        slider.performSemanticsAction(SemanticsActions.SetProgress) { it(71.3f) }
+        assertThat(services.settings.state.value[GameSettings.resolution]).isEqualTo(70)
+        services.settings.set(GameSettings.resolution, 45)
+        slider.assertRangeInfoEquals(ProgressBarRangeInfo(45f, 25f..100f))
     }
 
     @Test

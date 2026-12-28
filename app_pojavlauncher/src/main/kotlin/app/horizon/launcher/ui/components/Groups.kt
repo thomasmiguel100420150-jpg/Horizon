@@ -13,13 +13,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -181,7 +180,9 @@ fun SliderRow(
     @DrawableRes icon: Int? = null,
     enabled: Boolean = true,
 ) {
-    var shown by remember(value, range) { mutableIntStateOf(value) }
+    val slider = remember(range) { SliderState(value.toFloat(), trackRange = range.first.toFloat()..range.last.toFloat()) }
+    LaunchedEffect(value) { slider.value = value.toFloat() } // It can also change somewhere else
+    val shown = slider.value.roundToInt()
     val label = valueText(shown)
     SegmentedListItem(
         shapes = shapes,
@@ -192,20 +193,22 @@ fun SliderRow(
             Column {
                 if (text != null) Text(text)
                 Slider(
-                    value = shown.toFloat(),
+                    state = slider,
                     onValueChange = { position ->
                         val steps = ((position - range.first) / step).roundToInt()
-                        shown = (range.first + steps * step).coerceIn(range)
+                        slider.value = (range.first + steps * step).coerceIn(range).toFloat()
                     },
-                    onValueChangeFinished = { if (shown != value) onValueChange(shown) },
-                    valueRange = range.first.toFloat()..range.last.toFloat(),
-                    enabled = enabled,
                     modifier = Modifier
                         .padding(top = 4.dp)
                         .semantics {
                             contentDescription = title
                             stateDescription = label
                         },
+                    enabled = enabled,
+                    onValueChangeFinished = {
+                        val chosen = slider.value.roundToInt()
+                        if (chosen != value) onValueChange(chosen)
+                    },
                 )
             }
         },

@@ -10,7 +10,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.InputTransformation
 import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.maxLength
+import androidx.compose.foundation.text.input.maxLengthTrim
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -286,7 +286,7 @@ internal fun OfflineAccountDialog(existing: Collection<String>, onAdd: (String) 
                     label = { Text(stringResource(R.string.ui_player_name)) },
                     supportingText = { Text(stringResource(shownProblem.message())) },
                     isError = shownProblem != null,
-                    inputTransformation = InputTransformation.maxLength(MAX_NAME_LENGTH),
+                    inputTransformation = InputTransformation.maxLengthTrim(MAX_NAME_LENGTH),
                     lineLimits = TextFieldLineLimits.SingleLine,
                     keyboardOptions = KeyboardOptions(
                         autoCorrectEnabled = false,
