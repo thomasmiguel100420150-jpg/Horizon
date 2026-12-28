@@ -35,7 +35,7 @@ void* loader_dlopen(char* primaryName, char* secondaryName, int flags) {
 
     secondary:
     dl_handle = dlopen(secondaryName, flags);
-    if(dl_handle == NULL) goto dl_error;
+    if(dl_handle != NULL) return dl_handle;
     // Fallback to nsbypass if it didn't work
     if (!app_escapeNs) {
         app_escapeNs = private_create_namespace(
@@ -48,7 +48,7 @@ void* loader_dlopen(char* primaryName, char* secondaryName, int flags) {
                 __builtin_return_address(0));
     }
     dl_handle = linker_ns_dlopen(secondaryName, RTLD_LOCAL | RTLD_LAZY, app_escapeNs);
-    return dl_handle;
+    if(dl_handle != NULL) return dl_handle;
 
     dl_error:
     printf("%s", dlerror());

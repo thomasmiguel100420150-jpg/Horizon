@@ -47,3 +47,10 @@ subprojects {subproject ->
         }
     }
 }
+
+// MioLibPatcher asks for JDK 8. Every newer JDK can compile for Java 8 as well, so the one that comes with
+// Android Studio is enough and nobody has to install a second one.
+project(':MioLibPatcher').afterEvaluate {
+    it.java.toolchain.languageVersion = JavaLanguageVersion.of(JavaVersion.current().majorVersion)
+    it.tasks.withType(JavaCompile).configureEach { options.release = 8 }
+}

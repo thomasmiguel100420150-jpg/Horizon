@@ -1,7 +1,8 @@
 pluginManagement {
     repositories {
-        gradlePluginPortal()
         google()
+        mavenCentral()
+        gradlePluginPortal()
     }
 }
 
@@ -14,7 +15,30 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name='Amethyst'
+// MioLibPatcher lives in its own repository. Gets it if the project was cloned without submodules.
+if (!file('MioLibPatcher/build.gradle.kts').exists()) {
+    def problem = null
+    try {
+        def git = providers.exec {
+            workingDir rootDir
+            commandLine 'git', 'submodule', 'update', '--init', 'MioLibPatcher'
+            ignoreExitValue = true
+        }
+        if (git.result.get().exitValue != 0) problem = git.standardError.asText.get().trim()
+    } catch (Exception e) {
+        problem = e.message
+    }
+    if (problem != null) {
+        throw new GradleException("""The MioLibPatcher folder is empty, and it could not be downloaded.
+If you got this project as a ZIP file, get it with git instead: in Android Studio, File > New > Project from Version Control.
+If you already use git, check your connection and run this in the project folder:
+    git submodule update --init MioLibPatcher
+
+Git said: ${problem}""")
+    }
+}
+
+rootProject.name = 'ZalithLauncher2'
 include ':jre_lwjgl3glfw'
 include ":jre_lwjgl3glfw:lwjgl-3.3.3"
 include ":jre_lwjgl3glfw:lwjgl-3.4.1"
@@ -24,3 +48,5 @@ include ':arc_dns_injector'
 include ':MioLibPatcher'
 include ':forge_installer'
 include ':androidnsbypass'
+project(':androidnsbypass').projectDir = file('nsbypass')
+
