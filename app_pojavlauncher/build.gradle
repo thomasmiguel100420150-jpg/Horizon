@@ -74,6 +74,10 @@ def getCFApiKey = {
     return "DUMMY";
 }
 
+// The upload keys belong to whoever publishes the app. Without their password, release builds get the debug key,
+// so that everyone can make one and try it.
+def hasUploadKeys = System.getenv('GPLAY_KEYSTORE_PASSWORD') as boolean
+
 configurations {
     instrumentedClasspath {
         canBeConsumed = false
@@ -182,14 +186,14 @@ android {
             // Don't set to true or java.awt will be a.a or something similar.
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.customRelease
+            signingConfig hasUploadKeys ? signingConfigs.customRelease : signingConfigs.customDebug
             // defaultConfig already set
             // multiDexEnabled = true
             // debuggable = true
         }
         gplay {
             initWith release
-            signingConfig signingConfigs.googlePlayBuild
+            signingConfig hasUploadKeys ? signingConfigs.googlePlayBuild : signingConfigs.customDebug
             matchingFallbacks = [ 'release' ]
         }
     }
