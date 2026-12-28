@@ -116,6 +116,20 @@
     <string name="ui_install_failed_not_available">Não há instalador para esta versão. Tente outra.</string>
     <string name="ui_install_failed_not_finished">O instalador foi fechado antes de terminar. Você pode iniciá-lo de novo.</string>
 
+    <!-- Minecraft in Rust -->
+    <string name="ui_rust">Minecraft em Rust</string>
+    <string name="ui_rust_text">O Minecraft: Java Edition refeito na linguagem de programação Rust. Funciona sem Java, em um app próprio: o %1$s.</string>
+    <string name="ui_rust_needs_game">Ele não tem demo, então você precisa do jogo completo.</string>
+    <string name="ui_rust_looking">Procurando a versão mais recente…</string>
+    <string name="ui_rust_permission">Na primeira vez, o Android pede que você permita que o launcher instale apps. Se ele fechar o launcher nessa hora, abra de novo e toque em Instalar.</string>
+    <string name="ui_rust_installing">Esperando o Android instalar…</string>
+    <string name="ui_rust_not_for_device">O %1$s não funciona neste dispositivo. Ele precisa do Android 8 ou mais novo e de Vulkan.</string>
+    <string name="ui_rust_not_installed">O Android não conseguiu instalar o %1$s.</string>
+    <string name="ui_rust_separate">Separado das suas instalações</string>
+    <string name="ui_rust_separate_text">Ele tem os próprios mundos e configurações. Mods para Java não funcionam nele.</string>
+    <string name="ui_rust_project">Feito por outro projeto</string>
+    <string name="ui_rust_project_text">O %1$s vem direto da página dele no GitHub. O Android pergunta a você antes de instalar.</string>
+
     <!-- Mods -->
     <string name="ui_mods">Mods</string>
     <string name="ui_mods_text">Do Modrinth e do CurseForge</string>

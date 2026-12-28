@@ -9,6 +9,9 @@ import app.horizon.launcher.engine.BootState
 import app.horizon.launcher.engine.ElyByAnswer
 import app.horizon.launcher.engine.LaunchProblem
 import app.horizon.launcher.engine.LaunchState
+import app.horizon.launcher.engine.RustApp
+import app.horizon.launcher.engine.RustProblem
+import app.horizon.launcher.engine.RustState
 import app.horizon.launcher.engine.UiText
 import app.horizon.launcher.ui.SampleData
 import app.horizon.launcher.ui.theme.Palette
@@ -91,6 +94,45 @@ class Screenshots(private val device: Device) : LauncherTest(device) {
 
     @Test
     fun versions() = shoot("versions") { openNewInstallation() }
+
+    @Test
+    fun rust() {
+        services.rust.state.value = SampleData.rust.copy(asksForPermission = true)
+        shoot("rust") { openRust() }
+    }
+
+    @Test
+    fun rustDownloading() = shoot("rust-downloading") {
+        openRust()
+        tap(R.string.ui_install)
+    }
+
+    @Test
+    fun rustUpdate() {
+        services.rust.state.value = RustState(RustApp("0.9.2", release = "0.9.2"), SampleData.rust.newest)
+        shoot("rust-update", dark = true) { openRust() }
+    }
+
+    @Test
+    fun rustProblem() {
+        services.rust.state.value = SampleData.rust.copy(problem = RustProblem.NotInstalled("INSTALL_FAILED_INSUFFICIENT_STORAGE"))
+        shoot("rust-problem") { openRust() }
+    }
+
+    @Test
+    fun rustDemo() {
+        playDemoOffline()
+        shoot("rust-demo") { openRust() }
+    }
+
+    @Test
+    fun rustInstalled() {
+        services.rust.state.value = RustState(RustApp("0.9.3"))
+        shoot("rust-installed") {
+            tap(R.string.ui_nav_installations)
+            scrollTo(text(R.string.ui_rust))
+        }
+    }
 
     @Test
     fun newInstallation() = shoot("new-installation") {

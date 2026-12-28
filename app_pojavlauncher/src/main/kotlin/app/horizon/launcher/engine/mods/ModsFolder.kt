@@ -10,9 +10,6 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import java.io.File
 import java.io.IOException
-import java.security.DigestInputStream
-import java.security.MessageDigest
-import java.util.Locale
 
 /**
  * The mods in one game folder.
@@ -49,7 +46,7 @@ internal class ModsFolder(private val gameFolder: File) {
     fun has(version: ModVersion): Boolean {
         val sha1 = version.file.sha1 ?: return false
         return files().any { file ->
-            !file.name.endsWith(OFF) && file.length() == version.file.size && sha1(file).equals(sha1, ignoreCase = true)
+            !file.name.endsWith(OFF) && file.length() == version.file.size && file.digest("SHA-1").equals(sha1, ignoreCase = true)
         }
     }
 
@@ -145,17 +142,6 @@ internal class ModsFolder(private val gameFolder: File) {
         private const val JAR = ".jar"
         private const val OFF = ".disabled"
         private const val PART = ".part"
-
-        private fun sha1(file: File): String {
-            val digest = MessageDigest.getInstance("SHA-1")
-            DigestInputStream(file.inputStream(), digest).use { input ->
-                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                while (input.read(buffer) >= 0) Unit
-            }
-            return digest.digest().toHex()
-        }
-
-        internal fun ByteArray.toHex(): String = joinToString("") { "%02x".format(Locale.ROOT, it) }
 
         /** A name from a website, without anything that could lead to another folder. */
         internal fun safeName(name: String): String {

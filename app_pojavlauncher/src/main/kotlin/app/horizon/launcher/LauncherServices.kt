@@ -12,6 +12,7 @@ import app.horizon.launcher.engine.LoaderInstaller
 import app.horizon.launcher.engine.ModCatalog
 import app.horizon.launcher.engine.ModRepository
 import app.horizon.launcher.engine.RuntimeRepository
+import app.horizon.launcher.engine.RustEdition
 import app.horizon.launcher.engine.SettingsStore
 import app.horizon.launcher.engine.TaskMonitor
 import app.horizon.launcher.engine.VersionCatalog
@@ -28,6 +29,7 @@ import app.horizon.launcher.engine.amethyst.EngineTasks
 import app.horizon.launcher.engine.amethyst.EngineVersions
 import app.horizon.launcher.engine.mods.ModWebsites
 import app.horizon.launcher.engine.mods.modsHttpClient
+import app.horizon.launcher.engine.rust.Starling
 import app.horizon.launcher.ui.theme.AppearanceStore
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
@@ -48,6 +50,7 @@ interface LauncherServices {
     val loaders: LoaderInstaller
     val modCatalog: ModCatalog
     val mods: ModRepository
+    val rust: RustEdition
     val runtimes: RuntimeRepository
     val settings: SettingsStore
     val tasks: TaskMonitor
@@ -92,6 +95,7 @@ internal class EngineServices private constructor(context: Context) : LauncherSe
         ModWebsites(modsHttp, key.value, onNewCurseForgeKey = { key.value = it })
     }
     override val mods by lazy { EngineMods(context, scope, modCatalog, modsHttp) }
+    override val rust by lazy { Starling(context, scope, modsHttp, ownsGame = { accounts.state.value.canUseMods }) }
     override val runtimes = EngineRuntimes(context, scope, tasks)
     override val settings = EngineSettings(context, scope, filesDispatcher)
     override val game: GameLauncher = EngineGameLauncher(scope, launchState, tasks, accounts, installations)

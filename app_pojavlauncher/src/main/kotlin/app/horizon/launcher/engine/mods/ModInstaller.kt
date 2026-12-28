@@ -4,7 +4,6 @@ import app.horizon.launcher.engine.InstalledMod
 import app.horizon.launcher.engine.Mod
 import app.horizon.launcher.engine.ModCatalog
 import app.horizon.launcher.engine.ModDetails
-import app.horizon.launcher.engine.ModFile
 import app.horizon.launcher.engine.ModId
 import app.horizon.launcher.engine.ModLoader
 import app.horizon.launcher.engine.ModOrigin
@@ -16,15 +15,12 @@ import app.horizon.launcher.engine.ModSiteProblem
 import app.horizon.launcher.engine.ModTarget
 import app.horizon.launcher.engine.ModVersion
 import app.horizon.launcher.engine.best
-import app.horizon.launcher.engine.mods.ModsFolder.Companion.toHex
 import java.io.File
 import java.io.IOException
-import java.security.MessageDigest
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
-import okhttp3.Request
 
 /** Downloads mods, together with the ones that they need. */
 internal class ModInstaller(
@@ -126,52 +122,14 @@ internal class ModInstaller(
 
     private suspend fun download(item: Item, part: File, onBytes: (Int) -> Unit) {
         val file = item.version.file
-        val site = item.mod.id.site
-        try {
-            http.fetch(Request.Builder().url(file.url.orEmpty()).build()) { answer ->
-                if (!answer.isSuccessful) {
-                    throw ModSiteException(ModSiteProblem.Unavailable, "HTTP ${answer.code} for ${file.name}")
-                }
-                val digest = MessageDigest.getInstance("SHA-1")
-                saving { part.outputStream() }.use { output ->
-                    val input = answer.body.byteStream()
-                    val buffer = ByteArray(BUFFER_SIZE)
-                    while (true) {
-                        val count = input.read(buffer)
-                        if (count < 0) break
-                        saving { output.write(buffer, 0, count) }
-                        digest.update(buffer, 0, count)
-                        onBytes(count)
-                    }
-                }
-                if (!file.matches(digest, part)) throw StoppedException(ModProblem.Damaged)
-            }
-        } catch (e: StoppedException) {
-            throw e
-        } catch (e: ModSiteException) {
-            throw e
-        } catch (e: IOException) {
-            throw ModSiteException(ModSiteProblem.NoConnection, "The download from $site stopped", e)
-        }
-    }
-
-    private fun ModFile.matches(digest: MessageDigest, part: File): Boolean {
-        if (sha1 == null) return size == 0L || size == part.length()
-        return digest.digest().toHex().equals(sha1, ignoreCase = true)
-    }
-
-    /** Tells a full disk from a lost connection. */
-    private inline fun <T> saving(work: () -> T): T = try {
-        work()
-    } catch (e: IOException) {
-        throw StoppedException(ModProblem.NotSaved(e.localizedMessage ?: e.toString()))
+        val sha1 = http.download(file.url.orEmpty(), part, "SHA-1", onBytes)
+        val isComplete = if (file.sha1 == null) file.size == 0L || file.size == part.length() else sha1.equals(file.sha1, ignoreCase = true)
+        if (!isComplete) throw StoppedException(ModProblem.Damaged)
     }
 
     private class StoppedException(val problem: ModProblem) : IOException(problem.toString())
 
     private companion object {
-        const val BUFFER_SIZE = 64 * 1024
-
         /**
          * Quilt has its own versions of two mods that many mods for Fabric need, but not for every version of the
          * game: Quilted Fabric API and Quilt Kotlin Libraries.

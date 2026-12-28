@@ -8,6 +8,7 @@ enum class TaskKind(val record: String) {
     UnpackRuntime("unpack_runtime"),
     InstallLoader("install_modpack"),
     InstallMod("install_mod"),
+    InstallRust("install_rust"),
     SignIn("authenticate_microsoft"),
     DownloadVersionList("download_verlist"),
     ExtractComponents("extract_components"),

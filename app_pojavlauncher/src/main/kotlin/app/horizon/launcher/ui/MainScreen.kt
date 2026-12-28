@@ -120,6 +120,10 @@ internal class LauncherActions(
         navigation.navigate(Destination.NewInstallation(target.gameVersion, target.loader))
     }
 
+    fun playRust() {
+        if (services.accounts.state.value.canUseMods) services.rust.open() else unlockGame()
+    }
+
     fun openMods(installationId: String) = navigation.navigate(Destination.Mods(installationId))
 
     fun shareLog() {
@@ -144,7 +148,10 @@ internal fun MainScreen(services: LauncherServices, screens: ExternalScreens, sh
 
     LifecycleResumeEffect(activity) {
         services.refresh()
-        if (activity != null) services.loaders.resume(activity)
+        if (activity != null) {
+            services.loaders.resume(activity)
+            services.rust.resume(activity)
+        }
         onPauseOrDispose {}
     }
     LaunchedEffect(shortcuts) {

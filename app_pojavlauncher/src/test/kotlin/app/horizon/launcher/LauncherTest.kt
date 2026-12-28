@@ -21,6 +21,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import app.horizon.launcher.engine.Edition
 import app.horizon.launcher.engine.Installation
 import app.horizon.launcher.ui.LauncherApp
 import app.horizon.launcher.ui.SampleData
@@ -86,9 +87,10 @@ abstract class LauncherTest(private val device: Device) {
     protected fun tap(text: String) = compose.onAllNodesWithText(text).onFirst().tap()
 
     /** For buttons that share their text with something else, such as a title. */
-    protected fun tapButton(@StringRes label: Int) = compose
-        .onNode(hasText(text(label)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button))
-        .tap()
+    protected fun tapButton(@StringRes label: Int) = compose.onNode(isButton(label)).tap()
+
+    protected fun isButton(@StringRes label: Int) =
+        hasText(text(label)) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
 
     protected fun tapIcon(description: String) = compose.onNodeWithContentDescription(description).tap()
 
@@ -119,6 +121,11 @@ abstract class LauncherTest(private val device: Device) {
     protected fun openNewInstallation() {
         tap(R.string.ui_nav_installations)
         tapIcon(text(R.string.ui_new_installation))
+    }
+
+    protected fun openRust() {
+        openNewInstallation()
+        tap(Edition.Rust.title)
     }
 
     protected fun openSettings(@StringRes page: Int) {

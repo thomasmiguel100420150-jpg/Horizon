@@ -226,16 +226,26 @@ fun InstallationTile(
     installation: Installation,
     modifier: Modifier = Modifier,
     size: Dp = 56.dp,
-) {
+) = StrataTile(installation.seed, modifier, size)
+
+/** The same for Minecraft in Rust, which there is only one of. */
+@Composable
+fun RustTile(modifier: Modifier = Modifier, size: Dp = 56.dp) = StrataTile(RUST_SEED, modifier, size)
+
+@Composable
+private fun StrataTile(seed: Int, modifier: Modifier, size: Dp) {
     Surface(modifier.size(size), shape = MaterialTheme.shapes.large) {
         StrataArtwork(
-            seed = installation.seed,
+            seed = seed,
             modifier = Modifier.fillMaxSize(),
             stepSize = size / 11,
             sunHeight = { 0.9f },
         )
     }
 }
+
+/** A landscape in amber, which comes closest to rust. */
+private const val RUST_SEED = 3
 
 @Preview(widthDp = 360)
 @Composable

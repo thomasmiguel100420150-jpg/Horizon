@@ -131,6 +131,20 @@
     <string name="ui_install_failed_not_available">There’s no installer for this version. Try another one.</string>
     <string name="ui_install_failed_not_finished">The installer was closed before it was done. You can start it again.</string>
 
+    <!-- Minecraft rebuilt in Rust, which is a programming language. %1$s is always the app that has it, Starling. -->
+    <string name="ui_rust">Minecraft in Rust</string>
+    <string name="ui_rust_text">Minecraft: Java Edition, rebuilt in the Rust programming language. It runs without Java, in an app of its own: %1$s.</string>
+    <string name="ui_rust_needs_game">There’s no demo of it, so you need the full game.</string>
+    <string name="ui_rust_looking">Looking for the newest version…</string>
+    <string name="ui_rust_permission">The first time, Android asks you to allow the launcher to install apps. If it closes the launcher then, open it again and tap Install.</string>
+    <string name="ui_rust_installing">Waiting for Android to install it…</string>
+    <string name="ui_rust_not_for_device">%1$s doesn’t run on this device. It needs Android 8 or newer, and Vulkan.</string>
+    <string name="ui_rust_not_installed">Android couldn’t install %1$s.</string>
+    <string name="ui_rust_separate">Separate from your installations</string>
+    <string name="ui_rust_separate_text">It has its own worlds and settings. Mods for Java don’t work in it.</string>
+    <string name="ui_rust_project">Made by another project</string>
+    <string name="ui_rust_project_text">%1$s comes straight from its page on GitHub. Android asks you before it installs it.</string>
+
     <!-- Mods -->
     <string name="ui_mods">Mods</string>
     <string name="ui_mods_text">From Modrinth and CurseForge</string>

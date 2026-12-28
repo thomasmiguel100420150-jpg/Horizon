@@ -15,6 +15,9 @@ mods, and starts the game on the engine of [Amethyst](https://github.com/AngelAu
   account plays all of it, also without a connection.
 - **Versions:** releases, snapshots and the old betas and alphas, also with Fabric, Quilt, Forge, NeoForge or OptiFine.
 - **Mods:** search Modrinth and CurseForge, and add a mod together with everything it needs.
+- **Rust:** the versions have a second tab with [Starling](https://github.com/starling-client/starling), which is
+  Minecraft: Java Edition rebuilt in Rust, as an app of its own. It is for players who own the game, and for devices
+  with Android 8.0 and Vulkan.
 - **Java:** 8, 17, 21 and 25 come with the app on 64-bit ARM devices. Other devices download what a game needs.
 - **Every screen size:** phones, foldables and tablets, upright or sideways, in light, dark or your wallpaper's colors.
 - **Languages:** English, German, Spanish, French and Brazilian Portuguese.
@@ -49,7 +52,7 @@ run on the **Actions** page to download the APK.
 | Folder | Content |
 |---|---|
 | `app_pojavlauncher/src/main/kotlin/…/launcher/ui` | The screens, in Compose with Material 3. `SampleData.kt` fills the previews. |
-| `app_pojavlauncher/src/main/kotlin/…/launcher/engine` | What the screens need, as interfaces, and `amethyst/`, which connects them to the engine. `mods/` talks to Modrinth and CurseForge. |
+| `app_pojavlauncher/src/main/kotlin/…/launcher/engine` | What the screens need, as interfaces, and `amethyst/`, which connects them to the engine. `mods/` talks to Modrinth and CurseForge, and `rust/` installs Starling. |
 | `app_pojavlauncher/src/main/java`, `src/main/jni` | The engine from Amethyst: accounts, downloads, Java, graphics, input. |
 | `app_pojavlauncher/src/test` | The tests, with stand-ins for the engine and the websites. |
 | `jre_lwjgl3glfw`, `forge_installer`, `arc_dns_injector`, `nsbypass`, `MioLibPatcher` | Parts of the engine that run next to the game. |
@@ -76,16 +79,17 @@ This project is licensed under the GNU LGPL-3.0, like the ones it is based on (s
 [Boardwalk](https://github.com/zhuowei/Boardwalk) → PojavLauncher → Amethyst by Angel Aura MC → Horizon. Their
 libraries and authors are listed in [README-AMETHYST.md](README-AMETHYST.md).
 [authlib-injector](https://github.com/yushijinhun/authlib-injector), which lets the game use Ely.by, is unmodified and
-licensed under the AGPL-3.0 with an exception for programs that include it.
+licensed under the AGPL-3.0 with an exception for programs that include it. Starling isn't part of this app. The launcher
+downloads it from its project's page when the player asks for it, and it has a license of its own.
 
-Zalith Launcher 2 isn't affiliated with Mojang, Microsoft, Ely.by, Modrinth, CurseForge, Angel Aura MC, the
+Zalith Launcher 2 isn't affiliated with Mojang, Microsoft, Ely.by, Modrinth, CurseForge, Starling, Angel Aura MC, the
 PojavLauncher team, or the ZalithLauncher project, which has published another launcher with the same name.
 
 ### Changes from Amethyst (base commit 9423d605, 2026-11-23)
 
 - A new interface for accounts, versions, mods and settings. The old screens for controls and other tools are still
   there, under **Settings › About › More tools**.
-- Ely.by accounts, the free demo, and mods from Modrinth and CurseForge.
+- Ely.by accounts, the free demo, mods from Modrinth and CurseForge, and Minecraft in Rust.
 - Java comes with the app. Downloads can be cancelled, never leave half a file behind, get over short
   interruptions, and fetch eight files at a time. Minecraft 26.4 gets the natives of JNA that it needs.
 - Fixes for Android 7 to 8.1, for devices without a WebView, and for the task notifications. Sign-in tokens no longer

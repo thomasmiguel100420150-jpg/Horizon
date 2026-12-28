@@ -3,6 +3,7 @@ package app.horizon.launcher.ui.navigation
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.navigation3.runtime.NavKey
+import app.horizon.launcher.engine.Edition
 import app.horizon.launcher.engine.ModId
 import app.horizon.launcher.engine.ModLoader
 import app.horizon.launcher.engine.SignInPurpose
@@ -20,9 +21,9 @@ sealed interface Destination : NavKey {
     @Serializable
     data class InstallationDetails(val installationId: String) : Destination
 
-    /** Picks the version of an installation, or of a new one when there is no [installationId]. */
+    /** Picks the version of an installation, or of a new one when there is no [installationId]. Only that has [edition]s. */
     @Serializable
-    data class VersionPicker(val installationId: String? = null) : Destination
+    data class VersionPicker(val installationId: String? = null, val edition: Edition = Edition.Java) : Destination
 
     /** The [loader] is picked already when the player wants mods. */
     @Serializable

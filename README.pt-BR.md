@@ -15,6 +15,9 @@ abre o jogo com o motor do [Amethyst](https://github.com/AngelAuraMC/Amethyst-An
   daí todas as contas jogam o jogo completo, também sem internet.
 - **Versões:** lançamentos, snapshots e as antigas betas e alfas, também com Fabric, Quilt, Forge, NeoForge ou OptiFine.
 - **Mods:** busque no Modrinth e no CurseForge, e adicione um mod junto com tudo de que ele precisa.
+- **Rust:** as versões têm uma segunda aba com o [Starling](https://github.com/starling-client/starling), que é o
+  Minecraft: Java Edition refeito em Rust, em um app próprio. É para quem tem o jogo, em aparelhos com Android 8.0 e
+  Vulkan.
 - **Java:** as versões 8, 17, 21 e 25 já vêm no app para aparelhos ARM de 64 bits. Os outros baixam o que o jogo pedir.
 - **Todos os tamanhos de tela:** celulares, dobráveis e tablets, em pé ou deitados, no claro, no escuro ou com as cores
   do seu papel de parede.
@@ -50,7 +53,7 @@ execução na página **Actions** para baixar o APK.
 | Pasta | Conteúdo |
 |---|---|
 | `app_pojavlauncher/src/main/kotlin/…/launcher/ui` | As telas, em Compose com Material 3. `SampleData.kt` preenche as prévias. |
-| `app_pojavlauncher/src/main/kotlin/…/launcher/engine` | O que as telas precisam, como interfaces, e `amethyst/`, que liga tudo ao motor. `mods/` conversa com o Modrinth e o CurseForge. |
+| `app_pojavlauncher/src/main/kotlin/…/launcher/engine` | O que as telas precisam, como interfaces, e `amethyst/`, que liga tudo ao motor. `mods/` conversa com o Modrinth e o CurseForge, e `rust/` instala o Starling. |
 | `app_pojavlauncher/src/main/java`, `src/main/jni` | O motor do Amethyst: contas, downloads, Java, gráficos, controles. |
 | `app_pojavlauncher/src/test` | Os testes, com substitutos para o motor e para os sites. |
 | `jre_lwjgl3glfw`, `forge_installer`, `arc_dns_injector`, `nsbypass`, `MioLibPatcher` | Partes do motor que rodam junto com o jogo. |
@@ -78,8 +81,10 @@ Este projeto usa a licença GNU LGPL-3.0, como os projetos em que se baseia (vej
 [Boardwalk](https://github.com/zhuowei/Boardwalk) → PojavLauncher → Amethyst, da Angel Aura MC → Horizon. As bibliotecas e
 os autores deles estão em [README-AMETHYST.md](README-AMETHYST.md).
 O [authlib-injector](https://github.com/yushijinhun/authlib-injector), que permite usar o Ely.by no jogo, não foi alterado
-e usa a licença AGPL-3.0, com uma exceção para programas que o incluem.
+e usa a licença AGPL-3.0, com uma exceção para programas que o incluem. O Starling não faz parte deste app: o launcher o
+baixa da página do projeto quando o jogador pede, e ele tem a sua própria licença.
 
-O Zalith Launcher 2 não tem ligação com a Mojang, a Microsoft, o Ely.by, o Modrinth, o CurseForge, a Angel Aura MC, a
-equipe do PojavLauncher nem com o projeto ZalithLauncher, que publicou outro launcher com o mesmo nome. As mudanças em
-relação ao Amethyst estão listadas no [README em inglês](README.md#changes-from-amethyst-base-commit-9423d605-2026-11-23).
+O Zalith Launcher 2 não tem ligação com a Mojang, a Microsoft, o Ely.by, o Modrinth, o CurseForge, o Starling, a Angel
+Aura MC, a equipe do PojavLauncher nem com o projeto ZalithLauncher, que publicou outro launcher com o mesmo nome. As
+mudanças em relação ao Amethyst estão listadas no
+[README em inglês](README.md#changes-from-amethyst-base-commit-9423d605-2026-11-23).

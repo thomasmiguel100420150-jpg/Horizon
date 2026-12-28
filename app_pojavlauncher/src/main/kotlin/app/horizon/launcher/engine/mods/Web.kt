@@ -6,7 +6,10 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParseException
 import com.google.gson.JsonParser
+import java.io.File
 import java.io.IOException
+import java.security.MessageDigest
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -79,6 +82,59 @@ internal suspend fun <T> OkHttpClient.json(
         throw ModSiteException(ModSiteProblem.NoConnection, "No answer from $where", e)
     }
 }
+
+/**
+ * Downloads [url] to [file], and returns the [algorithm]'s digest of it. A website that doesn't help becomes a
+ * [ModSiteException], and any other exception means that the file couldn't be written.
+ */
+internal suspend fun OkHttpClient.download(url: String, file: File, algorithm: String, onBytes: (Int) -> Unit): String {
+    try {
+        return fetch(Request.Builder().url(url).build()) { answer ->
+            if (!answer.isSuccessful) {
+                throw ModSiteException(ModSiteProblem.Unavailable, "HTTP ${answer.code} from ${answer.request.url.redact()}")
+            }
+            val digest = MessageDigest.getInstance(algorithm)
+            saving { file.outputStream() }.use { output ->
+                val input = answer.body.byteStream()
+                val buffer = ByteArray(BUFFER_SIZE)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    saving { output.write(buffer, 0, count) }
+                    digest.update(buffer, 0, count)
+                    onBytes(count)
+                }
+            }
+            digest.digest().toHex()
+        }
+    } catch (e: NotSavedException) {
+        throw e
+    } catch (e: ModSiteException) {
+        throw e
+    } catch (e: IOException) {
+        throw ModSiteException(ModSiteProblem.NoConnection, "The download stopped", e)
+    }
+}
+
+/** The same digest for a file that is here already. */
+internal fun File.digest(algorithm: String): String {
+    val digest = MessageDigest.getInstance(algorithm)
+    forEachBlock(BUFFER_SIZE) { bytes, count -> digest.update(bytes, 0, count) }
+    return digest.digest().toHex()
+}
+
+private fun ByteArray.toHex(): String = joinToString("") { "%02x".format(Locale.ROOT, it) }
+
+private const val BUFFER_SIZE = 64 * 1024
+
+/** Tells a full disk from a lost connection. */
+private inline fun <T> saving(work: () -> T): T = try {
+    work()
+} catch (e: IOException) {
+    throw NotSavedException(e)
+}
+
+private class NotSavedException(cause: IOException) : IOException(cause.localizedMessage ?: cause.toString(), cause)
 
 /** Null when the field is missing or null. */
 internal fun JsonObject.text(name: String): String? = value(name)?.asString

@@ -9,20 +9,24 @@ import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.LocalListDetailSceneScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
+import app.horizon.launcher.engine.Edition
 import app.horizon.launcher.engine.InstallState
 import app.horizon.launcher.engine.ModLoader
 import app.horizon.launcher.engine.ModSite
 import app.horizon.launcher.engine.TaskKind
 import app.horizon.launcher.ui.accounts.AccountsScreen
 import app.horizon.launcher.ui.accounts.MicrosoftSignInScreen
+import app.horizon.launcher.ui.components.readableWidth
 import app.horizon.launcher.ui.home.HomeScreen
 import app.horizon.launcher.ui.home.HomeState
 import app.horizon.launcher.ui.installations.InstallationDetailsScreen
@@ -51,6 +55,7 @@ import app.horizon.launcher.ui.settings.LauncherLanguage
 import app.horizon.launcher.ui.settings.PerformancePage
 import app.horizon.launcher.ui.settings.SettingsForm
 import app.horizon.launcher.ui.settings.SettingsScreen
+import app.horizon.launcher.ui.versions.RustContent
 import app.horizon.launcher.ui.versions.VersionFilter
 import app.horizon.launcher.ui.versions.VersionPickerScreen
 import net.kdt.pojavlaunch.R
@@ -94,13 +99,17 @@ internal fun EntryProviderScope<NavKey>.installationEntries(
         metadata = ListDetailSceneStrategy.listPane(TopLevel.Installations) { NoInstallationOpen() } + transitions.betweenTopLevel,
     ) {
         val state = home()
+        val rust by services.rust.state.collectAsStateWithLifecycle()
         InstallationsScreen(
             installations = state.installations,
             catalog = state.catalog,
             openId = (navigation.current as? Destination.InstallationDetails)?.installationId.takeIf { isNextToAnother() },
             canPlay = state.canPlay,
+            rust = rust.installed,
             onOpen = { navigation.showDetail(Destination.InstallationDetails(it)) },
             onPlay = actions.play,
+            onOpenRust = { navigation.navigate(Destination.VersionPicker(edition = Edition.Rust)) },
+            onPlayRust = actions::playRust,
             onNew = actions::newInstallation,
         )
     }
@@ -140,6 +149,8 @@ internal fun EntryProviderScope<NavKey>.installationEntries(
             catalog = catalog,
             selected = current,
             initialFilter = VersionFilter.of(current, catalog),
+            initialEdition = key.edition,
+            rust = if (key.installationId == null) ({ RustEntry(actions) }) else null,
             onBack = navigation::goBack,
             onRetry = services.versions::refresh,
             onPick = { versionId ->
@@ -154,6 +165,26 @@ internal fun EntryProviderScope<NavKey>.installationEntries(
     }
 
     entry<Destination.NewInstallation> { key -> NewInstallationEntry(key.versionId, key.loader, actions) }
+}
+
+@Composable
+private fun RustEntry(actions: LauncherActions) {
+    val rust = actions.services.rust
+    val state by rust.state.collectAsStateWithLifecycle()
+    val accounts by actions.services.accounts.state.collectAsStateWithLifecycle()
+    val canInstall = accounts.canUseMods
+    LaunchedEffect(rust, canInstall) { if (canInstall) rust.refresh() }
+    RustContent(
+        state = state,
+        canInstall = canInstall,
+        modifier = Modifier.readableWidth(),
+        onInstall = rust::install,
+        onCancel = rust::cancel,
+        onRetry = rust::refresh,
+        onPlay = actions::playRust,
+        onUnlockGame = actions::unlockGame,
+        onOpenWebsite = actions.screens::openWebsite,
+    )
 }
 
 @Composable

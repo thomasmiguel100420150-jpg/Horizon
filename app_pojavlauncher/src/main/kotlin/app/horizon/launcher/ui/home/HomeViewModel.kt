@@ -47,7 +47,7 @@ data class HomeState(
 
     private companion object {
         val BlockingKinds =
-            setOf(TaskKind.DownloadGame, TaskKind.UnpackRuntime, TaskKind.InstallLoader, TaskKind.InstallMod)
+            setOf(TaskKind.DownloadGame, TaskKind.UnpackRuntime, TaskKind.InstallLoader, TaskKind.InstallMod, TaskKind.InstallRust)
     }
 }
 

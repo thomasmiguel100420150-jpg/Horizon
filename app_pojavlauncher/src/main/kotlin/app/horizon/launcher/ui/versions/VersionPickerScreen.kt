@@ -36,9 +36,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import app.horizon.launcher.engine.Edition
 import app.horizon.launcher.engine.VersionCatalogState
 import app.horizon.launcher.engine.VersionIds
 import app.horizon.launcher.ui.SampleData
+import app.horizon.launcher.ui.components.Choice
+import app.horizon.launcher.ui.components.ChoiceButtons
 import app.horizon.launcher.ui.components.GroupTitle
 import app.horizon.launcher.ui.components.ListPage
 import app.horizon.launcher.ui.components.Notice
@@ -51,7 +54,7 @@ import app.horizon.launcher.ui.components.versionTitle
 import app.horizon.launcher.ui.theme.LauncherTheme
 import net.kdt.pojavlaunch.R
 
-/** Every Minecraft version, with the newest ones on top. */
+/** Every Minecraft version, with the newest ones on top, and Minecraft in Rust in a tab of its own. */
 @Composable
 fun VersionPickerScreen(
     catalog: VersionCatalogState,
@@ -60,15 +63,33 @@ fun VersionPickerScreen(
     modifier: Modifier = Modifier,
     initialFilter: VersionFilter = VersionFilter.Releases,
     search: TextFieldState = rememberTextFieldState(),
+    initialEdition: Edition = Edition.Java,
+    /** What the tab for Rust shows. Without it there are no tabs. */
+    rust: (@Composable () -> Unit)? = null,
     onBack: () -> Unit = {},
     onRetry: () -> Unit = {},
     onPick: (versionId: String) -> Unit = {},
 ) {
+    var edition by rememberSaveable { mutableStateOf(initialEdition) }
     var filter by rememberSaveable { mutableStateOf(initialFilter) }
     val query = search.text.toString()
     val rows by remember(catalog) { derivedStateOf { versionRows(catalog, filter, search.text.toString()) } }
 
     ListPage(title = stringResource(R.string.ui_choose_version), modifier = modifier, onBack = onBack) {
+        if (rust != null) {
+            item(key = "editions") {
+                ChoiceButtons(
+                    choices = Edition.entries.map { Choice(it, it.title) },
+                    selected = edition,
+                    onSelect = { edition = it },
+                    modifier = Modifier.readableWidth().padding(bottom = 16.dp),
+                )
+            }
+            if (edition == Edition.Rust) {
+                item(key = "rust") { rust() }
+                return@ListPage
+            }
+        }
         item(key = "search") { SearchField(search, stringResource(R.string.ui_search_versions), Modifier.readableWidth()) }
         item(key = "filters") { Filters(filter, { filter = it }, Modifier.readableWidth()) }
         if (query.isBlank() && filter != VersionFilter.Old && filter != VersionFilter.Installed) {
@@ -204,5 +225,5 @@ private fun ListUnavailable(onRetry: () -> Unit, modifier: Modifier) {
 @Preview
 @Composable
 private fun VersionPickerScreenPreview() = LauncherTheme {
-    VersionPickerScreen(SampleData.catalog, selected = VersionIds.LATEST_RELEASE)
+    VersionPickerScreen(SampleData.catalog, selected = VersionIds.LATEST_RELEASE, rust = {})
 }

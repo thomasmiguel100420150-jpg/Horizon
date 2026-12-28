@@ -43,6 +43,10 @@ import app.horizon.launcher.engine.ModsState
 import app.horizon.launcher.engine.NumberSetting
 import app.horizon.launcher.engine.RuntimeRepository
 import app.horizon.launcher.engine.RuntimesState
+import app.horizon.launcher.engine.RustApp
+import app.horizon.launcher.engine.RustEdition
+import app.horizon.launcher.engine.RustState
+import app.horizon.launcher.engine.RustStep
 import app.horizon.launcher.engine.SettingsSnapshot
 import app.horizon.launcher.engine.SettingsStore
 import app.horizon.launcher.engine.SignInPurpose
@@ -71,6 +75,7 @@ class FakeServices(context: Context) : LauncherServices {
     override val loaders = FakeLoaders()
     override val modCatalog = FakeModCatalog()
     override val mods = FakeMods()
+    override val rust = FakeRust()
     override val runtimes = FakeRuntimes()
     override val settings = FakeSettings()
     override val tasks = FakeTasks()
@@ -314,6 +319,26 @@ class FakeMods : ModRepository {
         val folder = installation.gameFolder
         it.copy(installed = it.installed + (folder to change(it.installed[folder].orEmpty())))
     }
+}
+
+/** Finds [SampleData]'s release, and installs it once a test says so. */
+class FakeRust : RustEdition {
+    override val state = MutableStateFlow(RustState())
+    var opened = 0
+
+    override fun refresh() = state.update { it.copy(newest = it.newest ?: SampleData.rust.newest) }
+
+    override fun install() = state.update { it.copy(step = RustStep.Downloading(0.42f), problem = null) }
+
+    fun finish() = state.update { RustState(RustApp(it.newest!!.version, it.newest.version), it.newest) }
+
+    override fun cancel() = state.update { it.copy(step = RustStep.Idle) }
+
+    override fun open() {
+        opened++
+    }
+
+    override fun resume(activity: Activity) {}
 }
 
 class FakeRuntimes : RuntimeRepository {

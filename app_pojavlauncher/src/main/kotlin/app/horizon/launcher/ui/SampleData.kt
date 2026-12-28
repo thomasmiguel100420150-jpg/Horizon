@@ -18,6 +18,8 @@ import app.horizon.launcher.engine.ModOrigin
 import app.horizon.launcher.engine.ModSite
 import app.horizon.launcher.engine.ModVersion
 import app.horizon.launcher.engine.ReleaseKind
+import app.horizon.launcher.engine.RustRelease
+import app.horizon.launcher.engine.RustState
 import app.horizon.launcher.engine.TaskKind
 import app.horizon.launcher.engine.UiText
 import app.horizon.launcher.engine.VersionCatalogState
@@ -63,6 +65,8 @@ internal object SampleData {
     )
     val snapshot = Installation(id = "snapshot", name = "", versionId = VersionIds.LATEST_SNAPSHOT)
     val installations = listOf(latest, modded, classic, snapshot)
+
+    val rust = RustState(newest = RustRelease("0.9.3", size = 41_300_000, publishedAt = ago(8, TimeUnit.DAYS)))
 
     val catalog = VersionCatalogState(
         status = VersionCatalogState.Status.Ready,
