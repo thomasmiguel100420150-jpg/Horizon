@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Shizuku Root</string>
+    <string name="word_rooted">ROOTED</string>
+    <string name="knox_label">Powered by Knox</string>
     <string name="tab_auto">Root Automático</string>
     <string name="tab_manual">Root Manual</string>
 

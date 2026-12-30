@@ -1,6 +1,8 @@
 package com.horizon.shizukuroot
 
+import android.os.Build
 import android.os.Bundle
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.tabs.TabLayoutMediator
@@ -88,6 +90,20 @@ class MainActivity : AppCompatActivity() {
         }
         binding.statusText.text = text
         binding.btnRequest.isEnabled = canRequest
+        updateDeviceInfo()
+    }
+
+    /** Mostra fabricante/modelo, "Powered by Knox" em Samsung e "ROOTED" quando uid 0. */
+    private fun updateDeviceInfo() {
+        val isSamsung = Build.MANUFACTURER.equals("samsung", true) ||
+            Build.BRAND.equals("samsung", true)
+
+        val parts = mutableListOf("${Build.MANUFACTURER.uppercase()} ${Build.MODEL}")
+        if (isSamsung) parts.add(getString(R.string.knox_label))
+        binding.deviceText.text = parts.joinToString(" • ")
+
+        val rooted = ShizukuCmd.uid() == 0
+        binding.rootedBadge.visibility = if (rooted) View.VISIBLE else View.GONE
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
