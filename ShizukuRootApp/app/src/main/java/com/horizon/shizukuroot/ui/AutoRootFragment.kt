@@ -1,6 +1,7 @@
 package com.horizon.shizukuroot.ui
 
 import android.content.Context
+import android.os.BatteryManager
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -64,6 +65,15 @@ class AutoRootFragment : Fragment() {
         val script = binding.scriptInput.text?.toString()?.trim().orEmpty()
         if (script.isEmpty()) return
 
+        // Exige pelo menos 10% de bateria para executar o root.
+        val battery = batteryLevel()
+        if (battery in 0..9) {
+            val msg = getString(R.string.battery_too_low, battery)
+            Toast.makeText(requireContext(), msg, Toast.LENGTH_LONG).show()
+            binding.autoOutput.text = msg
+            return
+        }
+
         if (!ShizukuCmd.isReady()) {
             Toast.makeText(requireContext(), R.string.need_permission_toast, Toast.LENGTH_LONG).show()
             (activity as? MainActivity)?.requestPermission()
@@ -101,13 +111,22 @@ class AutoRootFragment : Fragment() {
     private fun reboot() {
         binding.autoOutput.append("\n\n" + getString(R.string.rebooting))
         viewLifecycleOwner.lifecycleScope.launch {
-            // svc power reboot funciona com shell ADB; reboot como fallback (root).
+            // Reinicia no modo recovery (tela de Power + Volume).
+            // svc power reboot funciona com shell ADB; reboot recovery como fallback (root).
             try {
-                ShizukuCmd.exec("svc power reboot || reboot")
+                ShizukuCmd.exec("svc power reboot recovery || reboot recovery")
             } catch (_: Throwable) {
                 // O aparelho reinicia; nenhum resultado volta.
             }
         }
+    }
+
+    /** Nível de bateria em % (0-100), ou -1 se desconhecido. */
+    private fun batteryLevel(): Int = try {
+        val bm = requireContext().getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+    } catch (_: Throwable) {
+        -1
     }
 
     override fun onDestroyView() {
