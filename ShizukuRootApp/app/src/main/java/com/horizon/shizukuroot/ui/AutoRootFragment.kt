@@ -59,6 +59,17 @@ class AutoRootFragment : Fragment() {
         }
 
         binding.btnRunAuto.setOnClickListener { runRoutine() }
+        binding.btnRecoveryNow.setOnClickListener { enterRecoveryNow() }
+    }
+
+    /** Reinicia em recovery imediatamente (sem rodar a rotina). */
+    private fun enterRecoveryNow() {
+        if (!ShizukuCmd.isReady()) {
+            Toast.makeText(requireContext(), R.string.need_permission_toast, Toast.LENGTH_LONG).show()
+            (activity as? MainActivity)?.requestPermission()
+            return
+        }
+        confirmReboot()
     }
 
     private fun runRoutine() {
