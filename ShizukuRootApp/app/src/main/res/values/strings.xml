@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shizuku Root</string>
+    <string name="tab_auto">Root Automático</string>
+    <string name="tab_manual">Root Manual</string>
+
+    <string name="status_checking">Verificando Shizuku…</string>
+    <string name="status_unavailable">Shizuku não está em execução. Abra o app Shizuku e inicie o serviço (ADB ou root).</string>
+    <string name="status_no_permission">Shizuku ativo — permissão ainda não concedida.</string>
+    <string name="status_ready_root">Shizuku ativo (ROOT, uid 0) — pronto.</string>
+    <string name="status_ready_shell">Shizuku ativo (shell ADB, uid 2000) — pronto.</string>
+    <string name="status_ready_other">Shizuku ativo (uid %1$d) — pronto.</string>
+
+    <string name="btn_request">Conceder permissão</string>
+    <string name="btn_refresh">Atualizar</string>
+
+    <string name="auto_title">Executa automaticamente uma rotina de diagnóstico com os privilégios do Shizuku.</string>
+    <string name="auto_run">Executar rotina automática</string>
+
+    <string name="manual_hint">Digite um comando, ex.: id, getprop, pm list packages</string>
+    <string name="manual_run">Executar</string>
+
+    <string name="output_empty">— sem saída ainda —</string>
+    <string name="running">Executando…</string>
+    <string name="need_permission_toast">Conceda a permissão do Shizuku primeiro.</string>
+    <string name="shizuku_dead">O serviço do Shizuku foi encerrado.</string>
+</resources>
