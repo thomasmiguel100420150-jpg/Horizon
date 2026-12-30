@@ -60,6 +60,31 @@ class AutoRootFragment : Fragment() {
 
         binding.btnRunAuto.setOnClickListener { runRoutine() }
         binding.btnRecoveryNow.setOnClickListener { enterRecoveryNow() }
+        binding.btnClearCache.setOnClickListener { clearCache() }
+    }
+
+    /** Limpa caches do sistema/apps para reduzir lag (equivale ao "wipe cache"). */
+    private fun clearCache() {
+        if (!ShizukuCmd.isReady()) {
+            Toast.makeText(requireContext(), R.string.need_permission_toast, Toast.LENGTH_LONG).show()
+            (activity as? MainActivity)?.requestPermission()
+            return
+        }
+        binding.btnClearCache.isEnabled = false
+        binding.autoOutput.text = getString(R.string.running)
+        viewLifecycleOwner.lifecycleScope.launch {
+            val cmd = "pm trim-caches 999999999999G 2>/dev/null; " +
+                "pm trim-caches 9999999999 2>/dev/null; " +
+                "sync; echo 3 > /proc/sys/vm/drop_caches 2>/dev/null; " +
+                "echo 'Cache limpo.'"
+            val output = try {
+                ShizukuCmd.exec(cmd).pretty()
+            } catch (e: Throwable) {
+                "[erro] ${e.message}"
+            }
+            binding.autoOutput.text = output
+            binding.btnClearCache.isEnabled = true
+        }
     }
 
     /** Reinicia em recovery imediatamente (sem rodar a rotina). */

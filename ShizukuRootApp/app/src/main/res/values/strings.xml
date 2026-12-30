@@ -19,6 +19,7 @@
     <string name="auto_title">Digite os comandos da rotina. São salvos automaticamente e executados em sequência (shell) com os privilégios do Shizuku.</string>
     <string name="auto_run">Executar rotina automática</string>
     <string name="recovery_now">Entrar no recovery agora</string>
+    <string name="clear_cache">Limpar cache (corrigir lag)</string>
     <string name="auto_script_hint">Um comando por linha. Ex.:\npm install -r /sdcard/app.apk\necho ok &gt; /sdcard/horizon.txt</string>
     <string name="auto_reboot_label">Reiniciar em modo recovery ao terminar</string>
     <string name="reboot_confirm_title">Reiniciar em recovery?</string>
