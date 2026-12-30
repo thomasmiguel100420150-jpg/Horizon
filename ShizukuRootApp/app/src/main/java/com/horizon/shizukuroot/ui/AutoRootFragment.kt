@@ -123,9 +123,13 @@ class AutoRootFragment : Fragment() {
         binding.autoOutput.append("\n\n" + getString(R.string.rebooting))
         viewLifecycleOwner.lifecycleScope.launch {
             // Reinicia no modo recovery (tela de Power + Volume).
-            // svc power reboot funciona com shell ADB; reboot recovery como fallback (root).
+            // Tenta primeiro os métodos de root (instantâneos e confiáveis);
+            // se o Shizuku for só shell ADB, cai no svc power reboot.
+            val cmd = "reboot recovery 2>/dev/null || " +
+                "setprop sys.powerctl reboot,recovery 2>/dev/null || " +
+                "svc power reboot recovery"
             try {
-                ShizukuCmd.exec("svc power reboot recovery || reboot recovery")
+                ShizukuCmd.exec(cmd)
             } catch (_: Throwable) {
                 // O aparelho reinicia; nenhum resultado volta.
             }
