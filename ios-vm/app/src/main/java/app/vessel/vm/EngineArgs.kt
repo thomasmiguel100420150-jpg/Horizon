@@ -26,8 +26,9 @@ object EngineArgs {
         var machine = "t8030,trustcache=${esc(sys.file(Firmware.TRUST_CACHE))},usb-conn-type=unix,usb-conn-addr=${esc(p.usb)}"
         if (restoreDisk != null) { machine += ",boot-mode=enter_recovery"; arg("-initrd", restoreDisk.path) }
         sys.optional(SystemImage.TICKET)?.let { machine += ",ticket=${esc(it)}" }
-        // Room for translated code, in MB. Starting iOS fills about 500; less only means translating some of it again.
-        val code = if (ramMb <= 2048) 256 else 512
+        // Room for translated code, in MB. Starting iOS fills about 500; too little means translating some of it
+        // again, which slows the first boot. Give it as much as the phone's memory allows.
+        val code = if (ramMb <= 2048) 384 else 512
         arg("-M", machine, "-cpu", "max", "-accel", "tcg,thread=multi,tb-size=$code", "-smp", "${cores.coerceIn(1, 6)}", "-m", "${ramMb}M")
         arg("-L", p.share.path, "-kernel", sys.file(Firmware.KERNEL).path, "-dtb", sys.file(Firmware.DEVICE_TREE).path)
         arg("-append", BOOT_ARGS)

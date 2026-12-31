@@ -281,7 +281,9 @@ class Controller(private val app: Context) {
                 Thread({ runCatching { ctl.run(::onHelper) } }, "helper-link").start()
 
                 val mem = ActivityManager.MemoryInfo().also { app.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
-                val cores = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 3)
+                // Give the iPhone as many cores as the device can spare (the helper and Android need some too). More
+                // cores let the multi-threaded engine translate and run iOS's startup in parallel, so it boots faster.
+                val cores = (Runtime.getRuntime().availableProcessors() - helperCpus - 1).coerceIn(2, 4)
                 if (ended.get()) return@launch
                 val p = Machine(engine, EngineArgs.phone(sys, paths, DeviceCheck.guestRamMb(mem.totalMem), cores, restoreDisk), run, File(logs, "iphone.log")) { line ->
                     if (restoreDisk != null) updateTest { it.read(line, System.currentTimeMillis()) }
