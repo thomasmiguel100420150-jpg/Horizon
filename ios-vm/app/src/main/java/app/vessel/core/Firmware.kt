@@ -4,15 +4,12 @@ import java.io.File
 import java.io.IOException
 import java.net.URL
 import java.security.MessageDigest
-import org.json.JSONObject
 
 /** Where one iOS build can be downloaded from. */
 data class FirmwareRef(val version: String, val build: String, val url: String)
 
 object Firmware {
-    const val DEVICE = "iPhone12,1"
     private const val BOARD = "n104ap"
-    private const val CATALOG = "https://api.ipsw.me/v4/device/$DEVICE?type=ipsw"
     private val APPLE_HOSTS = setOf("updates.cdn-apple.com", "secure-appldnld.apple.com")
 
     /** Boot files, by the key Apple's BuildManifest uses, and the names we store them under. */
@@ -33,23 +30,6 @@ object Firmware {
         if (u == null || u.protocol != "https" || u.host.lowercase() !in APPLE_HOSTS || u.userInfo != null || u.port !in listOf(-1, 443))
             throw UserError("Untrusted download", "Vessel only downloads iOS files directly from Apple. This link points somewhere else.")
         return u
-    }
-
-    fun parseCatalog(json: String): List<FirmwareRef> {
-        val list = JSONObject(json).getJSONArray("firmwares")
-        return (0 until list.length()).map { list.getJSONObject(it) }
-            .map { FirmwareRef(it.getString("version"), it.getString("buildid"), it.getString("url").replaceFirst("http://", "https://")) }
-    }
-
-    fun findBuild(build: String): FirmwareRef {
-        val text = try {
-            (URL(CATALOG).openConnection()).apply { connectTimeout = 20_000; readTimeout = 20_000 }.getInputStream()
-                .use { it.readBytes().decodeToString() }
-        } catch (e: IOException) {
-            throw UserError("Can't look up iOS $build", "Check your internet connection and try again.", e)
-        }
-        return parseCatalog(text).firstOrNull { it.build == build }
-            ?: throw UserError("iOS build not listed", "Build $build isn't in the public firmware list. Rebuild your system file with the boot files included.")
     }
 
     data class Part(val key: String, val path: String, val sha384: ByteArray?)

@@ -10,13 +10,17 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import app.vessel.VesselApp
 import app.vessel.core.DeviceCheck
 import app.vessel.core.DeviceFacts
+import app.vessel.core.Installer
 import app.vessel.vm.AppInstall
+import app.vessel.vm.InstallProgress
 import app.vessel.vm.IosTest
 import app.vessel.vm.Problem
 import app.vessel.vm.Stage
@@ -54,8 +58,20 @@ class ScreensTest {
 
     @Test fun compatible() { var went = false; show("welcome") { Welcome(DeviceCheck.evaluate(phone), {}) { went = true } }; rule.onNodeWithText("Continue").performClick(); assertTrue(went) }
     @Test fun incompatible() { show("unsupported", dark = false) { Welcome(DeviceCheck.evaluate(phone.copy(ramBytes = 4L shl 30, engineRuns = false, engineError = "Permission denied")), {}, {}) }; rule.onNodeWithText("Check again").assertIsDisplayed() }
-    @Test fun downloading() = show("download") { Progress("Downloading from Apple", "iOS 14.0 boot files: 11 of 26 MB", .42f) {} }
+    @Test fun offersToInstall() { var went = false; show("install-ios") { InstallPage(false, { went = true }, {}, {}) }; rule.onNode(hasText("Install iOS") and hasClickAction()).performClick(); assertTrue(went) }
+    @Test fun offersToContinue() { var gone = false; show("install-continue", dark = false) { InstallPage(true, {}, { gone = true }, {}) }; rule.onNodeWithText("Continue").assertIsDisplayed(); rule.onNodeWithText("Delete the partial download").performClick(); assertTrue(gone) }
+    @Test fun downloading() {
+        var time = 0L; val p = InstallProgress { time }
+        assertEquals("Step 1 of 3. 0.0 of 5.2 GB from Apple. You can leave the app; this keeps going.", p.update(Installer.Step.DOWNLOAD, 0, 5_204_000_000)!!.detail)
+        assertEquals(null, p.update(Installer.Step.DOWNLOAD, 1, 5_204_000_000)) // too soon to redraw
+        time = 60_000
+        val s = p.update(Installer.Step.DOWNLOAD, 1_734_000_000, 5_204_000_000)!!
+        assertEquals("Step 1 of 3. 1.7 of 5.2 GB from Apple. About 2 min left. You can leave the app; this keeps going.", s.detail)
+        show("download") { Progress(s.title, s.detail, s.fraction) {} }
+    }
     @Test fun installing() = show("install", dark = false) { InstallCard(AppInstall.Failed("Demo", Problem("This app is encrypted", "It came from the App Store and is locked to the account that bought it.")), Stage.Ready, {}, {}, Modifier) }
+
+    @Test fun firstStart() { var gone = false; show("first-start") { FirstStart(Modifier) { gone = true } }; rule.onNodeWithText("OK").performClick(); assertTrue(gone) }
 
     private val passed = IosTest(System.currentTimeMillis() - 200_000, 21_000, 95_000, 154_000, 171_000)
     @Test fun testing() = show("testing") { TestCard(IosTest(System.currentTimeMillis() - 100_000, 21_000, 95_000), {}, Modifier) }
@@ -86,6 +102,6 @@ class ScreensTest {
         rule.waitUntil(20_000) { c.stage.value is Stage.Welcome }
         rule.onNodeWithText("This phone won't work").assertIsDisplayed()
         c.acceptWelcome(); rule.waitForIdle()
-        rule.onNodeWithText("Choose system file").assertIsDisplayed(); save("add-system")
+        rule.onNode(hasText("Install iOS") and hasClickAction()).assertIsDisplayed()
     }
 }

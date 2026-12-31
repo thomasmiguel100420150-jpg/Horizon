@@ -150,29 +150,6 @@ ${parts.entries.joinToString("") { (k, v) -> "<key>$k</key><dict><key>Digest</ke
         assertEquals(mapOf("a" to "hi", "n" to 513L), Plist.dict(b))
     }
 
-    // --- system file ---
-    private fun system(vararg extra: Pair<String, ByteArray>, skip: String? = null, version: String = "14.0") = zip(
-        *(listOf("vessel.json" to """{"version":"$version","build":"18A373"}""".toByteArray(), "root.raw" to ByteArray(3 shl 20).also { it[2 shl 20] = 5 }) +
-            SystemImage.DISKS.map { it to ByteArray(4096) } + extra).filter { it.first != skip }.toTypedArray())
-
-    private fun import(b: ByteArray, name: String = "iphone", free: Long = 100L shl 30) = SystemImage.import(b.inputStream(), File(tmp, name), { free }, {})
-
-    @Test fun importsSystem() {
-        val s = import(system("../../evil" to ByteArray(1)))
-        assertTrue(s.isInstalled); assertFalse(s.hasBootFiles)
-        assertEquals(3L shl 20, s.root!!.length()); assertEquals(5, s.root!!.readBytes()[2 shl 20].toInt())
-        assertFalse(File(tmp.parentFile, "evil").exists())
-    }
-
-    @Test fun badImportKeepsTheOldSystem() {
-        val s = import(system(), "keep")
-        fails("System file is incomplete") { import(system(skip = "nvram"), "keep") }
-        fails("System file is incomplete") { import(system("sep-rom" to ByteArray(1)), "keep") }
-        fails("iOS 17.0 isn't supported") { import(system(version = "17.0"), "keep") }
-        fails("Not enough storage") { import(system(), "keep", free = 1) }
-        assertTrue(s.isInstalled)
-    }
-
     // --- device ---
     private val good = DeviceFacts(listOf("arm64-v8a"), 36, 12L shl 30, 100L shl 30, 8, true, null, "Adreno (TM) 750")
     @Test fun judgesDevices() {
@@ -182,6 +159,11 @@ ${parts.entries.joinToString("") { (k, v) -> "<key>$k</key><dict><key>Digest</ke
             assertFalse(DeviceCheck.evaluate(bad).supported)
         // A big installed system must not lock its owner out at the next launch.
         assertTrue(DeviceCheck.evaluate(good.copy(freeBytes = 5L shl 30, installed = true)).supported)
+        assertFalse(DeviceCheck.evaluate(good.copy(freeBytes = 9L shl 30)).supported) // too little to install iOS
+        assertTrue(DeviceCheck.evaluate(good.copy(freeBytes = 10L shl 30)).supported)
+        // What a stopped installation already wrote doesn't have to be free a second time.
+        assertTrue(DeviceCheck.evaluate(good.copy(freeBytes = 4L shl 30, writtenBytes = 6L shl 30)).supported)
+        assertFalse(DeviceCheck.evaluate(good.copy(freeBytes = 1L shl 30, writtenBytes = 9L shl 30)).supported)
         assertFalse(DeviceCheck.isHardwareGl("Android Emulator OpenGL ES Translator (Google SwiftShader)"))
         assertEquals(4096, DeviceCheck.guestRamMb(12L shl 30))
     }

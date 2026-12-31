@@ -11,8 +11,8 @@ android {
         applicationId = "app.vessel"
         minSdk = 31
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         ndk { abiFilters += "arm64-v8a" }
     }
     buildFeatures { compose = true }
@@ -43,7 +43,7 @@ dependencies {
 }
 
 val checkEngine by tasks.registering {
-    val need = listOf("src/main/jniLibs/arm64-v8a/libvesselengine.so", "src/main/assets/helper/initrd.img").map { file(it) }
+    val need = listOf("src/main/jniLibs/arm64-v8a/libvesselengine.so", "src/main/jniLibs/arm64-v8a/libvessellzfse.so", "src/main/assets/helper/initrd.img").map { file(it) }
     doLast {
         need.filterNot { it.exists() }.takeIf { it.isNotEmpty() }?.let {
             throw GradleException("Missing ${it.joinToString { f -> f.name }}. Run engine/build-engine.sh and engine/build-helper.sh first.")
@@ -56,5 +56,7 @@ tasks.withType<Test>().configureEach {
     // Optional mirror for Robolectric's own downloads: -PmavenMirror=https://...
     (findProperty("mavenMirror") as String?)?.let { systemProperty("robolectric.dependency.repo.url", it) }
     inputs.property("engine", System.getenv("VESSEL_ENGINE") ?: "")
+    // Optional folder with a libvessellzfse.so built for this computer, for the tests that install iOS.
+    System.getenv("VESSEL_LZFSE")?.let { jvmArgs("-Djava.library.path=$it", "-Xmx2g"); inputs.property("lzfse", it) }
     testLogging { events("passed", "failed", "skipped"); showStandardStreams = true; exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
 }

@@ -1,5 +1,6 @@
 package app.vessel.vm
 
+import app.vessel.core.Firmware
 import app.vessel.core.SystemImage
 import java.io.File
 import java.io.IOException
@@ -100,16 +101,13 @@ class EngineTest {
 
     /** No Apple files here, so the boot stops at the first one. Getting that far proves the engine accepts every option. */
     @Test fun engineAcceptsTheIphoneCommandLine() {
-        for (sep in listOf(false, true)) {
-            val sys = File(dir, "iphone$sep").apply { mkdirs() }
-            File(sys, SystemImage.META).writeText("""{"version":"14.0","build":"18A373"}""")
-            (SystemImage.DISKS + "root.raw" + "ticket" + if (sep) listOf("sep-rom", "sep-fw", "sep_nvram", "sep_ssc") else emptyList()).forEach { File(sys, it).writeBytes(ByteArray(1 shl 17)) }
-            listOf("kernelcache", "devicetree", "trustcache").forEach { File(sys, it).writeBytes(im4p("test")) }
-            val p = launch(EngineArgs.phone(SystemImage(sys), paths(), 2048, 3))
-            assertTrue(p.waitFor(20, TimeUnit.SECONDS))
-            val out = File(dir, "out${procs.size - 1}").readText()
-            println("engine said: $out")
-            assertTrue(out, "is a `test` object (expected `dtre`)" in out)
-        }
+        val sys = SystemImage.blank(File(dir, "iphone"), Firmware.TEST_BUILD)
+        sys.file(SystemImage.TICKET).writeBytes(ByteArray(1 shl 10))
+        Firmware.FILES.forEach { sys.file(it).writeBytes(im4p("test")) }
+        val p = launch(EngineArgs.phone(sys, paths(), 2048, 3))
+        assertTrue(p.waitFor(20, TimeUnit.SECONDS))
+        val out = File(dir, "out0").readText()
+        println("engine said: $out")
+        assertTrue(out, "is a `test` object (expected `dtre`)" in out)
     }
 }

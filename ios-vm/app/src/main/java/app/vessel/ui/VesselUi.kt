@@ -1,11 +1,8 @@
 package app.vessel.ui
 
-import android.net.Uri
 import android.view.WindowInsetsController
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -67,7 +64,7 @@ fun VesselUi(c: Controller, askNotifications: () -> Unit) {
                 when (val s = stage) {
                     Stage.Checking -> Progress("Checking your phone", "Making sure it can run a virtual iPhone.", null, null)
                     is Stage.Welcome -> Welcome(s.report, { c.check() }) { askNotifications(); c.acceptWelcome() }
-                    Stage.NeedsSystem -> AddSystem(c)
+                    Stage.NeedsSystem -> InstallIos(c)
                     is Stage.Working -> Progress(s.title, s.detail, s.fraction) { c.cancelWork() }
                     Stage.Ready -> Home(c)
                     is Stage.Running -> { val test by c.test.collectAsStateWithLifecycle(); test?.let { Testing(c, it) } ?: Running(c, s) }
@@ -121,19 +118,25 @@ private fun CheckRow(c: Check) = Row(Modifier.fillMaxWidth().padding(vertical = 
 }
 
 @Composable
-private fun AddSystem(c: Controller) {
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? -> uri?.let(c::importSystem) }
-    if (c.needsOnlyDownload) Page("One download left", "Vessel still needs a few iOS boot files from Apple.", { Main("Download from Apple") { c.retryDownload() } }) {
-        TextButton({ pick.launch(arrayOf("*/*")) }) { Text("Choose a different system file") }
-    } else Page("Add your iPhone", "The virtual iPhone starts from a system file that you make once, on a computer.", { Main("Choose system file") { pick.launch(arrayOf("*/*")) } }) {
-        Step(1, "On a Mac, set up iOS 14.0 beta 5 for the Inferno emulator using its guide.")
-        Step(2, "Run make_system.py from the Vessel project. It packs the result into one .vessel file.")
-        Step(3, "Copy that file to this phone and choose it here. Vessel gets any missing boot files straight from Apple.")
-        Text("No system file yet?", Modifier.padding(top = 24.dp), style = MaterialTheme.typography.titleMedium)
-        Text("See whether iOS starts on this phone. Vessel downloads about 120 MB from Apple and starts iOS's restore screen, not the Home Screen.",
-            Modifier.padding(top = 4.dp, bottom = 12.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        OutlinedButton({ c.startTest() }, Modifier.heightIn(min = 48.dp)) { Text("Test iOS") }
-    }
+private fun InstallIos(c: Controller) {
+    var started by remember { mutableStateOf(c.canContinueInstall) }
+    InstallPage(started, { c.installSystem() }, { c.discardInstall(); started = false }) { c.startTest() }
+}
+
+@Composable
+internal fun InstallPage(started: Boolean, install: () -> Unit, discard: () -> Unit, test: () -> Unit) = Page(
+    if (started) "Continue installing iOS" else "Install iOS",
+    if (started) "Part of iOS is already on this phone. Vessel carries on where it stopped." else "Vessel gets iOS 14.0 straight from Apple and sets it up right here. You don't need a computer.",
+    { Main(if (started) "Continue" else "Install iOS", onClick = install) },
+) {
+    Step(1, "Download 5.2 GB from Apple. Use a fast connection; it can stop and carry on later.")
+    Step(2, "Unpack it and put every file in its place.")
+    Step(3, "Check every part against its checksum. Then the iPhone is ready to turn on.")
+    if (started) TextButton(discard, contentPadding = PaddingValues(0.dp)) { Text("Delete the partial download", color = MaterialTheme.colorScheme.error) }
+    Text("Want a quick try first?", Modifier.padding(top = 24.dp), style = MaterialTheme.typography.titleMedium)
+    Text("See whether iOS starts on this phone. The test downloads about 120 MB and shows iOS's restore screen, not the Home Screen.",
+        Modifier.padding(top = 4.dp, bottom = 12.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    OutlinedButton(test, Modifier.heightIn(min = 48.dp)) { Text("Test iOS") }
 }
 
 @Composable
@@ -187,6 +190,7 @@ private fun Running(c: Controller, s: Stage.Running) {
     val link by c.link.collectAsStateWithLifecycle()
     var controls by rememberSaveable { mutableStateOf(true) }
     var stopping by remember { mutableStateOf(false) }
+    var first by remember { mutableStateOf(c.firstStart) }
     ImmersiveWhile(s.hasPicture)
     BackHandler { controls = !controls }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
@@ -196,12 +200,25 @@ private fun Running(c: Controller, s: Stage.Running) {
         }
         if (!s.hasPicture) Surface(Modifier.fillMaxSize()) { Starting(s) { c.shutDown() } }
         else {
+            if (first) FirstStart(Modifier.align(Alignment.TopCenter)) { first = false; c.firstStart = false }
             AnimatedVisibility(controls, Modifier.align(Alignment.BottomCenter)) { Controls(c, link, { controls = false }) { stopping = true } }
         }
     }
     if (stopping) AlertDialog({ stopping = false }, title = { Text("Turn off the iPhone?") }, text = { Text("Anything unsaved in its open apps will be lost.") },
         confirmButton = { TextButton({ stopping = false; c.shutDown() }) { Text("Turn off") } }, dismissButton = { TextButton({ stopping = false }) { Text("Keep it on") } })
 }
+
+@Composable
+internal fun FirstStart(modifier: Modifier, dismiss: () -> Unit) =
+    Surface(modifier.safeDrawingPadding().padding(12.dp).widthIn(max = 420.dp), RoundedCornerShape(24.dp), MaterialTheme.colorScheme.surfaceVariant) {
+        Column(Modifier.padding(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 4.dp)) {
+            Text("The first start is the longest", style = MaterialTheme.typography.titleMedium)
+            Text("iOS sets itself up now, and that can take an hour or more here. The bar may seem stuck. Keep the charger connected; you can use other apps.\n\n" +
+                "When iOS asks for a passcode, choose Passcode Options, then Don't Use Passcode. Passcodes don't work here yet.",
+                Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(dismiss, Modifier.align(Alignment.End)) { Text("OK") }
+        }
+    }
 
 private fun took(ms: Long) = (ms / 1000).let { if (it < 60) "$it s" else "${it / 60} min ${it % 60} s" }
 
@@ -247,7 +264,7 @@ internal fun TestCard(t: IosTest, stop: () -> Unit, modifier: Modifier) {
 internal fun TestResult(t: IosTest, again: () -> Unit, close: () -> Unit, delete: () -> Unit) {
     BackHandler(onBack = close)
     Page(when { t.passed -> "iOS starts on this phone"; t.problem != null -> t.problem.title; else -> "Test stopped" },
-        when { t.passed -> "Apple's restore screen ran here. Reaching the Home Screen still needs a system file, and will be slower."; t.problem != null -> t.problem.detail; else -> "It was turned off before iOS finished starting." },
+        when { t.passed -> "Apple's restore screen ran here. You can install the full iOS now; starting it takes longer than this test."; t.problem != null -> t.problem.detail; else -> "It was turned off before iOS finished starting." },
         { Main("Done", onClick = close); TextButton(again, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Test again") } }) {
         TestSteps(t, true)
         if (!t.passed && t.log.isNotEmpty()) {

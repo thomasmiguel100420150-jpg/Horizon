@@ -10,7 +10,7 @@ class AppleDownloadTest {
     @Test fun downloadsBootFilesFromApple() {
         val dest = System.getenv("VESSEL_LIVE")
         assumeTrue("VESSEL_LIVE not set", dest != null)
-        val ref = Firmware.findBuild("18A373")
+        val ref = Firmware.TEST_BUILD
         var last = 0L to 0L
         Firmware.download(HttpRangeSource(Firmware.requireApple(ref.url)), File(dest!!), ref.build, { done, total -> last = done to total })
         println("downloaded iOS ${ref.version}: ${last.first} of ${last.second} bytes")

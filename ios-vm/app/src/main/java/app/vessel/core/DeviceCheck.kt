@@ -10,6 +10,8 @@ data class DeviceFacts(
     val engineRuns: Boolean, val engineError: String?, val glRenderer: String?,
     /** Once the iPhone is installed, it already has its space; only running room is needed. */
     val installed: Boolean = false,
+    /** What an installation that was interrupted already takes up. */
+    val writtenBytes: Long = 0,
 )
 
 data class Compatibility(val checks: List<Check>) {
@@ -18,9 +20,14 @@ data class Compatibility(val checks: List<Check>) {
 
 object DeviceCheck {
     private const val GB = 1L shl 30
+    /** iOS takes about 7 GB, 0.4 GB more while installing, and grows as it finishes setting itself up. */
+    const val INSTALL_BYTES = 10 * GB
     private val SOFTWARE_GL = listOf("swiftshader", "llvmpipe", "softpipe", "pixelflinger")
 
     fun isHardwareGl(renderer: String?) = renderer != null && SOFTWARE_GL.none { it in renderer.lowercase() }
+
+    /** Free space needed to install, or to go on with an installation that already wrote [written]. */
+    fun toInstall(written: Long) = (INSTALL_BYTES - written).coerceAtLeast(2 * GB)
 
     /** iOS memory: the most the emulated phone supports, scaled down so Android isn't forced to kill us. */
     fun guestRamMb(ram: Long) = when { ram >= 11 * GB -> 4096; ram >= 7 * GB -> 3072; else -> 2048 }
@@ -36,8 +43,9 @@ object DeviceCheck {
         when {
             f.installed && f.freeBytes >= 2 * GB -> Check("Storage", "${gb(f.freeBytes)} free", Verdict.PASS)
             f.installed -> Check("Storage", "${gb(f.freeBytes)} free. The iPhone needs at least 2 GB to run.", Verdict.FAIL)
-            f.freeBytes < 12 * GB -> Check("Storage", "${gb(f.freeBytes)} free. Free up space until you have at least 12 GB.", Verdict.FAIL)
-            f.freeBytes < 24 * GB -> Check("Storage", "${gb(f.freeBytes)} free. Enough to start, but tight for apps.", Verdict.WARN)
+            f.freeBytes < toInstall(f.writtenBytes) ->
+                Check("Storage", "${gb(f.freeBytes)} free. Free up space until you have at least ${gb(toInstall(f.writtenBytes))}.", Verdict.FAIL)
+            f.freeBytes < 20 * GB -> Check("Storage", "${gb(f.freeBytes)} free. Enough to start, but tight for apps.", Verdict.WARN)
             else -> Check("Storage", "${gb(f.freeBytes)} free", Verdict.PASS)
         },
         if (f.engineRuns) Check("Virtual machine", "Runs on this phone", Verdict.PASS)
@@ -48,5 +56,5 @@ object DeviceCheck {
         else Check("Speed", "Very slow. This phone has only ${f.cores} processor cores.", Verdict.WARN),
     ))
 
-    private fun gb(b: Long) = "%.1f GB".format(java.util.Locale.US, b.toDouble() / GB)
+    fun gb(b: Long) = "%.1f GB".format(java.util.Locale.US, b.toDouble() / GB).replace(".0 ", " ")
 }

@@ -146,9 +146,10 @@ if [ ! -f "$B/build.ninja" ]; then
     --extra-cflags="-I$PREFIX/include -DVESSEL_ANDROID" --extra-ldflags="-L$PREFIX/lib -lintl -llog") \
     || { tail -25 "$B/meson-logs/meson-log.txt"; exit 1; }
 fi
-ninja -C "$B" -j"$JOBS" qemu-system-aarch64 qemu-img
+ninja -C "$B" -j"$JOBS" qemu-system-aarch64
 
 OUT="$ROOT/app/src/main/jniLibs/arm64-v8a"; mkdir -p "$OUT"
 "$STRIP" -o "$OUT/libvesselengine.so" "$B/qemu-system-aarch64"
-"$STRIP" -o "$OUT/libvesselimg.so" "$B/qemu-img"
+# The installer unpacks Apple's disk image inside the app itself, so this one is a real library.
+"$CC" -O2 -fPIC -shared -s -Wl,-z,max-page-size=16384 -I"$PREFIX/include" -o "$OUT/libvessellzfse.so" "$HERE/unpack/lzfse_jni.c" "$PREFIX/lib/liblzfse.a"
 ls -l "$OUT"

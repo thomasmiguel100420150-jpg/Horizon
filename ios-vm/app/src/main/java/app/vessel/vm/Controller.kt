@@ -6,12 +6,15 @@ import android.content.Context
 import android.net.LocalSocket
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.system.Os
 import app.vessel.core.Compatibility
 import app.vessel.core.DeviceCheck
 import app.vessel.core.Firmware
 import app.vessel.core.HttpRangeSource
+import app.vessel.core.Installer
 import app.vessel.core.Ipa
 import app.vessel.core.IpaInfo
+import app.vessel.core.Recipe
 import app.vessel.core.SystemImage
 import app.vessel.core.UserError
 import java.io.File
@@ -77,6 +80,8 @@ class Controller(private val app: Context) {
 
     var network: Boolean get() = prefs.getBoolean("network", true); set(v) { prefs.edit().putBoolean("network", v).apply() }
     var softwareOnly: Boolean get() = prefs.getBoolean("software", false); set(v) { prefs.edit().putBoolean("software", v).apply() }
+    /** Until the owner says they've seen that the first start of a new iPhone is a long one. */
+    var firstStart: Boolean get() = prefs.getBoolean("first", false); set(v) { prefs.edit().putBoolean("first", v).apply() }
     val iosVersion: String? get() = if (system.isInstalled) system.info.version else null
 
     private var work: Job? = null
@@ -91,7 +96,7 @@ class Controller(private val app: Context) {
 
     fun check() = scope.launch {
         _stage.value = Stage.Checking
-        val report = DeviceCheck.evaluate(DeviceProbe.read(app).copy(installed = system.isInstalled))
+        val report = DeviceCheck.evaluate(DeviceProbe.read(app).copy(installed = system.isInstalled, writtenBytes = written))
         // A test still on record means Android killed the whole app in the middle of it.
         val cut = prefs.getString(TEST, null)?.let { runCatching { IosTest.fromJson(it) }.getOrNull() }
         prefs.edit().remove(TEST).commit()
@@ -104,49 +109,32 @@ class Controller(private val app: Context) {
 
     fun acceptWelcome() { prefs.edit().putBoolean("welcomed", true).apply(); _stage.value = next() }
 
-    private fun next(): Stage = if (system.isInstalled && system.hasBootFiles) Stage.Ready else Stage.NeedsSystem
+    private fun next(): Stage = if (system.isInstalled) Stage.Ready else Stage.NeedsSystem
 
     // --- setup ---------------------------------------------------------------
 
-    fun importSystem(uri: Uri) = work {
-        val total = size(uri)
-        _stage.value = Stage.Working("Adding your iPhone", "Unpacking. You can leave the app; this keeps going.", null)
-        val fd = app.contentResolver.openFileDescriptor(uri, "r") ?: throw UserError("Can't open the file", "Choose it again.")
-        fd.use {
-            // Progress follows the position in the compressed file, whose size we know.
-            val raw = android.os.ParcelFileDescriptor.AutoCloseInputStream(it)
-            var read = 0L
-            val counting = object : java.io.FilterInputStream(raw) {
-                override fun read(b: ByteArray, off: Int, len: Int) = super.read(b, off, len).also { n -> if (n > 0) read += n }
-                override fun read() = super.read().also { n -> if (n >= 0) read++ }
-            }
-            var shown = -1
-            SystemImage.import(counting, system.dir, { app.filesDir.usableSpace }, {
-                val pct = if (total > 0) (read * 100 / total).toInt() else -1
-                if (pct != shown) { shown = pct; _stage.value = Stage.Working("Adding your iPhone", "Unpacking. You can leave the app; this keeps going.", if (pct < 0) null else pct / 100f) }
-            }, { !isActive() })
+    private val unfinished = File(app.filesDir, "iphone.new")
+    /** An installation was stopped part-way. Installing again carries on from there. */
+    val canContinueInstall get() = File(unfinished, Installer.PROGRESS).exists()
+    private val written get() = unfinished.listFiles().orEmpty().sumOf { f -> runCatching { Os.stat(f.path).st_blocks * 512 }.getOrDefault(0L) }
+    fun discardInstall() { if (work == null) unfinished.deleteRecursively() }
+
+    /** Downloads iOS from Apple and puts the virtual iPhone together, all on this device. */
+    fun installSystem() = work {
+        _stage.value = Stage.Working("Downloading iOS", "Connecting to Apple.", null)
+        val recipe = app.assets.open("ios.recipe").use(::Recipe)
+        val needed = DeviceCheck.toInstall(written)
+        if (app.filesDir.usableSpace < needed)
+            throw UserError("Not enough storage", "Installing iOS needs ${DeviceCheck.gb(needed)} free, and this phone has ${DeviceCheck.gb(app.filesDir.usableSpace)}. Free up some space and try again.")
+        val source = try { HttpRangeSource(Firmware.requireApple(recipe.info.url)) } catch (e: IOException) {
+            throw UserError("Can't reach Apple", "Check your internet connection, then try again.", e)
         }
-        if (!system.hasBootFiles) fetchBootFiles()
+        val shown = InstallProgress()
+        Installer(recipe, source, unfinished, cancelled = { !isActive() }) { step, done, total -> shown.update(step, done, total)?.let { _stage.value = it } }.run()
+        system.dir.deleteRecursively()
+        if (!unfinished.renameTo(system.dir)) throw UserError("Couldn't finish", "Vessel couldn't save the finished iPhone. Try again.")
+        firstStart = true
         _stage.value = next()
-    }
-
-    fun retryDownload() = work { fetchBootFiles(); _stage.value = next() }
-    val needsOnlyDownload get() = system.isInstalled && !system.hasBootFiles
-
-    private fun WorkScope.fetchBootFiles() {
-        val title = "Downloading from Apple"
-        _stage.value = Stage.Working(title, "Finding iOS ${system.info.version} (${system.info.build})", null)
-        val info = system.info
-        val url = Firmware.requireApple(info.url ?: Firmware.findBuild(info.build).url)
-        try {
-            var shown = -1
-            Firmware.download(HttpRangeSource(url), system.dir, info.build, { done, total ->
-                val pct = (done * 100 / total).toInt()
-                if (pct != shown) { shown = pct; _stage.value = Stage.Working(title, "iOS ${info.version} boot files: ${done shr 20} of ${total shr 20} MB", pct / 100f) }
-            }, { !isActive() })
-        } catch (e: IOException) {
-            throw UserError("Download failed", "Check your internet connection, then try again.", e)
-        }
     }
 
     // --- "Test iOS" ----------------------------------------------------------

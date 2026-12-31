@@ -60,8 +60,220 @@ index 4ec52bf..d5f6492 100644
  arm_common_ss.add(when: 'CONFIG_APPLE_DART', if_true: files('dart.c'),
                                               if_false: files('dart-stub.c'))
  arm_common_ss.add(when: 'CONFIG_APPLE_SART', if_true: files('sart.c'))
+diff --git a/hw/arm/apple-silicon/sep-sim.c b/hw/arm/apple-silicon/sep-sim.c
+index 5b4b7d1..6b5b176 100644
+--- a/hw/arm/apple-silicon/sep-sim.c
++++ b/hw/arm/apple-silicon/sep-sim.c
+@@ -671,6 +671,117 @@ static void apple_sep_sim_keystore_send_ipc_resp(AppleSEPSimState *s,
+                                msg->id, 0, resp_size << 16);
+ }
+ 
++/*
++ * What the simulated key store says about the phone: no passcode is set and it
++ * has been unlocked since it was switched on. iOS installs its own apps, and
++ * starts several services, only after that first unlock.
++ */
++#define KEYBAG_STATE_NO_PASSCODE BIT(1)
++#define KEYBAG_STATE_BEEN_UNLOCKED BIT(2)
++#define KEYBAG_STATE (KEYBAG_STATE_NO_PASSCODE | KEYBAG_STATE_BEEN_UNLOCKED)
++#define DEVICE_LOCK_STATE_DISABLED 3 /* there is no passcode to lock with */
++
++/* SEQUENCE { UTF8String key, INTEGER value } */
++static uint32_t apple_sep_sim_der_number(uint8_t *out, const char *key,
++                                         uint8_t value)
++{
++    const uint32_t key_len = strlen(key);
++
++    out[0] = 0x30;
++    out[1] = 2 + key_len + 3;
++    out[2] = 0x0C;
++    out[3] = key_len;
++    memcpy(out + 4, key, key_len);
++    out[4 + key_len] = 0x02;
++    out[5 + key_len] = 1;
++    out[6 + key_len] = value;
++    return 2 + out[1];
++}
++
++/*
++ * The device state is a DER SET of named numbers, see the kernel's
++ * `_decode_extended_state`; the ones left out read as 0.
++ */
++static uint32_t apple_sep_sim_device_state(uint8_t *out)
++{
++    uint32_t len = 2;
++
++    len += apple_sep_sim_der_number(out + len, "ss", KEYBAG_STATE);
++    len += apple_sep_sim_der_number(out + len, "sls",
++                                   DEVICE_LOCK_STATE_DISABLED);
++    out[0] = 0x31;
++    out[1] = len - 2;
++    return len;
++}
++
++/*
++ * Keychain keys. iOS hands every key that protects a keychain entry to the key
++ * store and keeps only the "wrapped" form it gets back. There is no secret in
++ * here to wrap with, so the wrapped form is the key behind a mark: iOS gets
++ * back what it stored, and the phone's storage is as private as its file is.
++ */
++#define KEYCHAIN_KEY_MAX 0x40 /* the kernel has room for 8 bytes more */
++#define KEYCHAIN_KEY_MARK "simwrap"
++QEMU_BUILD_BUG_ON(sizeof(KEYCHAIN_KEY_MARK) != 8);
++
++typedef struct {
++    uint32_t selector;
++    uint64_t proc_uid;
++    uint32_t keybag;
++    uint32_t key_class;
++    uint32_t len;
++    uint8_t key[];
++} QEMU_PACKED KeystoreKeyRequest;
++
++static void apple_sep_sim_keystore_key(AppleSEPSimState *s,
++                                       const KeystoreMessage *msg,
++                                       const uint8_t *msg_buf, bool wrap)
++{
++    const uint32_t mark = sizeof(KEYCHAIN_KEY_MARK);
++    const uint32_t start = KEYSTORE_IPC_HEADER_SIZE + sizeof(KeystoreKeyRequest);
++    const KeystoreKeyRequest *req =
++        (const KeystoreKeyRequest *)(msg_buf + KEYSTORE_IPC_HEADER_SIZE);
++
++    if (msg->size < start || req->len > msg->size - start ||
++        (wrap ? req->len > KEYCHAIN_KEY_MAX :
++                req->len < mark || memcmp(req->key, KEYCHAIN_KEY_MARK, mark))) {
++        qemu_log_mask(LOG_GUEST_ERROR, "SEP KeyStore // Bad keychain key\n");
++        /* -1: this can never be unwrapped; iOS then drops the entry */
++        apple_sep_sim_send_message(s, msg->ep,
++                                   msg->tag | KEYSTORE_MSG_TAG_REPLY, msg->id,
++                                   (uint8_t)-1, 0);
++        return;
++    }
++
++    const uint32_t len = wrap ? req->len + mark : req->len - mark;
++    /* selector, length, key, then the class or an unused second key and word */
++    const uint32_t resp_size = KEYSTORE_IPC_HEADER_SIZE + 0x4 + 0x4 +
++                               ROUND_UP(len, 4) + (wrap ? 0x4 : 0x8);
++    g_autofree uint8_t *resp_buf = g_new0(uint8_t, resp_size);
++    uint32_t *body = (uint32_t *)(resp_buf + KEYSTORE_IPC_HEADER_SIZE);
++    uint8_t *key = (uint8_t *)(body + 2);
++
++    const KeystoreIPCHeader *msg_hdr = (const KeystoreIPCHeader *)msg_buf;
++    KeystoreIPCHeader *resp_hdr = (KeystoreIPCHeader *)resp_buf;
++    resp_hdr->header_body_size = KEYSTORE_IPC_HEADER_SIZE - 0x4;
++    resp_hdr->ipc_version = KEYSTORE_IPC_VERSION_1;
++    resp_hdr->time_msecs = msg_hdr->time_msecs;
++    resp_hdr->id = msg_hdr->id;
++    resp_hdr->proc_uid = msg_hdr->proc_uid;
++    resp_hdr->audit_session_id = msg_hdr->audit_session_id;
++    memcpy(resp_hdr->ipc_digest, msg_hdr->ipc_digest,
++           sizeof(resp_hdr->ipc_digest));
++    body[1] = len;
++    if (wrap) {
++        memcpy(key, KEYCHAIN_KEY_MARK, mark);
++        memcpy(key + mark, req->key, req->len);
++        body[2 + DIV_ROUND_UP(len, 4)] = req->key_class;
++    } else {
++        memcpy(key, req->key + mark, len);
++    }
++    apple_sep_sim_keystore_send_ipc_resp(s, msg, resp_buf, resp_size);
++}
++
+ static void apple_sep_sim_handle_keystore_msg(AppleSEPSimState *s,
+                                               KeystoreMessage *msg)
+ {
+@@ -784,14 +895,18 @@ static void apple_sep_sim_handle_keystore_msg(AppleSEPSimState *s,
+         memcpy(resp_hdr->ipc_digest, msg_hdr->ipc_digest,
+                sizeof(resp_hdr->ipc_digest));
+ 
+-        // Mostly guessing
+         uint32_t *selector = (uint32_t *)(resp_hdr + 1);
+         *selector = 0;
+         uint32_t *lock_state = selector + 1;
+-        *lock_state = *(uint32_t *)(msg_buf + 0x60);
+-        *lock_state |= (1 << 22);
+-        uint64_t *device_state = (uint64_t *)(lock_state + 1);
+-        *device_state = 0x1 | 0x2;
++        *lock_state = KEYBAG_STATE;
++        /*
++         * What the kernel is to do next: 1 starts the lock timer, 2 has
++         * keybagd save the keybag. This request is also how the state is read,
++         * and keybagd reads it after saving, so asking for either here keeps
++         * them both busy for ever. Nothing has changed: ask for nothing.
++         */
++        uint64_t *actions = (uint64_t *)(lock_state + 1);
++        *actions = 0;
+         apple_sep_sim_keystore_send_ipc_resp(s, msg, resp_buf, resp_size);
+         g_free(resp_buf);
+         break;
+@@ -819,31 +934,14 @@ static void apple_sep_sim_handle_keystore_msg(AppleSEPSimState *s,
+         g_free(resp_buf);
+         break;
+     }
+-    case 0x08: {
++    case 0x08:
+         qemu_log_mask(LOG_GUEST_ERROR, "SEP KeyStore // KC Wrap\n");
+-
+-        // const uint32_t resp_size = KEYSTORE_IPC_HEADER_SIZE + 0x4;
+-        // uint8_t *resp_buf = g_new0(uint8_t, resp_size);
+-
+-        // KeystoreIPCHeader *resp_hdr = (KeystoreIPCHeader *)resp_buf;
+-        // resp_hdr->header_body_size = KEYSTORE_IPC_HEADER_SIZE - 0x4;
+-        // resp_hdr->ipc_version = KEYSTORE_IPC_VERSION_1;
+-        // resp_hdr->time_msecs = msg_hdr->time_msecs;
+-        // resp_hdr->id = msg_hdr->id;
+-        // resp_hdr->proc_uid = msg_hdr->proc_uid;
+-        // resp_hdr->audit_session_id = msg_hdr->audit_session_id;
+-        // memcpy(resp_hdr->ipc_digest, msg_hdr->ipc_digest,
+-        //        sizeof(resp_hdr->ipc_digest));
+-
+-        // uint32_t *selector = (uint32_t *)(resp_hdr + 1);
+-        // *selector = 0;
+-
+-        // apple_sep_sim_keystore_send_ipc_resp(s, msg, resp_buf, resp_size);
+-        // g_free(resp_buf);
+-        apple_sep_sim_send_message(
+-            s, msg->ep, msg->tag | KEYSTORE_MSG_TAG_REPLY, msg->id, 0, 0);
++        apple_sep_sim_keystore_key(s, msg, msg_buf, true);
++        break;
++    case 0x45:
++        qemu_log_mask(LOG_GUEST_ERROR, "SEP KeyStore // KC Unwrap\n");
++        apple_sep_sim_keystore_key(s, msg, msg_buf, false);
+         break;
+-    }
+     case 0x0A: {
+         qemu_log_mask(LOG_GUEST_ERROR, "SEP KeyStore // Null D Key\n");
+ 
+@@ -926,7 +1024,10 @@ static void apple_sep_sim_handle_keystore_msg(AppleSEPSimState *s,
+                       " 0x%X 0x%X\n",
+                       *word0, *lword, *word1, *word2);
+ 
+-        const uint32_t resp_size = KEYSTORE_IPC_HEADER_SIZE + 0x4 + 0x4 + 0x8;
++        uint8_t state[0x40];
++        const uint32_t state_size = apple_sep_sim_device_state(state);
++        const uint32_t resp_size =
++            KEYSTORE_IPC_HEADER_SIZE + 0x4 + 0x4 + ROUND_UP(state_size, 4);
+         uint8_t *resp_buf = g_new0(uint8_t, resp_size);
+ 
+         KeystoreIPCHeader *resp_hdr = (KeystoreIPCHeader *)resp_buf;
+@@ -939,13 +1040,11 @@ static void apple_sep_sim_handle_keystore_msg(AppleSEPSimState *s,
+         memcpy(resp_hdr->ipc_digest, msg_hdr->ipc_digest,
+                sizeof(resp_hdr->ipc_digest));
+ 
+-        // Again, guessing.
+         uint32_t *selector = (uint32_t *)(resp_hdr + 1);
+         *selector = 0;
+-        // FIXME: This is a DER! See `_decode_extended_state`.
+         uint32_t *state_blob = selector + 1;
+-        *state_blob = 0x8;
+-        memcpy(state_blob + 1, "applehax", *state_blob);
++        *state_blob = state_size;
++        memcpy(state_blob + 1, state, state_size);
+ 
+         apple_sep_sim_keystore_send_ipc_resp(s, msg, resp_buf, resp_size);
+         g_free(resp_buf);
 diff --git a/hw/arm/apple-silicon/t8030.c b/hw/arm/apple-silicon/t8030.c
-index 565f02e..6268762 100644
+index 565f02e..6e18443 100644
 --- a/hw/arm/apple-silicon/t8030.c
 +++ b/hw/arm/apple-silicon/t8030.c
 @@ -2753,6 +2753,8 @@ static void t8030_init(MachineState *machine)
@@ -73,7 +285,20 @@ index 565f02e..6268762 100644
      allocate_ram(get_system_memory(), "SROM", SROM_BASE, SROM_SIZE, 0);
      allocate_ram(get_system_memory(), "SRAM", SRAM_BASE, SRAM_SIZE, 0);
      memory_region_add_subregion(get_system_memory(), DRAM_BASE, machine->ram);
-@@ -2972,13 +2974,7 @@ static void t8030_init(MachineState *machine)
+@@ -2922,6 +2924,12 @@ static void t8030_init(MachineState *machine)
+     // TODO: PMP
+     apple_dt_set_prop_str(t8030->device_tree, "target-type", "n104sim");
+ 
++    /*
++     * Lay out the address space once, at the end. Doing it again for each of
++     * the many regions below leaves about 1 GB of stale copies in the heap.
++     */
++    memory_region_transaction_begin();
++
+     t8030_cpu_setup(t8030);
+     t8030_create_aic(t8030);
+ 
+@@ -2972,13 +2980,7 @@ static void t8030_init(MachineState *machine)
      if (t8030->sep_rom_filename && t8030->sep_fw_filename) {
          t8030_create_sep(t8030);
      } else {
@@ -87,8 +312,17 @@ index 565f02e..6268762 100644
      }
  
      t8030_create_roswell(t8030);
+@@ -3011,6 +3013,8 @@ static void t8030_init(MachineState *machine)
+     t8030_create_mtr_tempsensor(t8030, "mtrtempsensor15");
+     t8030_create_mic_temp_sensor2(t8030);
+ 
++    memory_region_transaction_commit();
++
+     t8030->init_done_notifier.notify = t8030_init_done;
+     qemu_add_machine_init_done_notifier(&t8030->init_done_notifier);
+ }
 diff --git a/hw/display/apple_displaypipe_v4.c b/hw/display/apple_displaypipe_v4.c
-index 8e77db8..d140b80 100644
+index 8e77db8..0dfe6ed 100644
 --- a/hw/display/apple_displaypipe_v4.c
 +++ b/hw/display/apple_displaypipe_v4.c
 @@ -36,12 +36,6 @@
@@ -104,15 +338,16 @@ index 8e77db8..d140b80 100644
  #if 0
  #define ADP_INFO(fmt, ...) fprintf(stderr, fmt "\n", ##__VA_ARGS__)
  #else
-@@ -176,7 +170,6 @@ struct AppleDisplayPipeV4State {
+@@ -176,7 +170,7 @@ struct AppleDisplayPipeV4State {
      ADPV4BlendUnitState blend_unit;
      QemuConsole *console;
      QEMUBH *update_disp_image_bh;
 -    QEMUTimer *boot_splash_timer;
++    QEMUTimer *vblank_timer;
  };
  
  static const VMStateDescription vmstate_adp_v4 = {
-@@ -194,7 +187,6 @@ static const VMStateDescription vmstate_adp_v4 = {
+@@ -194,7 +188,6 @@ static const VMStateDescription vmstate_adp_v4 = {
                                   ADPV4GenPipe),
              VMSTATE_STRUCT(blend_unit, AppleDisplayPipeV4State, 0,
                             vmstate_adp_v4_blend_unit, ADPV4BlendUnitState),
@@ -120,7 +355,60 @@ index 8e77db8..d140b80 100644
              VMSTATE_END_OF_LIST(),
          },
  };
-@@ -700,137 +692,6 @@ static void adp_v4_update_disp_image_ptr(AppleDisplayPipeV4State *adp)
+@@ -293,6 +286,34 @@ static void adp_v4_update_irqs(AppleDisplayPipeV4State *genpipe)
+                                     qatomic_read(&genpipe->int_status)) != 0);
+ }
+ 
++/*
++ * The panel refreshes on its own clock. Raising this interrupt from gfx_update
++ * ties it to the viewer: it stops when nobody is connected and slows to one
++ * every few seconds on a still picture, and the guest then waits for a frame
++ * that never comes.
++ */
++#define ADP_V4_FRAME_NS (NANOSECONDS_PER_SECOND / 60)
++
++static void adp_v4_arm_vblank(AppleDisplayPipeV4State *adp)
++{
++    if ((qatomic_read(&adp->int_enable) & R_CONTROL_INT_OUTPUT_READY_MASK) &&
++        !timer_pending(adp->vblank_timer)) {
++        timer_mod(adp->vblank_timer,
++                  qemu_clock_get_ns(QEMU_CLOCK_VIRTUAL) + ADP_V4_FRAME_NS);
++    }
++}
++
++static void adp_v4_vblank(void *opaque)
++{
++    AppleDisplayPipeV4State *adp = opaque;
++
++    if (qatomic_read(&adp->int_enable) & R_CONTROL_INT_OUTPUT_READY_MASK) {
++        qatomic_or(&adp->int_status, R_CONTROL_INT_OUTPUT_READY_MASK);
++        adp_v4_update_irqs(adp);
++        adp_v4_arm_vblank(adp);
++    }
++}
++
+ static pixman_format_code_t adp_v4_gp_fmt_to_pixman(ADPV4GenPipe *genpipe)
+ {
+     if ((genpipe->state.pixel_format & GP_PIXEL_FORMAT_BGRA) ==
+@@ -563,6 +584,7 @@ static void adp_v4_reg_write(void *opaque, hwaddr addr, uint64_t data,
+         ADP_INFO("disp: int enable <- 0x%X", (uint32_t)data);
+         qatomic_set(&adp->int_enable, (uint32_t)data);
+         adp_v4_update_irqs(adp);
++        adp_v4_arm_vblank(adp);
+         break;
+     }
+     case (0x4602C >> 2): {
+@@ -671,9 +693,6 @@ static void adp_v4_gfx_update(void *opaque)
+         dpy_gfx_update(adp->console, 0, ys, adp->width, y - ys);
+     }
+     g_free(snap);
+-
+-    qatomic_or(&adp->int_status, R_CONTROL_INT_OUTPUT_READY_MASK);
+-    adp_v4_update_irqs(adp);
+ }
+ 
+ static const GraphicHwOps adp_v4_ops = {
+@@ -700,137 +719,6 @@ static void adp_v4_update_disp_image_ptr(AppleDisplayPipeV4State *adp)
      qemu_pixman_image_unref(image);
  }
  
@@ -258,7 +546,7 @@ index 8e77db8..d140b80 100644
  static void adp_v4_reset_hold(Object *obj, ResetType type)
  {
      AppleDisplayPipeV4State *adp = APPLE_DISPLAY_PIPE_V4(obj);
-@@ -845,8 +706,6 @@ static void adp_v4_reset_hold(Object *obj, ResetType type)
+@@ -845,14 +733,13 @@ static void adp_v4_reset_hold(Object *obj, ResetType type)
      adp_v4_gp_reset(&adp->genpipe[0]);
      adp_v4_gp_reset(&adp->genpipe[1]);
      adp_v4_blend_reset(&adp->blend_unit);
@@ -267,6 +555,13 @@ index 8e77db8..d140b80 100644
  }
  
  static void adp_v4_realize(DeviceState *dev, Error **errp)
+ {
+     AppleDisplayPipeV4State *adp = APPLE_DISPLAY_PIPE_V4(dev);
+ 
++    adp->vblank_timer = timer_new_ns(QEMU_CLOCK_VIRTUAL, adp_v4_vblank, adp);
+     adp->console = graphic_console_init(dev, 0, &adp_v4_ops, adp);
+ }
+ 
 diff --git a/hw/usb/hcd-ehci.c b/hw/usb/hcd-ehci.c
 index 34a68ce..4db45e5 100644
 --- a/hw/usb/hcd-ehci.c
@@ -417,10 +712,22 @@ index 5505078..025045f 100644
  
      seamless_migration = qemu_opt_get_bool(opts, "seamless-migration", 0);
 diff --git a/ui/vnc.c b/ui/vnc.c
-index 096d02e..477a8e5 100644
+index 096d02e..811900b 100644
 --- a/ui/vnc.c
 +++ b/ui/vnc.c
-@@ -2756,12 +2756,12 @@ static int protocol_client_init(VncState *vs, uint8_t *data, size_t len)
+@@ -57,8 +57,9 @@
+ #include "monitor/monitor.h"
+ 
+ #define VNC_REFRESH_INTERVAL_BASE GUI_REFRESH_INTERVAL_DEFAULT
+-#define VNC_REFRESH_INTERVAL_INC  50
+-#define VNC_REFRESH_INTERVAL_MAX  GUI_REFRESH_INTERVAL_IDLE
++/* Look at the guest's screen often even when it was still: it's a phone, and people notice a late animation. */
++#define VNC_REFRESH_INTERVAL_INC  10
++#define VNC_REFRESH_INTERVAL_MAX  100
+ static const struct timeval VNC_REFRESH_STATS = { 0, 500000 };
+ static const struct timeval VNC_REFRESH_LOSSY = { 2, 0 };
+ 
+@@ -2756,12 +2757,12 @@ static int protocol_client_init(VncState *vs, uint8_t *data, size_t len)
      pixel_format_message(vs);
  
      if (qemu_name) {
