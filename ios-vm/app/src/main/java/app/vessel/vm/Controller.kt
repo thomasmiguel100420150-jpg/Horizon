@@ -1,0 +1,352 @@
+package app.vessel.vm
+
+import android.app.ActivityManager
+import android.content.Context
+import android.net.LocalSocket
+import android.net.Uri
+import android.provider.OpenableColumns
+import app.vessel.core.Compatibility
+import app.vessel.core.DeviceCheck
+import app.vessel.core.Firmware
+import app.vessel.core.HttpRangeSource
+import app.vessel.core.Ipa
+import app.vessel.core.IpaInfo
+import app.vessel.core.SystemImage
+import app.vessel.core.UserError
+import java.io.File
+import java.io.IOException
+import java.io.RandomAccessFile
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+
+/** A failure in words for the user. */
+data class Problem(val title: String, val detail: String)
+
+sealed interface Stage {
+    data object Checking : Stage
+    data class Welcome(val report: Compatibility) : Stage
+    /** Compatible, but no virtual iPhone yet. */
+    data object NeedsSystem : Stage
+    /** [fraction] is null when the total isn't known. */
+    data class Working(val title: String, val detail: String, val fraction: Float?) : Stage
+    data object Ready : Stage
+    data class Running(val hasPicture: Boolean, val startedAt: Long) : Stage
+}
+
+sealed interface AppInstall {
+    val name: String
+    data class Waiting(override val name: String) : AppInstall
+    data class Running(override val name: String, val fraction: Float?) : AppInstall
+    data class Done(override val name: String) : AppInstall
+    data class Failed(override val name: String, val problem: Problem) : AppInstall
+}
+
+/** Owns everything that outlives a screen: setup work, both virtual machines, and app installs. */
+class Controller(private val app: Context) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val prefs = app.getSharedPreferences("vessel", Context.MODE_PRIVATE)
+    private val system = SystemImage(File(app.filesDir, "iphone"))
+    private val ipaDir = File(app.filesDir, "ipa")
+    val logs = File(app.filesDir, "logs")
+
+    private val _stage = MutableStateFlow<Stage>(Stage.Checking)
+    val stage: StateFlow<Stage> = _stage
+    private val _problem = MutableStateFlow<Problem?>(null)
+    val problem: StateFlow<Problem?> = _problem
+    private val _install = MutableStateFlow<AppInstall?>(null)
+    val install: StateFlow<AppInstall?> = _install
+    private val _link = MutableStateFlow(PhoneLink.NONE)
+    val link: StateFlow<PhoneLink> = _link
+    private val _frame = MutableStateFlow<Frame?>(null)
+    val frame: StateFlow<Frame?> = _frame
+    @Volatile var onFrame: (() -> Unit)? = null
+
+    var network: Boolean get() = prefs.getBoolean("network", true); set(v) { prefs.edit().putBoolean("network", v).apply() }
+    var softwareOnly: Boolean get() = prefs.getBoolean("software", false); set(v) { prefs.edit().putBoolean("software", v).apply() }
+    val iosVersion: String? get() = if (system.isInstalled) system.info.version else null
+
+    private var work: Job? = null
+    private val sessionLock = Any()
+    private var session: Session? = null
+    private var pending: Pair<File, IpaInfo>? = null
+
+    init { ipaDir.deleteRecursively(); check() }
+
+    fun dismissProblem() { _problem.value = null }
+    fun dismissInstall() { _install.value = null }
+
+    fun check() = scope.launch {
+        _stage.value = Stage.Checking
+        val report = DeviceCheck.evaluate(DeviceProbe.read(app).copy(installed = system.isInstalled))
+        _stage.value = if (report.supported && prefs.getBoolean("welcomed", false)) next() else Stage.Welcome(report)
+    }
+
+    fun acceptWelcome() { prefs.edit().putBoolean("welcomed", true).apply(); _stage.value = next() }
+
+    private fun next(): Stage = if (system.isInstalled && system.hasBootFiles) Stage.Ready else Stage.NeedsSystem
+
+    // --- setup ---------------------------------------------------------------
+
+    fun importSystem(uri: Uri) = work {
+        val total = size(uri)
+        _stage.value = Stage.Working("Adding your iPhone", "Unpacking. You can leave the app; this keeps going.", null)
+        val fd = app.contentResolver.openFileDescriptor(uri, "r") ?: throw UserError("Can't open the file", "Choose it again.")
+        fd.use {
+            // Progress follows the position in the compressed file, whose size we know.
+            val raw = android.os.ParcelFileDescriptor.AutoCloseInputStream(it)
+            var read = 0L
+            val counting = object : java.io.FilterInputStream(raw) {
+                override fun read(b: ByteArray, off: Int, len: Int) = super.read(b, off, len).also { n -> if (n > 0) read += n }
+                override fun read() = super.read().also { n -> if (n >= 0) read++ }
+            }
+            var shown = -1
+            SystemImage.import(counting, system.dir, { app.filesDir.usableSpace }, {
+                val pct = if (total > 0) (read * 100 / total).toInt() else -1
+                if (pct != shown) { shown = pct; _stage.value = Stage.Working("Adding your iPhone", "Unpacking. You can leave the app; this keeps going.", if (pct < 0) null else pct / 100f) }
+            }, { !isActive() })
+        }
+        if (!system.hasBootFiles) fetchBootFiles()
+        _stage.value = next()
+    }
+
+    fun retryDownload() = work { fetchBootFiles(); _stage.value = next() }
+    val needsOnlyDownload get() = system.isInstalled && !system.hasBootFiles
+
+    private fun WorkScope.fetchBootFiles() {
+        val title = "Downloading from Apple"
+        _stage.value = Stage.Working(title, "Finding iOS ${system.info.version} (${system.info.build})", null)
+        val info = system.info
+        val url = Firmware.requireApple(info.url ?: Firmware.findBuild(info.build).url)
+        try {
+            var shown = -1
+            Firmware.download(HttpRangeSource(url), system.dir, info.build, { done, total ->
+                val pct = (done * 100 / total).toInt()
+                if (pct != shown) { shown = pct; _stage.value = Stage.Working(title, "iOS ${info.version} boot files: ${done shr 20} of ${total shr 20} MB", pct / 100f) }
+            }, { !isActive() })
+        } catch (e: IOException) {
+            throw UserError("Download failed", "Check your internet connection, then try again.", e)
+        }
+    }
+
+    fun cancelWork() { work?.cancel() }
+
+    fun erase() { if (session == null) { system.dir.deleteRecursively(); scratch.delete(); _stage.value = Stage.NeedsSystem } }
+
+    private class WorkScope(val isActive: () -> Boolean)
+
+    private fun work(block: WorkScope.() -> Unit) {
+        if (work?.isActive == true) return
+        _problem.value = null
+        VmService.start(app)
+        work = scope.launch {
+            try { WorkScope { isActive }.block() } catch (e: Exception) {
+                if (e !is InterruptedException) _problem.value = describe(e)
+                _stage.value = next()
+            }
+        }.also { job -> job.invokeOnCompletion { work = null; VmService.refresh(app) } }
+    }
+
+    private fun describe(e: Throwable) = if (e is UserError) Problem(e.title, e.detail) else {
+        android.util.Log.e("Vessel", "unexpected", e)
+        Problem("Something went wrong", e.message ?: e.javaClass.simpleName)
+    }
+
+    // --- running -------------------------------------------------------------
+
+    private val scratch = File(app.filesDir, "helper-disk.img")
+    val isBusy get() = session != null || work?.isActive == true
+
+    fun power() {
+        synchronized(sessionLock) { if (session != null) return; session = Session() }
+        _problem.value = null
+        _stage.value = Stage.Running(false, System.currentTimeMillis())
+        VmService.start(app)
+        session!!.start()
+    }
+
+    fun shutDown() { scope.launch { session?.end(null) } }
+
+    fun touch(x: Int, y: Int, down: Boolean) { session?.input { it.touch(x, y, down) } }
+    fun button(b: PhoneButton, down: Boolean) { session?.input { it.button(b, down) } }
+
+    private fun prepareAssets(): Pair<File, File> {
+        val share = File(app.filesDir, "share"); val helper = File(app.filesDir, "helper")
+        val stamp = File(helper, "version"); val now = app.packageManager.getPackageInfo(app.packageName, 0).lastUpdateTime.toString()
+        if (!stamp.exists() || stamp.readText() != now) {
+            fun copy(asset: String, to: File) { to.parentFile!!.mkdirs(); app.assets.open(asset).use { i -> to.outputStream().use { i.copyTo(it) } } }
+            copy("share/keymaps/en-us", File(share, "keymaps/en-us"))
+            copy("helper/kernel", File(helper, "kernel")); copy("helper/initrd.img", File(helper, "initrd.img"))
+            stamp.writeText(now)
+        }
+        return share to helper
+    }
+
+    /** One power-on, from launching both machines to cleaning up after them. */
+    private inner class Session : Rfb.Listener {
+        private val inputThread = java.util.concurrent.Executors.newSingleThreadExecutor()
+        private val ended = java.util.concurrent.atomic.AtomicBoolean()
+        private val speaker = Speaker()
+        private var phone: Machine? = null
+        private var helper: Machine? = null
+        private var rfb: Rfb? = null
+        private var helperQmp: Qmp? = null
+        private var phoneQmp: Qmp? = null
+        var control: HelperLink? = null; private set
+
+        fun start() = scope.launch {
+            try {
+                val (share, helperDir) = prepareAssets()
+                val run = File(app.cacheDir, "r").apply { mkdirs() }
+                logs.mkdirs()
+                if (!scratch.exists()) RandomAccessFile(scratch, "rw").use { it.setLength(16L shl 30) } // sparse
+                val paths = VmPaths(run, scratch, share, File(helperDir, "kernel"), File(helperDir, "initrd.img"))
+                paths.sockets.forEach { it.delete() }
+                val engine = DeviceProbe.engine(app)
+
+                // The helper owns the USB socket, so it must be up before the phone looks for it.
+                val h = Machine(engine, EngineArgs.helper(paths, network), run, File(logs, "helper.log")).also { helper = it }
+                helperQmp = h.connect(paths.helperQmp).let { s -> Qmp(s.inputStream, s.outputStream) { s.close() } }
+                val ctl = h.connect(paths.control).let { s -> HelperLink(s.inputStream, s.outputStream) { s.close() } }.also { control = it }
+                Thread({ runCatching { ctl.run(::onHelper) } }, "helper-link").start()
+
+                val mem = ActivityManager.MemoryInfo().also { app.getSystemService(ActivityManager::class.java).getMemoryInfo(it) }
+                val cores = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 3)
+                if (ended.get()) return@launch
+                val p = Machine(engine, EngineArgs.phone(system, paths, DeviceCheck.guestRamMb(mem.totalMem), cores), run, File(logs, "iphone.log")).also { phone = it }
+                p.onExit { code -> scope.launch { end(if (code == 0) null else Problem("The iPhone stopped", p.lastError ?: "The engine closed unexpectedly (code $code).")) } }
+                phoneQmp = p.connect(paths.phoneQmp).let { s -> Qmp(s.inputStream, s.outputStream) { s.close() } }
+                val view = p.connect(paths.display).let { s: LocalSocket -> Rfb(s.inputStream, s.outputStream, this@Session) { s.close() } }.also { rfb = it }
+                view.run()
+            } catch (e: Exception) {
+                // A dying engine also breaks its sockets; let the exit handler explain first.
+                Thread.sleep(500)
+                end(Problem("The iPhone couldn't start", phone?.lastError ?: e.message ?: "Unknown error."))
+            }
+        }
+
+        fun input(block: (Rfb) -> Unit) { val r = rfb ?: return; if (!inputThread.isShutdown) runCatching { inputThread.execute { runCatching { block(r) } } } }
+
+        fun end(problem: Problem?) {
+            if (!ended.compareAndSet(false, true)) return
+            runCatching { control?.send("shutdown") }
+            // "quit" makes the engine flush its disks before it exits.
+            phoneQmp?.let { q -> scope.launch { runCatching { q.run("quit") } } }
+            phone?.stop(10_000); helper?.stop(5_000)
+            listOf(rfb, control, phoneQmp, helperQmp).forEach { runCatching { it?.close() } }
+            inputThread.shutdownNow(); speaker.release()
+            _link.value = PhoneLink.NONE; _frame.value = null
+            // An app still waiting stays queued for the next time the iPhone is on.
+            (_install.value as? AppInstall.Running)?.let {
+                synchronized(this@Controller) { pending?.first?.delete(); pending = null }
+                _install.value = AppInstall.Failed(it.name, Problem("Install interrupted", "The iPhone turned off. Share the app again."))
+            }
+            _problem.value = problem
+            synchronized(sessionLock) { session = null }
+            _stage.value = next()
+            VmService.refresh(app)
+        }
+
+        private fun onHelper(e: HelperEvent) {
+            when (e) {
+                is HelperEvent.Link -> { _link.value = e.state; if (e.state == PhoneLink.PAIRED) installPending() }
+                is HelperEvent.Progress -> _install.update { (it as? AppInstall.Running)?.copy(fraction = if (e.stage == "install") e.percent / 100f else null) ?: it }
+                is HelperEvent.Done -> if (e.what == "install") finish(null)
+                is HelperEvent.Failed -> if (_install.value is AppInstall.Running) finish(installProblem(e))
+                else -> Unit
+            }
+        }
+
+        fun installPending() {
+            val (file, info) = synchronized(this@Controller) { pending ?: return }
+            if (_link.value != PhoneLink.PAIRED || _install.value is AppInstall.Running) return
+            _install.value = AppInstall.Running(info.name, null)
+            scope.launch {
+                try {
+                    val q = helperQmp!!
+                    q.run("blockdev-add", JSONObject().put("driver", "raw").put("node-name", "transfer").put("read-only", true)
+                        .put("file", JSONObject().put("driver", "file").put("filename", file.path)))
+                    q.run("device_add", JSONObject().put("driver", "virtio-blk-pci").put("drive", "transfer").put("id", "transfer").put("serial", "transfer").put("bus", "hp0"))
+                    control!!.send("install ${file.length()}")
+                } catch (e: Exception) { finish(describe(e)) }
+            }
+        }
+
+        private fun finish(problem: Problem?) {
+            val name = _install.value?.name ?: return
+            _install.value = if (problem == null) AppInstall.Done(name) else AppInstall.Failed(name, problem)
+            synchronized(this@Controller) { pending?.first?.delete(); pending = null }
+            scope.launch {
+                // Unplug the transfer disk; the guest needs a moment before its backing file can go.
+                runCatching { helperQmp?.run("device_del", JSONObject().put("id", "transfer")) }
+                repeat(20) { Thread.sleep(500); if (runCatching { helperQmp?.run("blockdev-del", JSONObject().put("node-name", "transfer")) }.isSuccess) return@launch }
+            }
+        }
+
+        override fun onResize(frame: Frame) { _frame.value = frame }
+        override fun onFrame() {
+            (_stage.value as? Stage.Running)?.takeIf { !it.hasPicture && anythingDrawn() }?.let { _stage.value = it.copy(hasPicture = true) }
+            onFrame?.invoke()
+        }
+        private fun anythingDrawn(): Boolean {
+            val f = _frame.value ?: return false
+            var i = 0; val end = f.pixels.capacity()
+            while (i < end) { if (f.pixels.getInt(i) and 0x00ffffff != 0) return true; i += 404 }
+            return false
+        }
+        override fun onAudioStart() = speaker.start()
+        override fun onAudio(pcm: ByteArray, size: Int) = speaker.play(pcm, size)
+        override fun onAudioStop() = speaker.pause()
+    }
+
+    // --- app installs --------------------------------------------------------
+
+    fun installShared(uri: Uri) {
+        if (_install.value.let { it is AppInstall.Running || it is AppInstall.Waiting }) {
+            _problem.value = Problem("One app at a time", "Wait for the current install to finish, then share the next one."); return
+        }
+        val label = displayName(uri) ?: "App"
+        _install.value = AppInstall.Waiting(label)
+        scope.launch {
+            ipaDir.mkdirs()
+            val file = File(ipaDir, "app-${System.currentTimeMillis()}.ipa")
+            try {
+                val version = iosVersion ?: throw UserError("Set up your iPhone first", "Finish setup in Vessel, then share the app again.")
+                val bytes = size(uri)
+                if (bytes > app.filesDir.usableSpace - (1L shl 30)) throw UserError("Not enough storage", "Free up some space and share the app again.")
+                (app.contentResolver.openInputStream(uri) ?: throw IOException("can't open")).use { i -> file.outputStream().use { i.copyTo(it, 1 shl 20) } }
+                val info = Ipa.inspect(file)
+                Ipa.requireSupports(info, version)
+                synchronized(this@Controller) { pending = file to info }
+                _install.value = AppInstall.Waiting(info.name)
+                session?.installPending()
+            } catch (e: Exception) {
+                file.delete()
+                _install.value = AppInstall.Failed(label, if (e is IOException) Problem("Can't read the file", "Save it to your phone first, then share it again.") else describe(e))
+            }
+        }
+    }
+
+    private fun installProblem(e: HelperEvent.Failed) = when (e.code) {
+        "not-paired" -> Problem("The iPhone isn't connected", "Unlock it, tap Trust if it asks, then try again.")
+        "copy-failed" -> Problem("Couldn't copy the app", "Restart the virtual iPhone and try again.")
+        else -> Problem("iOS refused the app", when {
+            "Verification" in e.detail || "Signature" in e.detail -> "iOS couldn't verify the app's signature. Re-sign it with a development certificate and try again."
+            "DeviceNotSupported" in e.detail || "MinimumOSVersion" in e.detail -> "The app doesn't support this iPhone or iOS version."
+            else -> e.detail.ifBlank { "It didn't say why." }
+        })
+    }
+
+    private fun size(uri: Uri) = query(uri, OpenableColumns.SIZE) { getLong(it) } ?: -1L
+    private fun displayName(uri: Uri) = query(uri, OpenableColumns.DISPLAY_NAME) { getString(it) }
+    private fun <T> query(uri: Uri, column: String, get: android.database.Cursor.(Int) -> T): T? = runCatching {
+        app.contentResolver.query(uri, arrayOf(column), null, null, null)?.use { if (it.moveToFirst() && !it.isNull(0)) it.get(0) else null }
+    }.getOrNull()
+}

@@ -1,0 +1,96 @@
+#!/bin/busybox sh
+# PID 1 of the helper VM. It is the "computer" the virtual iPhone is plugged
+# into: it runs usbmuxd, installs apps and shares the phone's internet.
+/bin/busybox --install -s /bin
+export PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LD_LIBRARY_PATH=/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu
+mount -t proc proc /proc; mount -t sysfs sys /sys; mount -t devtmpfs dev /dev
+mkdir -p /run /tmp /root /scratch /var/lib/lockdown /var/lib/misc /dev/pts
+mount -t devpts devpts /dev/pts; mount -t tmpfs tmpfs /run; mount -t tmpfs tmpfs /tmp
+for m in $(cat /modules.order); do insmod "/modules/$m" 2>/dev/null; done
+
+# Uplink: QEMU user-mode networking.
+ip link set lo up; ip link set eth0 up
+ip addr add 10.0.2.15/24 dev eth0; ip route add default via 10.0.2.2
+echo 'nameserver 10.0.2.3' > /etc/resolv.conf
+echo 1 > /proc/sys/net/ipv4/ip_forward
+nft -f /etc/nat.nft
+
+# Disks are found by serial, because hot-plugging makes vdX names unstable.
+disk() { for d in /sys/block/vd*; do [ "$(cat "$d/serial" 2>/dev/null)" = "$1" ] && { echo "/dev/${d##*/}"; return 0; }; done; return 1; }
+if S=$(disk scratch); then mount -t ext2 "$S" /scratch 2>/dev/null || { mke2fs -F "$S" >/dev/null 2>&1; mount -t ext2 "$S" /scratch; }; rm -rf /scratch/job; fi
+# Pairing records must survive restarts or iOS asks "Trust this computer?" again.
+if [ -d /scratch ]; then mkdir -p /scratch/lockdown; mount --bind /scratch/lockdown /var/lib/lockdown; fi
+
+for p in /sys/class/virtio-ports/*; do
+  [ "$(cat "$p/name" 2>/dev/null)" = vessel.control ] && CTL="/dev/${p##*/}"
+done
+exec 3<>"$CTL"
+say() { echo "$*" >&3; }
+udid() { idevice_id -l 2>/dev/null | head -n1; }
+
+# --- background: phone attach/detach and link sharing ------------------------
+watch_phone() {
+  state=none
+  while :; do
+    present=0
+    for d in /sys/bus/usb/devices/*/idVendor; do [ "$(cat "$d" 2>/dev/null)" = 05ac ] && present=1; done
+    # There is no udevd here, so usbmuxd only sees devices present when it starts.
+    if [ $present = 1 ] && ! pidof usbmuxd >/dev/null; then usbmuxd -U root >/dev/null 2>&1; fi
+    if [ $present = 0 ] && pidof usbmuxd >/dev/null; then killall usbmuxd; fi
+    new=none
+    if [ $present = 1 ]; then
+      new=attached
+      if [ -n "$(udid)" ]; then
+        new=visible; idevicepair validate >/dev/null 2>&1 || idevicepair pair >/dev/null 2>&1
+        idevicepair validate >/dev/null 2>&1 && new=paired
+      fi
+    fi
+    [ "$new" = "$state" ] || { state=$new; echo "$state" > /run/phone; say "phone $state"; }
+    for i in /sys/class/net/*; do
+      n=${i##*/}
+      case "$(readlink "$i/device/subsystem")" in */usb)
+        [ -e "/run/lan-$n" ] && continue
+        ip addr add 192.168.77.1/24 dev "$n"; ip link set "$n" up
+        dnsmasq --conf-file=/dev/null --interface="$n" --bind-interfaces --dhcp-range=192.168.77.10,192.168.77.50,12h \
+          --server=10.0.2.3 --pid-file="/run/dnsmasq-$n.pid" --user=root && touch "/run/lan-$n" && say "network shared";;
+      esac
+    done
+    sleep 2
+  done
+}
+watch_phone &
+
+# --- commands ----------------------------------------------------------------
+copy_in() { # bytes destination
+  tries=0; until SRC=$(disk transfer); do tries=$((tries+1)); [ $tries -gt 20 ] && return 1; sleep 0.5; done
+  mkdir -p "${2%/*}"; head -c "$1" "$SRC" > "$2" && [ "$(stat -c %s "$2")" = "$1" ]
+}
+install_app() { # bytes
+  [ "$(cat /run/phone 2>/dev/null)" = paired ] || { say "error not-paired"; return; }
+  say "progress copy 0"
+  copy_in "$1" /scratch/job/app.ipa || { say "error copy-failed"; rm -rf /scratch/job; return; }
+  ideviceinstaller -i /scratch/job/app.ipa > /tmp/install.log 2>&1 &
+  pid=$!; last=
+  while kill -0 $pid 2>/dev/null; do
+    pct=$(sed -n 's/.*(\([0-9]*\)%).*/\1/p' /tmp/install.log | tail -n1)
+    [ -n "$pct" ] && [ "$pct" != "$last" ] && { last=$pct; say "progress install $pct"; }
+    sleep 1
+  done
+  if wait $pid && grep -q Complete /tmp/install.log; then say "done install"
+  else say "error install-failed $(grep -i -E 'error|fail' /tmp/install.log | tail -n1)"; fi
+  rm -rf /scratch/job
+}
+
+say "ready 1"
+while read -r cmd arg <&3; do
+  case "$cmd" in
+    ping) say pong;;
+    status) say "phone $(cat /run/phone 2>/dev/null || echo none)";;
+    checksum) copy_in "$arg" /scratch/job/blob && say "done checksum $(sha256sum /scratch/job/blob | cut -d' ' -f1)" || say "error copy-failed"; rm -rf /scratch/job;;
+    install) case "$arg" in ''|*[!0-9]*) say "error bad-size";; *) install_app "$arg";; esac;;
+    netcheck) nslookup example.com >/dev/null 2>&1 && say "done netcheck" || say "error no-internet";;
+    shutdown) sync; umount /var/lib/lockdown /scratch; poweroff -f;;
+    *) say "error unknown-command";;
+  esac
+done
+poweroff -f
