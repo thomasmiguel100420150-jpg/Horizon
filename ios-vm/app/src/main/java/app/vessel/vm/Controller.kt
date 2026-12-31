@@ -186,6 +186,9 @@ class Controller(private val app: Context) {
         }
     }.getOrDefault(emptyList())
 
+    /** The end of iOS's own log, for the on-screen "Log" view, so a stuck boot can be read without a computer. */
+    fun tailIosLog(): List<String> = recentLog("iphone.log", 24)
+
     private fun updateTest(change: (IosTest) -> IosTest) {
         val before = _test.value ?: return
         _test.update { it?.let(change) }

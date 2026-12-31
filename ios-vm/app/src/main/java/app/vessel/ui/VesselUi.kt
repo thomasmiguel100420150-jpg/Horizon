@@ -190,6 +190,7 @@ private fun Running(c: Controller, s: Stage.Running) {
     val link by c.link.collectAsStateWithLifecycle()
     var controls by rememberSaveable { mutableStateOf(true) }
     var stopping by remember { mutableStateOf(false) }
+    var showLog by rememberSaveable { mutableStateOf(false) }
     var first by remember { mutableStateOf(c.firstStart) }
     ImmersiveWhile(s.hasPicture)
     BackHandler { controls = !controls }
@@ -201,7 +202,8 @@ private fun Running(c: Controller, s: Stage.Running) {
         if (!s.hasPicture) Surface(Modifier.fillMaxSize()) { Starting(s) { c.shutDown() } }
         else {
             if (first) FirstStart(Modifier.align(Alignment.TopCenter)) { first = false; c.firstStart = false }
-            AnimatedVisibility(controls, Modifier.align(Alignment.BottomCenter)) { Controls(c, link, { controls = false }) { stopping = true } }
+            if (showLog) LogOverlay(c, Modifier.align(Alignment.TopStart))
+            AnimatedVisibility(controls, Modifier.align(Alignment.BottomCenter)) { Controls(c, link, { controls = false }, { showLog = !showLog }) { stopping = true } }
         }
     }
     if (stopping) AlertDialog({ stopping = false }, title = { Text("Turn off the iPhone?") }, text = { Text("Anything unsaved in its open apps will be lost.") },
@@ -297,11 +299,12 @@ private fun Starting(s: Stage.Running, stop: () -> Unit) {
 }
 
 @Composable
-private fun Controls(c: Controller, link: PhoneLink, hide: () -> Unit, stop: () -> Unit) =
+private fun Controls(c: Controller, link: PhoneLink, hide: () -> Unit, log: () -> Unit, stop: () -> Unit) =
     Surface(Modifier.safeDrawingPadding().padding(12.dp), RoundedCornerShape(24.dp), MaterialTheme.colorScheme.surfaceVariant) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Row {
                 HardKey(c, "Home", PhoneButton.HOME); HardKey(c, "Lock", PhoneButton.POWER); HardKey(c, "Mute", PhoneButton.RINGER)
+                TextButton(log) { Text("Log") }
                 TextButton(stop) { Text("Turn off") }
                 TextButton(hide) { Text("Hide") }
             }
@@ -309,6 +312,20 @@ private fun Controls(c: Controller, link: PhoneLink, hide: () -> Unit, stop: () 
                 Modifier.padding(bottom = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
+
+/** A small overlay of the end of iOS's own log, so a boot that looks stuck can be read and sent in a screenshot. */
+@Composable
+private fun LogOverlay(c: Controller, modifier: Modifier) {
+    var lines by remember { mutableStateOf(emptyList<String>()) }
+    LaunchedEffect(Unit) { while (true) { lines = c.tailIosLog(); delay(2_000) } }
+    Surface(modifier.safeDrawingPadding().padding(12.dp).widthIn(max = 520.dp), RoundedCornerShape(16.dp), MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.92f)) {
+        Column(Modifier.padding(12.dp)) {
+            Text("iOS log (newest at the bottom)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(if (lines.isEmpty()) "No log yet." else lines.joinToString("\n"), Modifier.padding(top = 4.dp),
+                style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
+}
 
 /** Sends real press and release, so holding Lock works like holding the side button. */
 @Composable
