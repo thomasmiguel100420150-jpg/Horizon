@@ -267,6 +267,26 @@ index 8e77db8..d140b80 100644
  }
  
  static void adp_v4_realize(DeviceState *dev, Error **errp)
+diff --git a/hw/usb/hcd-ehci.c b/hw/usb/hcd-ehci.c
+index 34a68ce..4db45e5 100644
+--- a/hw/usb/hcd-ehci.c
++++ b/hw/usb/hcd-ehci.c
+@@ -2594,6 +2594,15 @@ void usb_ehci_init(EHCIState *s, DeviceState *dev)
+                           "operational", s->portscbase);
+     memory_region_init_io(&s->mem_ports, OBJECT(dev), &ehci_mmio_port_ops, s,
+                           "ports", 4 * s->portnr);
++
++    /*
++     * usb-tcp-remote releases the BQL while it waits for the other side, so
++     * another thread may legitimately access these while a schedule is being
++     * processed. Rejecting that would raise an external abort on Arm guests.
++     */
++    s->mem_caps.disable_reentrancy_guard = true;
++    s->mem_opreg.disable_reentrancy_guard = true;
++    s->mem_ports.disable_reentrancy_guard = true;
+ }
+ 
+ void usb_ehci_finalize(EHCIState *s)
 diff --git a/include/hw/arm/apple-silicon/boot.h b/include/hw/arm/apple-silicon/boot.h
 index e80c3d0..b808942 100644
 --- a/include/hw/arm/apple-silicon/boot.h

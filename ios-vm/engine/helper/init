@@ -6,6 +6,7 @@ export PATH=/usr/sbin:/usr/bin:/sbin:/bin HOME=/root LD_LIBRARY_PATH=/usr/lib/aa
 mount -t proc proc /proc; mount -t sysfs sys /sys; mount -t devtmpfs dev /dev
 mkdir -p /run /tmp /root /scratch /var/lib/lockdown /var/lib/misc /dev/pts
 mount -t devpts devpts /dev/pts; mount -t tmpfs tmpfs /run; mount -t tmpfs tmpfs /tmp
+[ -e /var/run ] || ln -s /run /var/run # usbmuxd keeps its socket and lock file there
 for m in $(cat /modules.order); do insmod "/modules/$m" 2>/dev/null; done
 
 # Uplink: QEMU user-mode networking.
@@ -29,6 +30,7 @@ say() { echo "$*" >&3; }
 udid() { idevice_id -l 2>/dev/null | head -n1; }
 
 # --- background: phone attach/detach and link sharing ------------------------
+set_state() { [ "$1" = "$state" ] || { state=$1; echo "$1" > /run/phone; say "phone $1"; }; }
 watch_phone() {
   state=none
   while :; do
@@ -41,11 +43,14 @@ watch_phone() {
     if [ $present = 1 ]; then
       new=attached
       if [ -n "$(udid)" ]; then
-        new=visible; idevicepair validate >/dev/null 2>&1 || idevicepair pair >/dev/null 2>&1
+        new=visible
+        # Pairing can block for a long time, so say what is known first.
+        [ "$state" = paired ] || set_state visible
+        idevicepair validate >/dev/null 2>&1 || idevicepair pair >/dev/null 2>&1
         idevicepair validate >/dev/null 2>&1 && new=paired
       fi
     fi
-    [ "$new" = "$state" ] || { state=$new; echo "$state" > /run/phone; say "phone $state"; }
+    set_state "$new"
     for i in /sys/class/net/*; do
       n=${i##*/}
       case "$(readlink "$i/device/subsystem")" in */usb)

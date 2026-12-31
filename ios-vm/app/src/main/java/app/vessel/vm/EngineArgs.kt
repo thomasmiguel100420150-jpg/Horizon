@@ -60,8 +60,8 @@ object EngineArgs {
         arg("-serial", "stdio", "-qmp", "unix:${esc(p.helperQmp)},server=on,wait=off")
         arg("-netdev", "user,id=n0" + if (network) "" else ",restrict=on", "-device", "virtio-net-pci,netdev=n0,romfile=")
         arg("-drive", "file=${esc(p.scratch)},format=raw,if=none,id=scratch,discard=unmap", "-device", "virtio-blk-pci,drive=scratch,serial=scratch")
-        arg("-device", "pcie-root-port,id=hp0,chassis=1", "-device", "qemu-xhci,id=xhci")
-        arg("-device", "usb-tcp-remote,bus=xhci.0,conn-type=unix,conn-addr=${esc(p.usb.path)}")
+        arg("-device", "pcie-root-port,id=hp0,chassis=1", "-device", "usb-ehci,id=usb")
+        arg("-device", "usb-tcp-remote,bus=usb.0,conn-type=unix,conn-addr=${esc(p.usb.path)}")
         arg("-device", "virtio-serial-pci", "-chardev", "socket,id=ctl,path=${esc(p.control)},server=on,wait=off")
         arg("-device", "virtserialport,chardev=ctl,name=vessel.control")
     }

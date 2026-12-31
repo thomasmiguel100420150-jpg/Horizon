@@ -3,8 +3,9 @@
 An Android app that runs a virtual iPhone 11 in software: no root, no flashing. It wraps a modified
 [Inferno](https://github.com/ChefKissInc/Inferno), a QEMU derivative, in a consumer-style app.
 
-**Status: not yet booted with iOS.** The parts around iOS are built, and some are tested on Linux. No one has run
-this app with a real iOS system or on a real phone yet. See [What is and isn't tested](#what-is-and-isnt-tested).
+**Status: iOS starts, but the Home Screen is unproven.** On a PC, the engine boots Apple's real iOS 14 kernel and
+restore environment, shows the Apple logo, and talks to the helper over the virtual USB cable. Nobody has run the app
+on a phone yet, or with a fully installed iOS. See [What is and isn't tested](#what-is-and-isnt-tested).
 
 ## What you should expect
 
@@ -60,21 +61,30 @@ pkg-config autoconf automake libtool libltdl-dev flex bison zstd cpio kmod.
     gradle :app:testDebugUnitTest
     VESSEL_ENGINE=/path/to/linux/qemu-system-aarch64 gradle :app:testDebugUnitTest   # also drives the real engine
 
-The second needs a Linux build of the same patched engine source. The screen tests save pictures to
+The second needs a Linux build of the same patched engine source. Adding `VESSEL_LIVE=/some/folder` also downloads
+about 120 MB from Apple and boots iOS's restore environment.
+The screen tests save pictures to
 `app/build/screens`. If Maven Central rate-limits Robolectric's downloads, add `-PmavenMirror=<url>`.
 
 ## What is and isn't tested
 
-Tested on Linux: firmware range downloads and tamper detection, system import, IPA checks, compatibility
-rules, the setup screens, helper VM boot, file transfer into it, power-off, the display and input protocol, and that the engine
-accepts the iPhone command line as far as loading the first Apple file.
+Tested on a Linux PC, using the app's own code:
 
-The Android build of the engine was also run on a PC, against Android 12's real system libraries under
-emulation: it starts, serves the display and input protocol, takes the iPhone command line, and boots the
-helper VM. That says nothing about speed or about Android's own rules for apps.
+- The boot files download from Apple's servers, and every hash matches.
+- The real iOS 14.0 kernel starts, accepts all seven disks, and runs Apple's restore programs. The picture reaches the
+  app's display client.
+- The helper VM sees the iPhone over the virtual cable, and iOS answers it.
+- System import, IPA checks, compatibility rules, the setup screens, tamper detection, helper boot and file transfer.
 
-Not tested: the app on any Android device, a download from Apple's real servers, booting iOS, the disk options after that point, sound from iOS, USB pairing, internet inside iOS,
-installing an IPA, Android's background limits on real phones, and speed.
+The Android build of the engine was run on a PC against Android 12's system libraries under emulation. It starts and
+boots the helper VM and the iOS kernel as far as iOS's first programs. That says nothing about speed or about Android's own rules for apps.
+
+Not tested:
+
+- The app on any Android device, its speed there, and Android's background limits.
+- An installed iOS reaching the Home Screen. With empty disks a normal boot stops after a minute with
+  `cannot find IOAESAccelerator`; whether an installed system hits that too is unknown.
+- Touch, buttons and sound inside iOS, pairing, installing an IPA, and internet inside iOS.
 
 ## Licences
 
