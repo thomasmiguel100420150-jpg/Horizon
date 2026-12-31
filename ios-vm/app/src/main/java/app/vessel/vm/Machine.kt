@@ -8,13 +8,15 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /** One running engine process. */
-class Machine(engine: File, args: List<String>, workDir: File, private val log: File) {
+class Machine(engine: File, args: List<String>, workDir: File, private val log: File, onLine: (String) -> Unit = {}) {
     private val process: Process = ProcessBuilder(listOf(engine.path) + args).directory(workDir).redirectErrorStream(true)
         .apply { environment()["TMPDIR"] = workDir.path }.start()
     private val tail = ArrayDeque<String>()
 
-    /** Last line of output that looks like the reason it stopped. */
-    val lastError: String? get() = synchronized(tail) { tail.lastOrNull { "error" in it.lowercase() || "failed" in it.lowercase() || "panic" in it.lowercase() || "libvesselengine" in it } }
+    /** The reason the engine gave for stopping, or else iOS's own. Other "error" lines in iOS's log are routine. */
+    val lastError: String? get() = synchronized(tail) {
+        tail.lastOrNull { "libvesselengine" in it || it.startsWith("ERROR:") || it.startsWith("../") } ?: tail.lastOrNull { it.startsWith("panic(cpu") }
+    }
     val alive get() = process.isAlive
 
     init {
@@ -23,6 +25,7 @@ class Machine(engine: File, args: List<String>, workDir: File, private val log: 
                 log.bufferedWriter().use { w ->
                     var written = 0L
                     process.inputStream.bufferedReader().forEachLine { line ->
+                        onLine(line)
                         synchronized(tail) { tail += line; if (tail.size > 200) tail.removeFirst() }
                         if (written < 8 shl 20) { w.appendLine(line); w.flush(); written += line.length + 1 }
                     }

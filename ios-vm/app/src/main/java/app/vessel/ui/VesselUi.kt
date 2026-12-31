@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,6 +40,7 @@ import app.vessel.core.Compatibility
 import app.vessel.core.Verdict
 import app.vessel.vm.AppInstall
 import app.vessel.vm.Controller
+import app.vessel.vm.IosTest
 import app.vessel.vm.PhoneButton
 import app.vessel.vm.PhoneLink
 import app.vessel.vm.Problem
@@ -68,7 +70,8 @@ fun VesselUi(c: Controller, askNotifications: () -> Unit) {
                     Stage.NeedsSystem -> AddSystem(c)
                     is Stage.Working -> Progress(s.title, s.detail, s.fraction) { c.cancelWork() }
                     Stage.Ready -> Home(c)
-                    is Stage.Running -> Running(c, s)
+                    is Stage.Running -> { val test by c.test.collectAsStateWithLifecycle(); test?.let { Testing(c, it) } ?: Running(c, s) }
+                    is Stage.Tested -> TestResult(s.result, { c.startTest() }, { c.leaveTest() }) { c.deleteTestFiles() }
                 }
                 install?.let { InstallCard(it, stage, { c.power() }, { c.dismissInstall() }, Modifier.align(Alignment.TopCenter)) }
             }
@@ -126,6 +129,10 @@ private fun AddSystem(c: Controller) {
         Step(1, "On a Mac, set up iOS 14.0 beta 5 for the Inferno emulator using its guide.")
         Step(2, "Run make_system.py from the Vessel project. It packs the result into one .vessel file.")
         Step(3, "Copy that file to this phone and choose it here. Vessel gets any missing boot files straight from Apple.")
+        Text("No system file yet?", Modifier.padding(top = 24.dp), style = MaterialTheme.typography.titleMedium)
+        Text("See whether iOS starts on this phone. Vessel downloads about 120 MB from Apple and starts iOS's restore screen, not the Home Screen.",
+            Modifier.padding(top = 4.dp, bottom = 12.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedButton({ c.startTest() }, Modifier.heightIn(min = 48.dp)) { Text("Test iOS") }
     }
 }
 
@@ -194,6 +201,61 @@ private fun Running(c: Controller, s: Stage.Running) {
     }
     if (stopping) AlertDialog({ stopping = false }, title = { Text("Turn off the iPhone?") }, text = { Text("Anything unsaved in its open apps will be lost.") },
         confirmButton = { TextButton({ stopping = false; c.shutDown() }) { Text("Turn off") } }, dismissButton = { TextButton({ stopping = false }) { Text("Keep it on") } })
+}
+
+private fun took(ms: Long) = (ms / 1000).let { if (it < 60) "$it s" else "${it / 60} min ${it % 60} s" }
+
+@Composable
+private fun TestSteps(t: IosTest, over: Boolean) = listOf("iOS started" to t.kernel, "Picture on screen" to t.picture, "iOS programs running" to t.programs, "Virtual cable working" to t.usb).forEach { (name, at) ->
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) {}) {
+        Text(if (at != null) "✓" else if (over) "✕" else "…", Modifier.width(32.dp).semantics { contentDescription = if (at != null) "Done" else if (over) "Not reached" else "Waiting" },
+            color = if (at != null) MaterialTheme.colorScheme.tertiary else if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
+        Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
+        if (at != null) Text(took(at), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** The iPhone's picture with the test's progress in a corner. */
+@Composable
+private fun Testing(c: Controller, t: IosTest) {
+    val frame by c.frame.collectAsStateWithLifecycle()
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        AndroidView({ ScreenView(it, c.softwareOnly, c::touch) }, Modifier.fillMaxSize(), onRelease = { c.onFrame = null }) { v ->
+            if (v.frame !== frame) v.frame = frame
+            c.onFrame = v::frameArrived
+        }
+        TestCard(t, { c.shutDown() }, Modifier.align(Alignment.BottomStart))
+    }
+}
+
+@Composable
+internal fun TestCard(t: IosTest, stop: () -> Unit, modifier: Modifier) {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(t.startedAt) { while (true) { now = System.currentTimeMillis(); delay(1_000) } }
+    Surface(modifier.safeDrawingPadding().padding(12.dp).widthIn(max = 340.dp), RoundedCornerShape(24.dp), MaterialTheme.colorScheme.surfaceVariant) {
+        Column(Modifier.padding(16.dp)) {
+            Text(if (t.passed) "iOS starts on this phone" else if (t.problem != null) t.problem.title else "Testing iOS: ${took((now - t.startedAt).coerceAtLeast(0))}",
+                Modifier.padding(bottom = 4.dp), style = MaterialTheme.typography.titleMedium)
+            TestSteps(t, false)
+            if (!t.passed && t.problem == null) Text("This can take many minutes.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(stop, Modifier.align(Alignment.End)) { Text(if (t.passed || t.problem != null) "See result" else "Stop test") }
+        }
+    }
+}
+
+@Composable
+internal fun TestResult(t: IosTest, again: () -> Unit, close: () -> Unit, delete: () -> Unit) {
+    BackHandler(onBack = close)
+    Page(when { t.passed -> "iOS starts on this phone"; t.problem != null -> t.problem.title; else -> "Test stopped" },
+        when { t.passed -> "Apple's restore screen ran here. Reaching the Home Screen still needs a system file, and will be slower."; t.problem != null -> t.problem.detail; else -> "It was turned off before iOS finished starting." },
+        { Main("Done", onClick = close); TextButton(again, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Test again") } }) {
+        TestSteps(t, true)
+        if (!t.passed && t.log.isNotEmpty()) {
+            Text("Last lines from iOS", Modifier.padding(top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.titleMedium)
+            Text(t.log.joinToString("\n"), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        TextButton(delete, contentPadding = PaddingValues(0.dp)) { Text("Delete the downloaded test files") }
+    }
 }
 
 @Composable

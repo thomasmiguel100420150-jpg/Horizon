@@ -2,8 +2,6 @@ package app.vessel.vm
 
 import app.vessel.core.Firmware
 import app.vessel.core.HttpRangeSource
-import app.vessel.core.Plist
-import app.vessel.core.RemoteZip
 import app.vessel.core.SystemImage
 import java.io.File
 import java.io.IOException
@@ -14,7 +12,6 @@ import java.net.StandardProtocolFamily
 import java.nio.channels.Channels
 import java.nio.channels.SocketChannel
 import java.nio.file.Files
-import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.*
@@ -47,32 +44,18 @@ class IosBootTest {
         throw AssertionError("no ${f.name}")
     }
 
-    /** The restore disk isn't part of the app's own download, so the test fetches it. */
-    private fun restoreDisk(live: File): File = File(live, "ramdisk").also { f ->
-        if (f.exists()) return@also
-        val zip = RemoteZip(HttpRangeSource(Firmware.requireApple(Firmware.findBuild(BUILD).url)))
-        @Suppress("UNCHECKED_CAST") val ids = Plist.dict(zip.read("BuildManifest.plist"))["BuildIdentities"] as List<Map<String, Map<String, Any>>>
-        val id = ids.first { it["Info"]!!["DeviceClass"] == "n104ap" && it["Info"]!!["RestoreBehavior"] == "Erase" }
-        @Suppress("UNCHECKED_CAST") val part = id["Manifest"]!!["RestoreRamDisk"] as Map<String, Any>
-        val data = zip.read((part["Info"] as Map<*, *>)["Path"] as String, 256 shl 20)
-        assertArrayEquals(part["Digest"] as ByteArray, MessageDigest.getInstance("SHA-384").digest(data))
-        f.writeBytes(data)
-    }
-
     @Test fun iosStartsDrawsAndAnswersOverUsb() {
         val live = System.getenv("VESSEL_LIVE")?.let(::File)
         assumeTrue("VESSEL_LIVE or VESSEL_ENGINE not set", live != null && System.getenv("VESSEL_ENGINE") != null)
-        val sys = File(dir, "iphone").apply { mkdirs() }
-        if (Firmware.FILES.any { !File(live!!, it).exists() })
-            Firmware.download(HttpRangeSource(Firmware.requireApple(Firmware.findBuild(BUILD).url)), live!!, BUILD, { _, _ -> })
-        Firmware.FILES.forEach { File(live!!, it).copyTo(File(sys, it)) }
-        File(sys, SystemImage.META).writeText("""{"version":"14.0","build":"$BUILD"}""")
-        mapOf("root.raw" to (8L shl 30), "firmware" to (8L shl 20), "syscfg" to (128L shl 10), "ctrl_bits" to 8192L, "nvram" to 8192L, "effaceable" to 4096L, "panic_log" to (1L shl 20))
-            .forEach { (name, size) -> RandomAccessFile(File(sys, name), "rw").use { it.setLength(size) } }
+        val ref = Firmware.TEST_BUILD
+        if ((Firmware.FILES + Firmware.RESTORE_DISK).any { !File(live!!, it).exists() })
+            Firmware.download(HttpRangeSource(Firmware.requireApple(ref.url)), live!!, ref.build, { _, _ -> }, restoreDisk = true)
+        val sys = SystemImage.blank(File(dir, "iphone"), ref)
+        Firmware.FILES.forEach { File(live!!, it).copyTo(sys.file(it)) }
         val p = VmPaths(dir, File(dir, "scratch.img").apply { RandomAccessFile(this, "rw").use { it.setLength(64 shl 20) } },
             File(assets, "share"), File(assets, "helper/kernel"), File(assets, "helper/initrd.img"))
 
-        launch("helper", EngineArgs.helper(p, network = true))
+        launch("helper", EngineArgs.helper(p, network = false))
         val seen = java.util.Collections.synchronizedList(mutableListOf<HelperEvent>())
         val link = connect(p.control).let { HelperLink(Channels.newInputStream(it), Channels.newOutputStream(it)) { it.close() } }
         Thread { runCatching { link.run { seen += it } } }.apply { isDaemon = true }.start()
@@ -85,9 +68,8 @@ class IosBootTest {
         }
         waitFor("helper not ready", 60) { HelperEvent.Ready in seen }
 
-        // The app's own command line, plus the two options that select the restore environment.
-        val args = EngineArgs.phone(SystemImage(sys), p, 2048, 2).map { if (it.startsWith("t8030,")) it.replaceFirst("t8030,", "t8030,boot-mode=enter_recovery,") else it }
-        val phone = launch("phone", args + listOf("-initrd", restoreDisk(live!!).path))
+        val phone = launch("phone", EngineArgs.phone(sys, p, 2048, 3, File(live!!, Firmware.RESTORE_DISK)))
+        fun progress() = File(dir, "phone").readLines().fold(IosTest(0)) { t, line -> t.read(line, 1) }
         var frame: Frame? = null
         val rfb = connect(p.display).let { c -> Rfb(Channels.newInputStream(c), Channels.newOutputStream(c), object : Rfb.Listener {
             override fun onResize(f: Frame) { frame = f }
@@ -98,7 +80,7 @@ class IosBootTest {
         }) { c.close() } }
         Thread { runCatching { rfb.run() } }.apply { isDaemon = true }.start()
 
-        waitFor("iOS programs never started", 90) { "waiting for host to trigger start of restore" in File(dir, "phone").readText() }
+        waitFor("iOS programs never started", 90) { progress().programs != null }
         waitFor("the helper never saw the iPhone", 60) { HelperEvent.Link(PhoneLink.VISIBLE) in seen }
         val f = frame!!
         val rgb = ByteArray(f.width * f.height * 3)
@@ -107,8 +89,7 @@ class IosBootTest {
         val lit = (0 until f.width * f.height).count { rgb[it * 3].toInt() and 255 > 128 }
         assertTrue("the logo is on screen ($lit bright pixels)", lit > 5000)
         assertTrue(phone.isAlive)
+        assertTrue(progress().copy(picture = 1).passed)
         println("iOS booted at ${f.width}x${f.height}; helper saw $seen")
     }
-
-    private companion object { const val BUILD = "18A373" }
 }

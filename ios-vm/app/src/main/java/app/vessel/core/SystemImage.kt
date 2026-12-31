@@ -26,6 +26,16 @@ class SystemImage(val dir: File) {
         private val OPTIONAL = listOf("root.qcow2", "root.raw", "ticket", "sep-rom", "sep-fw", "sep_nvram", "sep_ssc") + Firmware.FILES
         private val ALLOWED = (DISKS + OPTIONAL + META).toSet()
 
+        /** Empty disks for the "Test iOS" run. Recreated every time, so one run can't affect the next. */
+        fun blank(dir: File, ref: FirmwareRef): SystemImage {
+            dir.mkdirs()
+            val sizes = mapOf("root.raw" to (8L shl 30), "firmware" to (8L shl 20), "syscfg" to (128L shl 10), "ctrl_bits" to 8192L,
+                "nvram" to 8192L, "effaceable" to 4096L, "panic_log" to (1L shl 20))
+            for ((name, size) in sizes) File(dir, name).let { f -> f.delete(); RandomAccessFile(f, "rw").use { it.setLength(size) } } // sparse
+            File(dir, META).writeText(JSONObject().put("version", ref.version).put("build", ref.build).toString())
+            return SystemImage(dir)
+        }
+
         /** Unpacks a .vessel file (a zip) into [dir], replacing it only once everything checked out. */
         fun import(input: InputStream, dir: File, freeBytes: () -> Long, progress: (Long) -> Unit, cancelled: () -> Boolean = { false }): SystemImage {
             val tmp = File(dir.parentFile, dir.name + ".new")

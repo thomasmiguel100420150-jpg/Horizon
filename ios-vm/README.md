@@ -4,8 +4,8 @@ An Android app that runs a virtual iPhone 11 in software: no root, no flashing. 
 [Inferno](https://github.com/ChefKissInc/Inferno), a QEMU derivative, in a consumer-style app.
 
 **Status: iOS starts, but the Home Screen is unproven.** On a PC, the engine boots Apple's real iOS 14 kernel and
-restore environment, shows the Apple logo, and talks to the helper over the virtual USB cable. Nobody has run the app
-on a phone yet, or with a fully installed iOS. See [What is and isn't tested](#what-is-and-isnt-tested).
+restore environment, shows the Apple logo, and talks to the helper over the virtual USB cable. On one
+Android tablet the app installs and its checks pass, but nobody has booted iOS there yet, or run a fully installed iOS. See [What is and isn't tested](#what-is-and-isnt-tested).
 
 ## What you should expect
 
@@ -67,6 +67,12 @@ about 120 MB from Apple and boots iOS's restore environment.
 The screen tests save pictures to
 `app/build/screens`. If Maven Central rate-limits Robolectric's downloads, add `-PmavenMirror=<url>`.
 
+## Trying iOS without a system file
+
+"Test iOS" on the setup screen downloads about 120 MB from Apple and boots iOS 14.0's restore environment from memory.
+It shows how far iOS gets on that device and how long each step takes. It never reaches the Home Screen. If it fails,
+the result shows Android's or the engine's reason and the last lines of iOS's log.
+
 ## What is and isn't tested
 
 Tested on a Linux PC, using the app's own code:
@@ -80,9 +86,11 @@ Tested on a Linux PC, using the app's own code:
 The Android build of the engine was run on a PC against Android 12's system libraries under emulation. It starts and
 boots the helper VM and the iOS kernel as far as iOS's first programs. That says nothing about speed or about Android's own rules for apps.
 
+On one Android tablet (6 GB, Mali-G615), the app installs, its checks pass, and the engine starts.
+
 Not tested:
 
-- The app on any Android device, its speed there, and Android's background limits.
+- Booting iOS on an Android device, its speed there, and Android's background limits.
 - An installed iOS reaching the Home Screen. (With empty disks a normal boot stops with `cannot find
   IOAESAccelerator`; Inferno's FAQ says that is expected.)
 - Touch, buttons and sound inside iOS, pairing, installing an IPA, and internet inside iOS.

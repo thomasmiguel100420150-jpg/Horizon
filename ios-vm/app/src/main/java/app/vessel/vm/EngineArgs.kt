@@ -21,10 +21,12 @@ object EngineArgs {
     private fun esc(f: File) = f.path.replace(",", ",,") // QEMU's own comma escaping
     private fun esc(s: String) = s.replace(",", ",,")
 
-    fun phone(sys: SystemImage, p: VmPaths, ramMb: Int, cores: Int): List<String> = buildList {
+    /** With [restoreDisk], starts Apple's restore environment instead of the installed system. */
+    fun phone(sys: SystemImage, p: VmPaths, ramMb: Int, cores: Int, restoreDisk: File? = null): List<String> = buildList {
         fun arg(vararg a: String) { addAll(a) }
         val sepRom = sys.optional("sep-rom"); val sepFw = sys.optional("sep-fw")
         var machine = "t8030,trustcache=${esc(sys.file(Firmware.TRUST_CACHE))},usb-conn-type=unix,usb-conn-addr=${esc(p.usb)}"
+        if (restoreDisk != null) { machine += ",boot-mode=enter_recovery"; arg("-initrd", restoreDisk.path) }
         sys.optional("ticket")?.let { machine += ",ticket=${esc(it)}" }
         if (sepRom != null && sepFw != null) machine += ",sep-rom=${esc(sepRom)},sep-fw=${esc(sepFw)}"
         // One extra CPU runs the security chip when it's emulated rather than simulated.

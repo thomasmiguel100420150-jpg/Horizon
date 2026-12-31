@@ -22,6 +22,11 @@ object Firmware {
     const val TRUST_CACHE = "trustcache"
     val FILES get() = PARTS.values.toList()
 
+    /** Apple's restore environment: a small iOS that starts from memory. Only the "Test iOS" run uses it. */
+    const val RESTORE_DISK = "ramdisk"
+    private const val RESTORE_KEY = "RestoreRamDisk"
+    val TEST_BUILD = FirmwareRef("14.0", "18A373", "https://updates.cdn-apple.com/2020SummerFCS/fullrestores/001-46828/6A00C15C-8AEB-490E-A468-04E28C68E7C9/iPhone11,8,iPhone12,1_14.0_18A373_Restore.ipsw")
+
     /** Only plain HTTPS to Apple's own download hosts is ever accepted. */
     fun requireApple(url: String): URL {
         val u = runCatching { URL(url) }.getOrNull()
@@ -51,14 +56,14 @@ object Firmware {
 
     /** Finds the boot files for the iPhone 11 in a BuildManifest. */
     @Suppress("UNCHECKED_CAST")
-    fun partsFrom(manifest: Map<String, Any>): List<Part> {
+    fun partsFrom(manifest: Map<String, Any>, restoreDisk: Boolean = false): List<Part> {
         val identities = manifest["BuildIdentities"] as? List<Map<String, Any>> ?: emptyList()
         val id = identities.firstOrNull {
             val info = it["Info"] as? Map<String, Any>
             info?.get("DeviceClass") == BOARD && info["RestoreBehavior"] == "Erase"
         } ?: throw UserError("Wrong firmware", "This firmware isn't for the iPhone 11, which is the model Vessel emulates.")
         val m = id["Manifest"] as Map<String, Any>
-        return PARTS.keys.map { key ->
+        return (PARTS.keys + listOfNotNull(RESTORE_KEY.takeIf { restoreDisk })).map { key ->
             val part = m[key] as? Map<String, Any> ?: throw UserError("Unsupported iOS version", "This iOS version doesn't contain a $key file.")
             val path = (part["Info"] as? Map<String, Any>)?.get("Path") as? String ?: throw UserError("Damaged firmware", "$key has no path.")
             Part(key, path, part["Digest"] as? ByteArray)
@@ -66,20 +71,21 @@ object Firmware {
     }
 
     /** Fetches just the boot files. Each is checked against the hash in Apple's manifest before it is kept. */
-    fun download(source: RangeSource, dest: File, expectBuild: String?, progress: (Long, Long) -> Unit, cancelled: () -> Boolean = { false }) {
+    fun download(source: RangeSource, dest: File, expectBuild: String?, progress: (Long, Long) -> Unit, cancelled: () -> Boolean = { false }, restoreDisk: Boolean = false) {
         val zip = RemoteZip(source)
         val manifest = Plist.dict(zip.read("BuildManifest.plist"))
         val build = manifest["ProductBuildVersion"]
         if (expectBuild != null && build != expectBuild)
             throw UserError("Wrong firmware", "Expected iOS build $expectBuild but the download contains $build.")
-        val parts = partsFrom(manifest)
+        val parts = partsFrom(manifest, restoreDisk)
         val entries = parts.map { zip.entries[it.path] ?: throw UserError("Damaged firmware", "${it.path} is missing.") }
         val total = entries.sumOf { it.size }
         var done = 0L
         dest.mkdirs()
         parts.zip(entries).forEach { (part, entry) ->
             val sha = MessageDigest.getInstance("SHA-384")
-            val tmp = File(dest, PARTS[part.key]!! + ".part")
+            val name = PARTS[part.key] ?: RESTORE_DISK
+            val tmp = File(dest, "$name.part")
             zip.open(entry).use { input ->
                 tmp.outputStream().use { out ->
                     val buf = ByteArray(128 * 1024)
@@ -94,7 +100,7 @@ object Firmware {
                 tmp.delete()
                 throw UserError("Download is damaged", "${part.key} doesn't match Apple's checksum. Try again.")
             }
-            if (!tmp.renameTo(File(dest, PARTS[part.key]!!))) throw IOException("could not save ${part.key}")
+            if (!tmp.renameTo(File(dest, name))) throw IOException("could not save ${part.key}")
         }
     }
 }
