@@ -16,7 +16,7 @@ class VmPaths(run: File, val scratch: File, val share: File, val helperKernel: F
 object EngineArgs {
     /** Boot arguments the emulated iPhone needs; a system file can override them. */
     const val DEFAULT_BOOT_ARGS =
-        "tlto_us=-1 mtxspin=-1 agm-genuine=1 agm-authentic=1 agm-trusted=1 serial=3 launchd_unsecure_cache=1 wdt=-1"
+        "tlto_us=-1 mtxspin=-1 agm-genuine=1 agm-authentic=1 agm-trusted=1 serial=3 launchd_unsecure_cache=1 wdt=-1 -vm_compressor_wk_sw"
 
     private fun esc(f: File) = f.path.replace(",", ",,") // QEMU's own comma escaping
     private fun esc(s: String) = s.replace(",", ",,")

@@ -12,9 +12,9 @@ on a phone yet, or with a fully installed iOS. See [What is and isn't tested](#w
 | You asked for | What this does |
 |---|---|
 | Unmodified iOS | No, and no known emulator offers it. The engine patches the iOS kernel in memory at every boot, and Inferno's setup also changes some system files. |
-| Setup entirely on the phone | Partly. The first iOS install must be done once on a Mac or Linux computer. The phone does the rest. |
+| Setup entirely on the phone | Partly. The first iOS install must be done once on a computer, and one step needs macOS. The phone does the rest. |
 | Firmware from Apple | The app reads only the boot files out of Apple's IPSW, and checks each against the hash in Apple's manifest. |
-| iOS versions | 14 only. |
+| iOS versions | 14.0 beta 5 (18A5351d) is the only one Inferno supports. |
 | Hardware graphics | The picture is drawn on screen with OpenGL ES, falling back to software. iOS itself always renders in software; the engine has no iPhone GPU. |
 | Speed | Slow. Every instruction is translated. Android doesn't let normal apps use hardware virtualization. |
 | Touch | One finger: tap, hold, scroll, swipe. No pinch; the engine's touch panel only supports one contact. |
@@ -36,12 +36,13 @@ processes of a foreground service.
 
 ## Make a system file (once, on a computer)
 
-1. Install and first-boot iOS 14 using Inferno's guide at <https://chefkiss.dev/applehax/inferno/>.
+1. Install and first-boot iOS 14.0 beta 5 using [Inferno's guide](https://github.com/ChefKissInc/Inferno/wiki). Its
+   filesystem patch step needs macOS. Keep the result to yourself: Apple's licence doesn't allow sharing it.
 2. Pack the disks:
 
        python3 tools/make_system.py ~/inferno-disks -o iphone.vessel --manifest BuildManifest.plist
 
-3. Copy `iphone.vessel` to the phone and choose it in the app. For a beta build, add `--url` with Apple's link.
+3. Copy `iphone.vessel` to the phone and choose it in the app. Beta builds need `--url` with Apple's link.
 
 If you skipped the emulated security chip (`sep-rom` and `sep-fw`), Vessel uses a simulated one. A system
 restored with the emulated chip needs those files too, because its data is encrypted with them.
@@ -82,8 +83,8 @@ boots the helper VM and the iOS kernel as far as iOS's first programs. That says
 Not tested:
 
 - The app on any Android device, its speed there, and Android's background limits.
-- An installed iOS reaching the Home Screen. With empty disks a normal boot stops after a minute with
-  `cannot find IOAESAccelerator`; whether an installed system hits that too is unknown.
+- An installed iOS reaching the Home Screen. (With empty disks a normal boot stops with `cannot find
+  IOAESAccelerator`; Inferno's FAQ says that is expected.)
 - Touch, buttons and sound inside iOS, pairing, installing an IPA, and internet inside iOS.
 
 ## Licences

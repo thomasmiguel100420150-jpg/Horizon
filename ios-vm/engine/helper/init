@@ -36,8 +36,9 @@ watch_phone() {
   while :; do
     present=0
     for d in /sys/bus/usb/devices/*/idVendor; do [ "$(cat "$d" 2>/dev/null)" = 05ac ] && present=1; done
+    # Mode 3 makes the iPhone offer a network link, which is how it gets internet.
     # There is no udevd here, so usbmuxd only sees devices present when it starts.
-    if [ $present = 1 ] && ! pidof usbmuxd >/dev/null; then usbmuxd -U root >/dev/null 2>&1; fi
+    if [ $present = 1 ] && ! pidof usbmuxd >/dev/null; then USBMUXD_DEFAULT_DEVICE_MODE=3 usbmuxd -U root >/dev/null 2>&1; fi
     if [ $present = 0 ] && pidof usbmuxd >/dev/null; then killall usbmuxd; fi
     new=none
     if [ $present = 1 ]; then

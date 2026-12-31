@@ -123,7 +123,7 @@ private fun AddSystem(c: Controller) {
     if (c.needsOnlyDownload) Page("One download left", "Vessel still needs a few iOS boot files from Apple.", { Main("Download from Apple") { c.retryDownload() } }) {
         TextButton({ pick.launch(arrayOf("*/*")) }) { Text("Choose a different system file") }
     } else Page("Add your iPhone", "The virtual iPhone starts from a system file that you make once, on a computer.", { Main("Choose system file") { pick.launch(arrayOf("*/*")) } }) {
-        Step(1, "On a Mac or Linux computer, set up iOS 14 for the Inferno emulator using its guide.")
+        Step(1, "On a Mac, set up iOS 14.0 beta 5 for the Inferno emulator using its guide.")
         Step(2, "Run make_system.py from the Vessel project. It packs the result into one .vessel file.")
         Step(3, "Copy that file to this phone and choose it here. Vessel gets any missing boot files straight from Apple.")
     }
