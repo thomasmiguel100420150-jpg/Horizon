@@ -3,3 +3,5 @@ build/
 local.properties
 app/src/main/jniLibs/
 app/src/main/assets/helper/
+config.log
+config-temp/
