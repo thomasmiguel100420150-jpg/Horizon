@@ -223,10 +223,15 @@ internal fun FirstStart(modifier: Modifier, dismiss: () -> Unit) =
 private fun took(ms: Long) = (ms / 1000).let { if (it < 60) "$it s" else "${it / 60} min ${it % 60} s" }
 
 @Composable
-private fun TestSteps(t: IosTest, over: Boolean) = listOf("iOS started" to t.kernel, "Picture on screen" to t.picture, "iOS programs running" to t.programs, "Virtual cable working" to t.usb).forEach { (name, at) ->
+private fun TestSteps(t: IosTest, over: Boolean) = listOf(
+    Triple("iOS started", t.kernel, false), Triple("Picture on screen", t.picture, false),
+    Triple("iOS programs running", t.programs, false), Triple("Virtual cable (for app installs)", t.usb, true),
+).forEach { (name, at, optional) ->
+    // The cable is optional: iOS runs without it, so a missing cable is a muted dash, not a red cross.
+    val mark = if (at != null) "✓" else if (!over) "…" else if (optional) "—" else "✕"
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics(mergeDescendants = true) {}) {
-        Text(if (at != null) "✓" else if (over) "✕" else "…", Modifier.width(32.dp).semantics { contentDescription = if (at != null) "Done" else if (over) "Not reached" else "Waiting" },
-            color = if (at != null) MaterialTheme.colorScheme.tertiary else if (over) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
+        Text(mark, Modifier.width(32.dp).semantics { contentDescription = if (at != null) "Done" else if (!over) "Waiting" else if (optional) "Optional, not reached" else "Not reached" },
+            color = if (at != null) MaterialTheme.colorScheme.tertiary else if (over && !optional) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
         Text(name, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
         if (at != null) Text(took(at), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -267,9 +272,14 @@ internal fun TestResult(t: IosTest, again: () -> Unit, close: () -> Unit, delete
         when { t.passed -> "Apple's restore screen ran here. You can install the full iOS now; starting it takes longer than this test."; t.problem != null -> t.problem.detail; else -> "It was turned off before iOS finished starting." },
         { Main("Done", onClick = close); TextButton(again, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Test again") } }) {
         TestSteps(t, true)
-        if (!t.passed && t.log.isNotEmpty()) {
-            Text("Last lines from iOS", Modifier.padding(top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.titleMedium)
-            Text(t.log.joinToString("\n"), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (t.passed && t.usb == null)
+            Text("iOS ran fine. The virtual cable didn't come up, but it's only needed to install apps and share internet — not to run iOS. If you want app installs, send me a photo of the lines below.",
+                Modifier.padding(top = 16.dp), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val diag = (if (t.helperLog.isNotEmpty()) listOf("— helper —") + t.helperLog else emptyList()) +
+            (if (t.log.isNotEmpty()) listOf("— iOS —") + t.log else emptyList())
+        if (diag.isNotEmpty()) {
+            Text(if (t.passed) "Cable details" else "Last lines from iOS", Modifier.padding(top = 16.dp, bottom = 4.dp), style = MaterialTheme.typography.titleMedium)
+            Text(diag.joinToString("\n"), style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         TextButton(delete, contentPadding = PaddingValues(0.dp)) { Text("Delete the downloaded test files") }
     }

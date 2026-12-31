@@ -11,6 +11,8 @@ data class IosTest(
     val problem: Problem? = null,
     /** The end of iOS's own log, filled in once a test is over. */
     val log: List<String> = emptyList(),
+    /** The end of the helper VM's log, filled in when the cable didn't come up, to show why. */
+    val helperLog: List<String> = emptyList(),
 ) {
     /** The cable isn't required: it only matters for app installs. */
     val passed get() = kernel != null && picture != null && programs != null

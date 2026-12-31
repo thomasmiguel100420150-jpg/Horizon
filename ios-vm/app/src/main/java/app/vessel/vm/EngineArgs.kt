@@ -49,9 +49,12 @@ object EngineArgs {
         arg("-serial", "stdio", "-monitor", "none", "-qmp", "unix:${esc(p.phoneQmp)},server=on,wait=off")
     }
 
-    fun helper(p: VmPaths, network: Boolean): List<String> = buildList {
+    fun helper(p: VmPaths, network: Boolean, cpus: Int = 1): List<String> = buildList {
         fun arg(vararg a: String) { addAll(a) }
-        arg("-M", "virt", "-cpu", "cortex-a53", "-m", "384", "-nodefaults", "-display", "none", "-L", p.share.path)
+        // The helper runs usbmuxd. On a slow phone a single round-robin core boots it too late for the iPhone to
+        // become visible over the cable, so give it a couple of multi-threaded cores when the device can spare them.
+        arg("-M", "virt", "-cpu", "cortex-a53", "-accel", "tcg,thread=multi,tb-size=64", "-smp", "${cpus.coerceIn(1, 2)}",
+            "-m", "384", "-nodefaults", "-display", "none", "-L", p.share.path)
         arg("-kernel", p.helperKernel.path, "-initrd", p.helperInitrd.path, "-append", "console=ttyAMA0 quiet panic=-1", "-no-reboot")
         arg("-serial", "stdio", "-qmp", "unix:${esc(p.helperQmp)},server=on,wait=off")
         arg("-netdev", "user,id=n0" + if (network) "" else ",restrict=on", "-device", "virtio-net-pci,netdev=n0,romfile=")

@@ -180,9 +180,9 @@ class Controller(private val app: Context) {
         }
     }
 
-    private fun recentLog(): List<String> = runCatching {
-        File(logs, "iphone.log").useLines { lines ->
-            ArrayDeque<String>().apply { lines.filter(String::isNotBlank).forEach { add(it.trim().take(160)); if (size > 8) removeFirst() } }.toList()
+    private fun recentLog(name: String = "iphone.log", keep: Int = 8): List<String> = runCatching {
+        File(logs, name).useLines { lines ->
+            ArrayDeque<String>().apply { lines.filter(String::isNotBlank).forEach { add(it.trim().take(160)); if (size > keep) removeFirst() } }.toList()
         }
     }.getOrDefault(emptyList())
 
@@ -272,8 +272,10 @@ class Controller(private val app: Context) {
                 paths.sockets.forEach { it.delete() }
                 val engine = DeviceProbe.engine(app)
 
-                // The helper owns the USB socket, so it must be up before the phone looks for it.
-                val h = Machine(engine, EngineArgs.helper(paths, network && restoreDisk == null), run, File(logs, "helper.log")).also { helper = it }
+                // The helper owns the USB socket, so it must be up before the phone looks for it. Give it a second
+                // multi-threaded core on devices that have cores to spare, so usbmuxd is ready before the iPhone appears.
+                val helperCpus = if (Runtime.getRuntime().availableProcessors() >= 6) 2 else 1
+                val h = Machine(engine, EngineArgs.helper(paths, network && restoreDisk == null, helperCpus), run, File(logs, "helper.log")).also { helper = it }
                 helperQmp = h.connect(paths.helperQmp).let { s -> Qmp(s.inputStream, s.outputStream) { s.close() } }
                 val ctl = h.connect(paths.control).let { s -> HelperLink(s.inputStream, s.outputStream) { s.close() } }.also { control = it }
                 Thread({ runCatching { ctl.run(::onHelper) } }, "helper-link").start()
@@ -315,8 +317,11 @@ class Controller(private val app: Context) {
             val tested = _test.value.takeIf { restoreDisk != null }
             if (tested == null) _problem.value = problem
             synchronized(sessionLock) { session = null }
-            // Once everything worked, how the test ended doesn't matter.
-            _stage.value = if (tested == null) next() else Stage.Tested(if (tested.passed) tested else tested.copy(problem = tested.problem ?: problem, log = recentLog()))
+            // Once everything worked, how the test ended doesn't matter. When the cable never came up, keep both logs
+            // so the result can show why (the helper runs the cable; the iPhone's own log shows if it stopped early).
+            _stage.value = if (tested == null) next() else Stage.Tested(
+                (if (tested.passed) tested else tested.copy(problem = tested.problem ?: problem, log = recentLog()))
+                    .let { if (it.usb == null) it.copy(helperLog = recentLog("helper.log", 10), log = it.log.ifEmpty { recentLog() }) else it })
             _test.value = null; prefs.edit().remove(TEST).apply()
             VmService.refresh(app)
         }
