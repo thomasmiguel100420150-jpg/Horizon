@@ -1,4 +1,4 @@
-import { world, system, GameMode, ItemStack } from "@minecraft/server";
+import { world, system, GameMode, InputPermissionCategory, ItemStack } from "@minecraft/server";
 import { DIM, DEDOS, DERROTAS, FINAIS, GESTOS, GRAVATA, ITEM, PASSO, VITORIAS, Y, ganhaDe, resultado } from "./config.js";
 import * as F from "./falas.js";
 import { CADEIRA, LUGAR_NATE, PORTA_Z, ponto, prepararSala, sala, soltarSala } from "./sala.js";
@@ -169,8 +169,9 @@ async function rodada(s) {
   s.plano ??= 1 + Math.floor(Math.random() * 3);
   // de bom humor a mão dela entrega mais; com raiva ela finge
   s.dica ??= sorteia(F.DICAS[chance(0.6 + s.humor * 0.1) ? s.plano : 1 + Math.floor(Math.random() * 3)]);
-  const r = await pedir(p, "Pedra, papel e tesoura", `${placar(s)}\n\n§7§o${s.dica}`, GESTOS);
+  const r = await pedir(p, "Pedra, papel e tesoura", `${placar(s)}\n\n§7§o${s.dica}`, [...GESTOS, "Dar um beijo nela"]);
   if (!viva(s) || r === undefined) return false;
+  if (r === GESTOS.length) return beijo(s);
   const meu = GESTOS[r].id;
   let dela = s.plano;
   s.plano = s.dica = undefined;
@@ -199,6 +200,82 @@ async function rodada(s) {
   if (s.d >= DERROTAS) return derrota(s);
   if (res !== 0 && chance(0.6)) return papo(s);
   return true;
+}
+
+// ---------------------------------------------------------------- o beijo
+function prender(p, sim) {
+  for (const c of [InputPermissionCategory.Movement, InputPermissionCategory.Camera]) p.inputPermissions.setPermissionCategory(c, !sim);
+  p.setDynamicProperty("nate:preso", sim || undefined); // se o mundo fechar no meio da cena, solta na volta
+}
+export function soltarPreso(p) {
+  if (!p.getDynamicProperty("nate:preso")) return;
+  prender(p, false);
+  p.camera.clear();
+}
+
+/** Anda com o jogador em linha reta, um passinho por tick. */
+async function andar(s, x, z) {
+  const { p } = s, fim = ponto(s.vaga, x, 1, z), de = { ...p.location };
+  const dist = Math.hypot(fim.x - de.x, fim.z - de.z), passos = Math.max(1, Math.ceil(dist / 0.17));
+  const y = (Math.atan2(de.x - fim.x, fim.z - de.z) * 180) / Math.PI;
+  for (let i = 1; i <= passos && viva(s); i++) {
+    if (i % 20 === 1) p.playAnimation("animation.nate.player_andar", { blendOutTime: 0.1 });
+    p.teleport({ x: de.x + ((fim.x - de.x) * i) / passos, y: fim.y, z: de.z + ((fim.z - de.z) * i) / passos }, { rotation: { x: 0, y } });
+    await espera(1);
+  }
+}
+
+async function beijo(s) {
+  const { p } = s, aceita = s.humor >= 1, [nx, , nz] = LUGAR_NATE;
+  const olhar = (de, para, t) => p.camera.setCamera("minecraft:free", { location: ponto(s.vaga, ...de), facingLocation: ponto(s.vaga, ...para), easeOptions: { easeTime: t } });
+  prender(p, true);
+  try {
+    olhar([5.3, 3.4, 3.5], [0.5, 2, -1.5], 0.6);
+    await espera(12);
+    if (!viva(s)) return false;
+    // dá a volta na mesa
+    if (p.location.z > -0.5) { await andar(s, 2.7, 2.2); await andar(s, 2.7, -0.9); }
+    const perto = nz + (aceita ? 0.75 : 0.8);
+    await andar(s, nx, perto);
+    if (!viva(s)) return false;
+    p.teleport(ponto(s.vaga, nx, 1, perto), { rotation: { x: 0, y: 180 } });
+    s.nate.setRotation({ x: 0, y: 0 });
+    olhar([nx + 2.3, 2.75, nz + 0.4], [nx, 2.45, nz + 0.4], 0.7);
+    som(p, "mob.warden.heartbeat", 1.2);
+    await espera(22);
+    if (!viva(s)) return false;
+    if (aceita) {
+      gesto(s, 5);
+      p.playAnimation("animation.nate.player_beijo", { blendOutTime: 0.2 });
+      await espera(12);
+      if (!viva(s)) return false;
+      som(p, "random.pop", 1.5);
+      for (let i = 0; i < 5; i++) sala().spawnParticle("minecraft:heart_particle", ponto(s.vaga, nx + Math.random() * 0.8 - 0.4, 3 + Math.random() * 0.4, nz + 0.1 + Math.random() * 0.6));
+      await espera(20);
+      if (!s.beijou) humor(s, 1); // só o primeiro melhora o humor
+      s.beijou = true;
+      if (viva(s)) fala(s, sorteia(F.BEIJO));
+    } else {
+      gesto(s, 6);
+      som(p, "note.bass", 0.5);
+      humor(s, -1);
+      fala(s, sorteia(F.BEIJO_NAO));
+      await espera(30);
+    }
+    if (!viva(s)) return false;
+    gesto(s, 0);
+    await espera(15);
+    if (!viva(s)) return false;
+    escurecer(p, 0.4);
+    await espera(10);
+    return viva(s);
+  } finally {
+    if (p.isValid) {
+      prender(p, false);
+      p.camera.clear();
+      if (viva(s)) p.teleport(ponto(s.vaga, ...CADEIRA), { rotation: { x: 0, y: 180 } });
+    }
+  }
 }
 
 async function papo(s) {

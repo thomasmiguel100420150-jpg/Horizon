@@ -3,7 +3,7 @@
 import json, math, os, random, sys, zipfile
 from PIL import Image, ImageDraw
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VER = [1, 2, 0]; MIN = [1, 26, 30]
+VER = [1, 3, 0]; MIN = [1, 26, 30]
 U = "7c1e6f4a-52d8-4b0e-8a61-9d3f0e2b4c0%d"
 def js(path, d):
     os.makedirs(os.path.dirname(f"{R}/{path}"), exist_ok=True)
@@ -20,7 +20,7 @@ js("RP/manifest.json", {"format_version": 2, "header": {"name": "Nate Hand Gestu
 # ---------------------------------------------------------------- comportamento
 js("BP/entities/nate.json", {"format_version": "1.21.100", "minecraft:entity": {"description": {
     "identifier": "nate:nate", "is_spawnable": False, "is_summonable": True, "properties": {
-      "nate:gesto": {"type": "int", "range": [0, 4], "default": 0, "client_sync": True},
+      "nate:gesto": {"type": "int", "range": [0, 6], "default": 0, "client_sync": True},
       "nate:furia": {"type": "bool", "default": False, "client_sync": True}}},
   "components": {
     "minecraft:type_family": {"family": ["nate"]}, "minecraft:health": {"value": 20, "max": 20},
@@ -93,24 +93,36 @@ js("RP/models/entity/nate.geo.json", {"format_version": "1.12.0", "minecraft:geo
 
 # ---------------------------------------------------------------- animação: o player não tem dedos, então cada gesto é uma pose dos braços
 # gesto: (braço direito x, z, braço esquerdo x, z)
-POSES = {0: (0, 0, 0, 0), 1: (-90, 0, 0, 0), 2: (-180, -40, 0, 0), 3: (-180, -28, -180, 28), 4: (-60, 0, 0, 0)}
+POSES = {0: (0, 0, 0, 0), 1: (-90, 0, 0, 0), 2: (-180, -40, 0, 0), 3: (-180, -28, -180, 28), 4: (-60, 0, 0, 0),
+  5: (8, 6, 8, -6), 6: (-90, 0, 0, 0)} # 5 = beijo, 6 = segura o jogador com a mão
+INCLINA = {5: 5.5, 6: -4} # corpo inteiro pra frente (beijo) ou pra trás
 EIXOS = ("dx", "dz", "ex", "ez")
 def alvo(i): # escolhe o ângulo do gesto atual
     e = "0"
-    for g in (4, 3, 2, 1): e = f"(v.g == {g} ? {POSES[g][i]} : {e})"
+    for g in (6, 5, 4, 3, 2, 1): e = f"(v.g == {g} ? {POSES[g][i]} : {e})"
     return e
-PRE = ["v.g = q.property('nate:gesto');", "v.k = math.min(1, q.delta_time * 12);"] + [f"v.{n} = math.lerp(v.{n}, {alvo(i)}, v.k);" for i, n in enumerate(EIXOS)]
+PRE = ["v.g = q.property('nate:gesto');", "v.k = math.min(1, q.delta_time * 12);"] + [f"v.{n} = math.lerp(v.{n}, {alvo(i)}, v.k);" for i, n in enumerate(EIXOS)] + [f"v.inc = math.lerp(v.inc, (v.g == 5 ? {INCLINA[5]} : (v.g == 6 ? {INCLINA[6]} : 0)), v.k * 0.5);"]
 js("RP/animations/nate.animation.json", {"format_version": "1.8.0", "animations": {"animation.nate.vida": {"loop": True, "bones": {
+  "raiz": {"rotation": ["v.inc", 0, 0]},
   "corpo": {"rotation": ["v.g == 1 ? 6 : 0", "v.g == 1 ? 8 : 0", 0]},
-  "cabeca": {"rotation": ["q.target_x_rotation", "q.target_y_rotation", "math.sin(q.life_time * 25) * 4 + (q.property('nate:furia') ? 14 : 0)"]},
+  "cabeca": {"rotation": ["q.target_x_rotation", "q.target_y_rotation", "math.sin(q.life_time * 25) * 4 + (q.property('nate:furia') ? 14 : 0) + v.inc * 1.5"]},
   "braco_d": {"rotation": ["v.dx + (v.g == 4 ? math.sin(q.life_time * 720) * 25 : 0)", 0, "v.dz + math.cos(q.life_time * 90) * 2 + 2"]},
   "braco_e": {"rotation": ["v.ex", 0, "v.ez - math.cos(q.life_time * 90) * 2 - 2"]}}}}})
+# animações do próprio jogador (nomes de ossos do player do jogo)
+passada = lambda s: [f"{s}math.sin(q.anim_time * 540) * 32", 0, 0]
+js("RP/animations/player.animation.json", {"format_version": "1.8.0", "animations": {
+  "animation.nate.player_andar": {"animation_length": 1.1, "bones": {"rightLeg": {"rotation": passada("")}, "leftLeg": {"rotation": passada("-")}, "rightArm": {"rotation": passada("-")}, "leftArm": {"rotation": passada("")}}},
+  "animation.nate.player_beijo": {"animation_length": 1.7, "bones": {
+    "root": {"rotation": {"0.0": [0, 0, 0], "0.5": [5.5, 0, 0], "1.3": [5.5, 0, 0], "1.7": [0, 0, 0]}},
+    "head": {"rotation": {"0.0": [0, 0, 0], "0.5": [0, 0, 8], "1.3": [0, 0, 8], "1.7": [0, 0, 0]}},
+    "rightArm": {"rotation": {"0.0": [0, 0, 0], "0.5": [8, 0, 6], "1.3": [8, 0, 6], "1.7": [0, 0, 0]}},
+    "leftArm": {"rotation": {"0.0": [0, 0, 0], "0.5": [8, 0, -6], "1.3": [8, 0, -6], "1.7": [0, 0, 0]}}}}}})
 js("RP/render_controllers/nate.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {"controller.render.nate": {
   "arrays": {"textures": {"Array.t": ["Texture.default", "Texture.furia"]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
   "textures": ["Array.t[q.property('nate:furia') ? 1 : 0]"]}}})
 js("RP/entity/nate.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "nate:nate", "materials": {"default": "entity_emissive_alpha"},
   "textures": {"default": "textures/entity/nate", "furia": "textures/entity/nate_furia"}, "geometry": {"default": "geometry.nate"}, "render_controllers": ["controller.render.nate"],
-  "animations": {"vida": "animation.nate.vida"}, "scripts": {"scale": "0.9375", "initialize": [f"v.{n} = 0;" for n in EIXOS],
+  "animations": {"vida": "animation.nate.vida"}, "scripts": {"scale": "0.9375", "initialize": [f"v.{n} = 0;" for n in (*EIXOS, "inc")],
     "pre_animation": PRE, "animate": ["vida"]}}}})
 
 # ---------------------------------------------------------------- ícones das mãos (cinza, traço preto) e itens
@@ -150,6 +162,7 @@ def rot(p, piv, r):
 def desenhar(tex, g, giro, esc=10, W=360, H=480, fundo=(38, 37, 44)):
     im = Image.new("RGB", (W, H), fundo); q = im.load(); zb = {}; tp = tex.load(); por = {o["name"]: o for o in ossos}
     a = POSES[g]; pose = {"braco_d": (a[0], 0, a[1]), "braco_e": (a[2], 0, a[3])}
+    if g in INCLINA: pose["raiz"] = (INCLINA[g], 0, 0); pose["cabeca"] = (0, 0, INCLINA[g] * 1.5)
     if g == 1: pose["corpo"] = (6, 8, 0)
     passo = 1 / esc / 1.6
     for o in ossos:
@@ -181,6 +194,16 @@ if len(sys.argv) > 1:
     for i, n in enumerate(("nate/pedra", "nate/papel", "nate/tesoura", "items/botao_elevador", "items/gravata")):
         t = Image.open(f"{R}/RP/textures/{n}.png").resize((128, 128), Image.NEAREST); f.paste(t, (20 + i * 150, 486), t)
     f.save(f"{sys.argv[1]}/previa.png")
+
+if len(sys.argv) > 1: # a cena do beijo de lado: a mesma boneca faz o papel do jogador, só pra conferir distância
+    fundo = (38, 37, 44); q = Image.new("RGB", (760, 480), fundo)
+    for k, (gn, gp, dist) in enumerate(((5, 5, 0.75), (6, 0, 0.8))):
+        a = desenhar(im, gn, 90); b = desenhar(im, gp, 90).transpose(Image.FLIP_LEFT_RIGHT); px = int(dist * 16 / 0.9375 * 10)
+        dois = Image.new("RGB", (380, 480), fundo)
+        for img, dx in ((a, -px // 2), (b, px // 2)):
+            m = Image.new("L", img.size); m.putdata([0 if c == fundo else 255 for c in img.getdata()]); dois.paste(img, (10 + dx, 0), m)
+        q.paste(dois, (380 * k, 0))
+    q.save(f"{sys.argv[1]}/beijo.png")
 
 # ---------------------------------------------------------------- pacote
 saida = f"{R}/Nate-Hand-Gesture.mcaddon"

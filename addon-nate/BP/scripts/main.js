@@ -2,7 +2,7 @@ import { world, system, GameMode, ItemStack, EquipmentSlot } from "@minecraft/se
 import { DIM, FINAIS, GRAVATA, ITEM, VERSAO } from "./config.js";
 import { sorteia, GRAVATA as FALAS_GRAVATA } from "./falas.js";
 import { pedir } from "./ui.js";
-import { entrar, iniciarJogo } from "./jogo.js";
+import { entrar, iniciarJogo, soltarPreso } from "./jogo.js";
 
 system.beforeEvents.startup.subscribe((ev) => ev.dimensionRegistry.registerCustomDimension(DIM));
 world.afterEvents.worldLoad.subscribe(iniciarJogo);
@@ -27,6 +27,7 @@ world.afterEvents.itemUse.subscribe(({ itemStack, source: p }) => {
 });
 
 world.afterEvents.playerSpawn.subscribe(({ player: p, initialSpawn }) => {
+  if (initialSpawn) soltarPreso(p);
   if (!initialSpawn || p.getDynamicProperty("nate:ja_veio")) return;
   p.setDynamicProperty("nate:ja_veio", true);
   p.getComponent("minecraft:inventory").container.addItem(new ItemStack(ITEM, 1));

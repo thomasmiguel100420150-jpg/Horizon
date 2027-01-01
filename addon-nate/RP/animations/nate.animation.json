@@ -4,6 +4,13 @@
     "animation.nate.vida": {
       "loop": true,
       "bones": {
+        "raiz": {
+          "rotation": [
+            "v.inc",
+            0,
+            0
+          ]
+        },
         "corpo": {
           "rotation": [
             "v.g == 1 ? 6 : 0",
@@ -15,7 +22,7 @@
           "rotation": [
             "q.target_x_rotation",
             "q.target_y_rotation",
-            "math.sin(q.life_time * 25) * 4 + (q.property('nate:furia') ? 14 : 0)"
+            "math.sin(q.life_time * 25) * 4 + (q.property('nate:furia') ? 14 : 0) + v.inc * 1.5"
           ]
         },
         "braco_d": {

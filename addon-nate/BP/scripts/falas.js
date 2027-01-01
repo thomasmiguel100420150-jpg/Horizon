@@ -29,6 +29,8 @@ export const CONVERSAS = [
   { q: "\"Os outros choraram. Por que você não chora?\"", r: [["Que outros?", 0, "\"Conta os riscos na parede, depois.\""], ["Porque eu vou ganhar.", 0, "\"Todos disseram isso também.\""], ["Chorar não muda a pedra.", 1, "\"Boa. Vou roubar essa frase.\""]] },
   { q: "\"Quer trocar de lugar comigo?\"", r: [["Deus me livre.", -1, "\"Foi o que eu disse, também.\""], ["Você ficaria sozinha de novo?", 1, "\"...Pergunta perigosa.\""], ["Depende do salário.", 1, "Um som estranho. Foi uma risada?"]] },
 ];
+export const BEIJO = ["\"...Isso não estava nas regras.\"", "Os olhos dela somem por um segundo. Ela fechou eles.", "\"Você é muito estranho. Joga logo.\" Ela olha pro lado.", "\"Gelado, né? Desculpa.\""];
+export const BEIJO_NAO = ["\"A gente mal se conhece.\"", "\"Conversa comigo primeiro.\"", "\"Não. Senta.\""];
 export const QUEM = [
   "\"Eu era a pergunta que ninguém respondia. Aí me deram uma mesa.\"",
   "\"Nate. O resto do nome caiu em algum andar entre o seu e o meu.\"",

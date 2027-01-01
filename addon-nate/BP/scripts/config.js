@@ -1,4 +1,4 @@
-export const VERSAO = "1.2.0";
+export const VERSAO = "1.3.0";
 export const DIM = "nate:sala";
 export const ITEM = "nate:botao_elevador";
 export const GRAVATA = "nate:gravata";

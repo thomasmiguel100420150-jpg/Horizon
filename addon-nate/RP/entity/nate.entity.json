@@ -25,15 +25,17 @@
           "v.dx = 0;",
           "v.dz = 0;",
           "v.ex = 0;",
-          "v.ez = 0;"
+          "v.ez = 0;",
+          "v.inc = 0;"
         ],
         "pre_animation": [
           "v.g = q.property('nate:gesto');",
           "v.k = math.min(1, q.delta_time * 12);",
-          "v.dx = math.lerp(v.dx, (v.g == 1 ? -90 : (v.g == 2 ? -180 : (v.g == 3 ? -180 : (v.g == 4 ? -60 : 0)))), v.k);",
-          "v.dz = math.lerp(v.dz, (v.g == 1 ? 0 : (v.g == 2 ? -40 : (v.g == 3 ? -28 : (v.g == 4 ? 0 : 0)))), v.k);",
-          "v.ex = math.lerp(v.ex, (v.g == 1 ? 0 : (v.g == 2 ? 0 : (v.g == 3 ? -180 : (v.g == 4 ? 0 : 0)))), v.k);",
-          "v.ez = math.lerp(v.ez, (v.g == 1 ? 0 : (v.g == 2 ? 0 : (v.g == 3 ? 28 : (v.g == 4 ? 0 : 0)))), v.k);"
+          "v.dx = math.lerp(v.dx, (v.g == 1 ? -90 : (v.g == 2 ? -180 : (v.g == 3 ? -180 : (v.g == 4 ? -60 : (v.g == 5 ? 8 : (v.g == 6 ? -90 : 0)))))), v.k);",
+          "v.dz = math.lerp(v.dz, (v.g == 1 ? 0 : (v.g == 2 ? -40 : (v.g == 3 ? -28 : (v.g == 4 ? 0 : (v.g == 5 ? 6 : (v.g == 6 ? 0 : 0)))))), v.k);",
+          "v.ex = math.lerp(v.ex, (v.g == 1 ? 0 : (v.g == 2 ? 0 : (v.g == 3 ? -180 : (v.g == 4 ? 0 : (v.g == 5 ? 8 : (v.g == 6 ? 0 : 0)))))), v.k);",
+          "v.ez = math.lerp(v.ez, (v.g == 1 ? 0 : (v.g == 2 ? 0 : (v.g == 3 ? 28 : (v.g == 4 ? 0 : (v.g == 5 ? -6 : (v.g == 6 ? 0 : 0)))))), v.k);",
+          "v.inc = math.lerp(v.inc, (v.g == 5 ? 5.5 : (v.g == 6 ? -4 : 0)), v.k * 0.5);"
         ],
         "animate": [
           "vida"
