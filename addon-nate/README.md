@@ -6,7 +6,7 @@ Textos, ícones e código daqui foram feitos do zero. A skin da Nate (`ferrament
 Precisa do Minecraft Bedrock **1.26.30 ou mais novo**. Não precisa ligar experimentos.
 
 ## Como jogar
-1. Abra `Nate-Hand-Gesture.mcaddon` e ative o pacote no mundo (o de recursos vem junto).
+1. Abra `Nate-Hand-Gesture-v0.2.0.mcaddon` e ative o pacote no mundo (o de recursos vem junto).
 2. Você ganha um **Botão de Elevador** ao entrar. Use para ir até a sala da Nate.
    Receita de 2 botões: 7 ferros em volta, redstone em cima no meio e botão de pedra no centro.
 3. Pedra, papel e tesoura: 3 vitórias valem um pedido, 2 derrotas custam um dedo (dois se ela estiver furiosa).

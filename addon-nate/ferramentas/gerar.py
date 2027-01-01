@@ -3,7 +3,8 @@
 import json, math, os, random, sys, zipfile
 from PIL import Image, ImageDraw
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VER = [1, 3, 0]; MIN = [1, 26, 30]
+NOME = "v0.2.0" # versão que aparece no nome
+VER = [1, 3, 1] # número interno: só pode subir, senão o Minecraft não troca o pacote antigo; MIN = [1, 26, 30]
 U = "7c1e6f4a-52d8-4b0e-8a61-9d3f0e2b4c0%d"
 def js(path, d):
     os.makedirs(os.path.dirname(f"{R}/{path}"), exist_ok=True)
@@ -11,10 +12,10 @@ def js(path, d):
 
 # ---------------------------------------------------------------- manifestos
 CRED = "Mod de fã, não oficial. Nate Hand Gesture é de Gilang Cumi Art."
-js("BP/manifest.json", {"format_version": 2, "header": {"name": "Nate Hand Gesture (mod de fã)", "description": CRED, "uuid": U % 1, "version": VER, "min_engine_version": MIN},
+js("BP/manifest.json", {"format_version": 2, "header": {"name": f"Nate Hand Gesture {NOME}", "description": CRED, "uuid": U % 1, "version": VER, "min_engine_version": MIN},
   "modules": [{"type": "data", "uuid": U % 2, "version": VER}, {"type": "script", "language": "javascript", "uuid": U % 3, "version": VER, "entry": "scripts/main.js"}],
   "dependencies": [{"uuid": U % 4, "version": VER}, {"module_name": "@minecraft/server", "version": "2.8.0"}, {"module_name": "@minecraft/server-ui", "version": "2.1.0"}]})
-js("RP/manifest.json", {"format_version": 2, "header": {"name": "Nate Hand Gesture (recursos)", "description": CRED, "uuid": U % 4, "version": VER, "min_engine_version": MIN},
+js("RP/manifest.json", {"format_version": 2, "header": {"name": f"Nate Hand Gesture {NOME} (recursos)", "description": CRED, "uuid": U % 4, "version": VER, "min_engine_version": MIN},
   "modules": [{"type": "resources", "uuid": U % 5, "version": VER}], "dependencies": [{"uuid": U % 1, "version": VER}]})
 
 # ---------------------------------------------------------------- comportamento
@@ -206,7 +207,7 @@ if len(sys.argv) > 1: # a cena do beijo de lado: a mesma boneca faz o papel do j
     q.save(f"{sys.argv[1]}/beijo.png")
 
 # ---------------------------------------------------------------- pacote
-saida = f"{R}/Nate-Hand-Gesture.mcaddon"
+saida = f"{R}/Nate-Hand-Gesture-{NOME}.mcaddon"
 with zipfile.ZipFile(saida, "w", zipfile.ZIP_DEFLATED) as z:
     for pk in ("BP", "RP"):
         for raiz, _, arqs in sorted(os.walk(f"{R}/{pk}")):
