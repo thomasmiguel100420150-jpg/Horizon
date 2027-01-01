@@ -6,6 +6,9 @@
         "textures": {
           "Array.t": [
             "Texture.default",
+            "Texture.corada",
+            "Texture.vermelha",
+            "Texture.susto",
             "Texture.furia"
           ]
         }
@@ -17,7 +20,7 @@
         }
       ],
       "textures": [
-        "Array.t[q.property('nate:furia') ? 1 : 0]"
+        "Array.t[q.property('nate:furia') ? 4 : q.property('nate:rosto')]"
       ]
     }
   }

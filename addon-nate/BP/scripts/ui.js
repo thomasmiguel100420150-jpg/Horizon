@@ -1,6 +1,6 @@
 // Única parte que abre janelas. Os testes trocam este arquivo por um jogador robô.
 import { system } from "@minecraft/server";
-import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
+import { ActionFormData, FormCancelationReason, ModalFormData } from "@minecraft/server-ui";
 
 export const espera = (ticks) => new Promise((ok) => system.runTimeout(() => ok(undefined), ticks));
 
@@ -15,4 +15,10 @@ export async function pedir(p, titulo, corpo, botoes) {
     await espera(10); // chat ou outra tela aberta: tenta de novo
   }
   return undefined;
+}
+
+/** Caixa de texto. Devolve o que a pessoa escreveu, ou undefined se fechou. */
+export async function escrever(p, titulo, rotulo, exemplo) {
+  const r = await new ModalFormData().title(titulo).textField(rotulo, exemplo).show(p);
+  return r.canceled ? undefined : String(r.formValues?.[0] ?? "").trim();
 }

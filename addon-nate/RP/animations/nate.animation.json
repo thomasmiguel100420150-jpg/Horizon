@@ -8,6 +8,11 @@
           "rotation": [
             "v.inc",
             0,
+            "v.g == 8 ? math.sin(q.life_time * 1900) * 0.8 : 0"
+          ],
+          "position": [
+            0,
+            "v.pulo",
             0
           ]
         },
@@ -20,22 +25,22 @@
         },
         "cabeca": {
           "rotation": [
-            "q.target_x_rotation",
-            "q.target_y_rotation",
+            "v.g == 8 ? 14 : q.target_x_rotation",
+            "v.g == 8 ? math.sin(q.life_time * 130) * 12 : q.target_y_rotation",
             "math.sin(q.life_time * 25) * 4 + (q.property('nate:furia') ? 14 : 0) + v.inc * 1.5"
           ]
         },
         "braco_d": {
           "rotation": [
             "v.dx + (v.g == 4 ? math.sin(q.life_time * 720) * 25 : 0)",
-            0,
+            "v.dy",
             "v.dz + math.cos(q.life_time * 90) * 2 + 2"
           ]
         },
         "braco_e": {
           "rotation": [
             "v.ex",
-            0,
+            "v.ey",
             "v.ez - math.cos(q.life_time * 90) * 2 - 2"
           ]
         }

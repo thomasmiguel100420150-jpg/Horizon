@@ -3,9 +3,9 @@
 import json, math, os, random, sys, zipfile
 from PIL import Image, ImageDraw
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-NOME = "v0.2.0" # versão que aparece no nome
+NOME = "v0.3.0" # versão que aparece no nome
 # VER é o número interno: só pode subir, senão o Minecraft não troca o pacote antigo
-VER = [1, 3, 1]; MIN = [1, 26, 30]
+VER = [1, 4, 0]; MIN = [1, 26, 30]
 U = "7c1e6f4a-52d8-4b0e-8a61-9d3f0e2b4c0%d"
 def js(path, d):
     os.makedirs(os.path.dirname(f"{R}/{path}"), exist_ok=True)
@@ -19,10 +19,16 @@ js("BP/manifest.json", {"format_version": 2, "header": {"name": f"Nate Hand Gest
 js("RP/manifest.json", {"format_version": 2, "header": {"name": f"Nate Hand Gesture {NOME} (recursos)", "description": CRED, "uuid": U % 4, "version": VER, "min_engine_version": MIN},
   "modules": [{"type": "resources", "uuid": U % 5, "version": VER}], "dependencies": [{"uuid": U % 1, "version": VER}]})
 
+# pacote opcional que lê o chat; "beta" acompanha a versão do jogo
+js("CHAT/manifest.json", {"format_version": 2, "header": {"name": f"Nate Chat {NOME} (opcional)", "description": "Deixa a Nate ouvir o chat. Precisa do experimento APIs Beta.", "uuid": U % 6, "version": VER, "min_engine_version": MIN},
+  "modules": [{"type": "script", "language": "javascript", "uuid": U % 7, "version": VER, "entry": "scripts/main.js"}],
+  "dependencies": [{"uuid": U % 1, "version": VER}, {"module_name": "@minecraft/server", "version": "beta"}]})
+
 # ---------------------------------------------------------------- comportamento
 js("BP/entities/nate.json", {"format_version": "1.21.100", "minecraft:entity": {"description": {
     "identifier": "nate:nate", "is_spawnable": False, "is_summonable": True, "properties": {
-      "nate:gesto": {"type": "int", "range": [0, 6], "default": 0, "client_sync": True},
+      "nate:gesto": {"type": "int", "range": [0, 8], "default": 0, "client_sync": True},
+      "nate:rosto": {"type": "int", "range": [0, 3], "default": 0, "client_sync": True},
       "nate:furia": {"type": "bool", "default": False, "client_sync": True}}},
   "components": {
     "minecraft:type_family": {"family": ["nate"]}, "minecraft:health": {"value": 20, "max": 20},
@@ -63,13 +69,27 @@ OSSOS = [ # nome, pai, pivô, caixas (origem, tamanho, uv, folga)
   ("perna_e", "raiz", (1.9, 12, 0), [((0, 0, -2), (4, 12, 4), (16, 48), 0)]),
 ]
 BRILHO = 140 # alfa dos olhos: abaixo de 255 o material faz brilhar no escuro
-def textura(furia):
+def textura(furia, rosto=0):
     random.seed(11); im = Image.open(f"{R}/ferramentas/skin_nate.png").convert("RGBA"); px = im.load()
     for x in range(im.width):
         for y in range(im.height):
             r, g, b, a = px[x, y]
             if a < 128: px[x, y] = (0, 0, 0, 0)
             elif min(r, g, b) > 200 and y < 32: px[x, y] = (r, g, b, BRILHO)
+    if rosto: # 1 = bochechas coradas, 2 = rosto inteiro vermelho, 3 = susto
+        for fx in (16, 80): # rosto e a camada do cabelo por cima dele
+            for x in range(16):
+                for y in range(16):
+                    r, g, b, a = px[fx + x, 16 + y]
+                    if not a or r > 200: continue
+                    k = {1: 0, 2: max(0, min(1, (y - 2) / 7)), 3: 0}[rosto] * (0.55 if fx == 80 else 1)
+                    if fx == 16 and y in (12, 13) and (x in (0, 1, 2) or x in (7, 8, 9)): k = 1.5 if rosto != 3 else 0.6
+                    px[fx + x, 16 + y] = (min(255, int(r + 150 * k)), int(g + 22 * k), int(b + 34 * k), 255)
+        if rosto == 3: # olhos arregalados, pupila minúscula
+            for ex in (17, 22):
+                for i in range(3):
+                    for j in range(4): px[ex + i, 24 + j] = (255, 255, 255, BRILHO)
+                px[ex + 1, 26] = (5, 5, 5, 255)
     if furia: # escorre preto pela roupa e abrem olhos por todo lado
         for u0, v0, w in ((16, 20, 24), (40, 20, 14), (32, 52, 14)):
             for c in range(w * D):
@@ -89,27 +109,33 @@ for nome, pai, piv, caixas in OSSOS:
     if caixas: o["cubes"] = [{"origin": list(org), "size": list(tam), "uv": list(uv), **({"inflate": inf} if inf else {})} for org, tam, uv, inf in caixas]
     ossos.append(o)
 im = textura(False); im.save(f"{R}/RP/textures/entity/nate.png")
+imr = [textura(False, n) for n in (1, 2, 3)]
+for n, i in zip(("corada", "vermelha", "susto"), imr): i.save(f"{R}/RP/textures/entity/nate_{n}.png")
 imf = textura(True); imf.save(f"{R}/RP/textures/entity/nate_furia.png")
 js("RP/models/entity/nate.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.nate", "texture_width": T, "texture_height": T,
   "visible_bounds_width": 3, "visible_bounds_height": 3, "visible_bounds_offset": [0, 1.2, 0]}, "bones": ossos}]})
 
 # ---------------------------------------------------------------- animação: o player não tem dedos, então cada gesto é uma pose dos braços
-# gesto: (braço direito x, z, braço esquerdo x, z)
+# gesto: (braço direito x, y, z, braço esquerdo x, y, z)
 POSES = {0: (0, 0, 0, 0), 1: (-90, 0, 0, 0), 2: (-180, -40, 0, 0), 3: (-180, -28, -180, 28), 4: (-60, 0, 0, 0),
-  5: (8, 6, 8, -6), 6: (-90, 0, 0, 0)} # 5 = beijo, 6 = segura o jogador com a mão
-INCLINA = {5: 5.5, 6: -4} # corpo inteiro pra frente (beijo) ou pra trás
-EIXOS = ("dx", "dz", "ex", "ez")
+  5: (8, 6, 8, -6), 6: (-90, 0, 0, 0),
+  7: (-150, -35, -150, 35), 8: (-98, -38, 0, -98, 38, 0)} # 5 = beijo, 6 = segura o jogador, 7 = susto, 8 = vergonha (mãos no rosto)
+POSES = {g: p if len(p) == 6 else (p[0], 0, p[1], p[2], 0, p[3]) for g, p in POSES.items()}
+INCLINA = {5: 5.5, 6: -4, 7: -9, 8: 3} # corpo inteiro pra frente (beijo) ou pra trás
+EIXOS = ("dx", "dy", "dz", "ex", "ey", "ez")
 def alvo(i): # escolhe o ângulo do gesto atual
     e = "0"
-    for g in (6, 5, 4, 3, 2, 1): e = f"(v.g == {g} ? {POSES[g][i]} : {e})"
+    for g in range(8, 0, -1): e = f"(v.g == {g} ? {POSES[g][i]} : {e})"
     return e
-PRE = ["v.g = q.property('nate:gesto');", "v.k = math.min(1, q.delta_time * 12);"] + [f"v.{n} = math.lerp(v.{n}, {alvo(i)}, v.k);" for i, n in enumerate(EIXOS)] + [f"v.inc = math.lerp(v.inc, (v.g == 5 ? {INCLINA[5]} : (v.g == 6 ? {INCLINA[6]} : 0)), v.k * 0.5);"]
+PRE = ["v.g = q.property('nate:gesto');", "v.k = math.min(1, q.delta_time * 12);"] + [f"v.{n} = math.lerp(v.{n}, {alvo(i)}, v.k);" for i, n in enumerate(EIXOS)] + [f"v.inc = math.lerp(v.inc, (v.g == 5 ? {INCLINA[5]} : (v.g == 6 ? {INCLINA[6]} : (v.g == 7 ? {INCLINA[7]} : (v.g == 8 ? {INCLINA[8]} : 0)))), v.g == 7 ? v.k : v.k * 0.5);",
+  # pulinho de susto: sobe e desce em menos de meio segundo
+  "v.ts = v.g == 7 ? v.ts + q.delta_time : 0;", "v.pulo = v.ts > 0 && v.ts < 0.4 ? math.sin(v.ts * 450) * 5 : 0;"]
 js("RP/animations/nate.animation.json", {"format_version": "1.8.0", "animations": {"animation.nate.vida": {"loop": True, "bones": {
-  "raiz": {"rotation": ["v.inc", 0, 0]},
+  "raiz": {"rotation": ["v.inc", 0, "v.g == 8 ? math.sin(q.life_time * 1900) * 0.8 : 0"], "position": [0, "v.pulo", 0]},
   "corpo": {"rotation": ["v.g == 1 ? 6 : 0", "v.g == 1 ? 8 : 0", 0]},
-  "cabeca": {"rotation": ["q.target_x_rotation", "q.target_y_rotation", "math.sin(q.life_time * 25) * 4 + (q.property('nate:furia') ? 14 : 0) + v.inc * 1.5"]},
-  "braco_d": {"rotation": ["v.dx + (v.g == 4 ? math.sin(q.life_time * 720) * 25 : 0)", 0, "v.dz + math.cos(q.life_time * 90) * 2 + 2"]},
-  "braco_e": {"rotation": ["v.ex", 0, "v.ez - math.cos(q.life_time * 90) * 2 - 2"]}}}}})
+  "cabeca": {"rotation": ["v.g == 8 ? 14 : q.target_x_rotation", "v.g == 8 ? math.sin(q.life_time * 130) * 12 : q.target_y_rotation", "math.sin(q.life_time * 25) * 4 + (q.property('nate:furia') ? 14 : 0) + v.inc * 1.5"]},
+  "braco_d": {"rotation": ["v.dx + (v.g == 4 ? math.sin(q.life_time * 720) * 25 : 0)", "v.dy", "v.dz + math.cos(q.life_time * 90) * 2 + 2"]},
+  "braco_e": {"rotation": ["v.ex", "v.ey", "v.ez - math.cos(q.life_time * 90) * 2 - 2"]}}}}})
 # animações do próprio jogador (nomes de ossos do player do jogo)
 passada = lambda s: [f"{s}math.sin(q.anim_time * 540) * 32", 0, 0]
 js("RP/animations/player.animation.json", {"format_version": "1.8.0", "animations": {
@@ -120,11 +146,12 @@ js("RP/animations/player.animation.json", {"format_version": "1.8.0", "animation
     "rightArm": {"rotation": {"0.0": [0, 0, 0], "0.5": [8, 0, 6], "1.3": [8, 0, 6], "1.7": [0, 0, 0]}},
     "leftArm": {"rotation": {"0.0": [0, 0, 0], "0.5": [8, 0, -6], "1.3": [8, 0, -6], "1.7": [0, 0, 0]}}}}}})
 js("RP/render_controllers/nate.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {"controller.render.nate": {
-  "arrays": {"textures": {"Array.t": ["Texture.default", "Texture.furia"]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
-  "textures": ["Array.t[q.property('nate:furia') ? 1 : 0]"]}}})
+  "arrays": {"textures": {"Array.t": ["Texture.default", "Texture.corada", "Texture.vermelha", "Texture.susto", "Texture.furia"]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
+  "textures": ["Array.t[q.property('nate:furia') ? 4 : q.property('nate:rosto')]"]}}})
 js("RP/entity/nate.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "nate:nate", "materials": {"default": "entity_emissive_alpha"},
-  "textures": {"default": "textures/entity/nate", "furia": "textures/entity/nate_furia"}, "geometry": {"default": "geometry.nate"}, "render_controllers": ["controller.render.nate"],
-  "animations": {"vida": "animation.nate.vida"}, "scripts": {"scale": "0.9375", "initialize": [f"v.{n} = 0;" for n in (*EIXOS, "inc")],
+  "textures": {"default": "textures/entity/nate", "furia": "textures/entity/nate_furia",
+    "corada": "textures/entity/nate_corada", "vermelha": "textures/entity/nate_vermelha", "susto": "textures/entity/nate_susto"}, "geometry": {"default": "geometry.nate"}, "render_controllers": ["controller.render.nate"],
+  "animations": {"vida": "animation.nate.vida"}, "scripts": {"scale": "0.9375", "initialize": [f"v.{n} = 0;" for n in (*EIXOS, "inc", "ts", "pulo")],
     "pre_animation": PRE, "animate": ["vida"]}}}})
 
 # ---------------------------------------------------------------- ícones das mãos (cinza, traço preto) e itens
@@ -163,7 +190,7 @@ def rot(p, piv, r):
     return x + piv[0], y + piv[1], z + piv[2]
 def desenhar(tex, g, giro, esc=10, W=360, H=480, fundo=(38, 37, 44)):
     im = Image.new("RGB", (W, H), fundo); q = im.load(); zb = {}; tp = tex.load(); por = {o["name"]: o for o in ossos}
-    a = POSES[g]; pose = {"braco_d": (a[0], 0, a[1]), "braco_e": (a[2], 0, a[3])}
+    a = POSES[g]; pose = {"braco_d": a[:3], "braco_e": a[3:]}
     if g in INCLINA: pose["raiz"] = (INCLINA[g], 0, 0); pose["cabeca"] = (0, 0, INCLINA[g] * 1.5)
     if g == 1: pose["corpo"] = (6, 8, 0)
     passo = 1 / esc / 1.6
@@ -189,13 +216,16 @@ def desenhar(tex, g, giro, esc=10, W=360, H=480, fundo=(38, 37, 44)):
                             zb[X, Y] = p[2]; k = 1 if cor[3] < 255 else luz; q[X, Y] = tuple(min(255, int(t * k) + 8) for t in cor[:3])
     return im
 ic = desenhar(im, 0, 0, esc=22, W=256, H=760, fundo=(70, 12, 18)).crop((0, 10, 256, 266))
-ic.save(f"{R}/BP/pack_icon.png"); ic.save(f"{R}/RP/pack_icon.png")
+ic.save(f"{R}/BP/pack_icon.png"); ic.save(f"{R}/RP/pack_icon.png"); ic.save(f"{R}/CHAT/pack_icon.png")
 if len(sys.argv) > 1:
     vistas = [desenhar(im, 0, 30), desenhar(im, 1, 0), desenhar(im, 2, 0), desenhar(im, 3, 0), desenhar(im, 3, -35), desenhar(imf, 0, 0)]
     f = Image.new("RGB", (360 * 6, 480 + 140), (120, 120, 120)); [f.paste(v, (360 * i, 0)) for i, v in enumerate(vistas)]
     for i, n in enumerate(("nate/pedra", "nate/papel", "nate/tesoura", "items/botao_elevador", "items/gravata")):
         t = Image.open(f"{R}/RP/textures/{n}.png").resize((128, 128), Image.NEAREST); f.paste(t, (20 + i * 150, 486), t)
     f.save(f"{sys.argv[1]}/previa.png")
+    f = Image.new("RGB", (360 * 4, 480))
+    for i, v in enumerate((desenhar(imr[0], 0, 0), desenhar(imr[2], 7, 0), desenhar(imr[1], 8, 0), desenhar(imr[1], 8, 35))): f.paste(v, (360 * i, 0))
+    f.save(f"{sys.argv[1]}/vergonha.png")
 
 if len(sys.argv) > 1: # a cena do beijo de lado: a mesma boneca faz o papel do jogador, só pra conferir distância
     fundo = (38, 37, 44); q = Image.new("RGB", (760, 480), fundo)
@@ -207,10 +237,12 @@ if len(sys.argv) > 1: # a cena do beijo de lado: a mesma boneca faz o papel do j
         q.paste(dois, (380 * k, 0))
     q.save(f"{sys.argv[1]}/beijo.png")
 
-# ---------------------------------------------------------------- pacote
-saida = f"{R}/Nate-Hand-Gesture-{NOME}.mcaddon"
-with zipfile.ZipFile(saida, "w", zipfile.ZIP_DEFLATED) as z:
-    for pk in ("BP", "RP"):
-        for raiz, _, arqs in sorted(os.walk(f"{R}/{pk}")):
-            for a in sorted(arqs): z.write(f"{raiz}/{a}", f"nate_{pk}/" + os.path.relpath(f"{raiz}/{a}", f"{R}/{pk}"))
-print("ok", os.path.getsize(saida) // 1024, "KB")
+# ---------------------------------------------------------------- pacotes
+def empacotar(saida, pastas):
+    with zipfile.ZipFile(f"{R}/{saida}", "w", zipfile.ZIP_DEFLATED) as z:
+        for pk in pastas:
+            for raiz, _, arqs in sorted(os.walk(f"{R}/{pk}")):
+                for a in sorted(arqs): z.write(f"{raiz}/{a}", f"nate_{pk}/" + os.path.relpath(f"{raiz}/{a}", f"{R}/{pk}"))
+    print(saida, os.path.getsize(f"{R}/{saida}") // 1024, "KB")
+empacotar(f"Nate-Hand-Gesture-{NOME}.mcaddon", ("BP", "RP"))
+empacotar(f"Nate-Chat-{NOME}-opcional.mcaddon", ("CHAT",))

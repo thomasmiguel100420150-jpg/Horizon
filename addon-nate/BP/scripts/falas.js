@@ -31,6 +31,24 @@ export const CONVERSAS = [
 ];
 export const BEIJO = ["\"...Isso não estava nas regras.\"", "Os olhos dela somem por um segundo. Ela fechou eles.", "\"Você é muito estranho. Joga logo.\" Ela olha pro lado.", "\"Gelado, né? Desculpa.\""];
 export const BEIJO_NAO = ["\"A gente mal se conhece.\"", "\"Conversa comigo primeiro.\"", "\"Não. Senta.\""];
+// Gaguejando: [texto, rosto (1 = corada, 2 = vermelha), gesto, pausa]
+export const GAGUEJA = [
+  ["\"O... o q-quê?!\"", 3, 7, 35],
+  ["\"N-n-namo... namora... n-namorada?! E-eu?!\"", 1, 8, 50],
+  ["\"V-v-você n-não p-pode falar i-isso assim d-do nada!\"", 2, 8, 50],
+  ["Ela abre a boca três vezes. Não sai nenhuma palavra.", 2, 8, 50],
+  ["\"É q-que... n-ninguém n-nunca... e-eu n-nem sei o-o que se d-diz...\"", 2, 8, 55],
+  ["\"...S-s-sim. E-eu q-quero. A-agora p-para de o-olhar pra m-mim!\"", 2, 8, 60],
+];
+export const NAMORO_NAO = ["\"Namorada? Você nem sabe que chá eu tomo.\"", "\"Pergunta de novo quando eu estiver interessada.\"", "\"Engraçado. Próxima rodada.\""];
+export const JA_NAMORA = ["\"E-eu já disse que s-sim! Não m-me faz repetir!\"", "\"D-de novo isso? ...S-sim. Ainda s-sim.\""];
+export const NAMORADA_OI = "§f\"O-oi. Você voltou. E-eu não estava esperando nem nada.\"";
+export const NAO_ENTENDI = ["\"Hm.\"", "\"E o que eu faço com essa informação?\"", "\"Você fala. Eu escuto. Agora joga.\"", "\"Anotado.\""];
+/** A frase é um pedido de namoro? Aceita sem acento, maiúscula ou pontuação. */
+export function pedeNamoro(texto) {
+  const t = texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return /\bnamor(ar|ada|a)\b/.test(t) && /\b(quer|queres|qr|aceita|topa|vira|bora|vamos)\b/.test(t) && !/\bnao quer/.test(t);
+}
 export const QUEM = [
   "\"Eu era a pergunta que ninguém respondia. Aí me deram uma mesa.\"",
   "\"Nate. O resto do nome caiu em algum andar entre o seu e o meu.\"",

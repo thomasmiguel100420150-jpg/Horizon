@@ -1,11 +1,18 @@
-import { world, system, GameMode, ItemStack, EquipmentSlot } from "@minecraft/server";
+import { world, system, GameMode, ItemStack, EquipmentSlot, Player, ScriptEventSource } from "@minecraft/server";
 import { DIM, FINAIS, GRAVATA, ITEM, VERSAO } from "./config.js";
 import { sorteia, GRAVATA as FALAS_GRAVATA } from "./falas.js";
 import { pedir } from "./ui.js";
-import { entrar, iniciarJogo, soltarPreso } from "./jogo.js";
+import { entrar, iniciarJogo, ouvir, soltarPreso } from "./jogo.js";
 
 system.beforeEvents.startup.subscribe((ev) => ev.dimensionRegistry.registerCustomDimension(DIM));
 world.afterEvents.worldLoad.subscribe(iniciarJogo);
+
+// o pacote opcional de chat manda as falas por aqui
+system.afterEvents.scriptEventReceive.subscribe(({ id, message, sourceType }) => {
+  if (id !== "nate:chat" || sourceType !== ScriptEventSource.Server) return;
+  const { jogador, texto } = JSON.parse(message), p = world.getEntity(jogador);
+  if (p instanceof Player) ouvir(p, texto);
+}, { namespaces: ["nate"] });
 
 function caderno(p) {
   const feitos = p.getDynamicProperty("nate:finais") ?? 0;

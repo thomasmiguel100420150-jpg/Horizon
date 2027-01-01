@@ -8,7 +8,10 @@
       },
       "textures": {
         "default": "textures/entity/nate",
-        "furia": "textures/entity/nate_furia"
+        "furia": "textures/entity/nate_furia",
+        "corada": "textures/entity/nate_corada",
+        "vermelha": "textures/entity/nate_vermelha",
+        "susto": "textures/entity/nate_susto"
       },
       "geometry": {
         "default": "geometry.nate"
@@ -23,19 +26,27 @@
         "scale": "0.9375",
         "initialize": [
           "v.dx = 0;",
+          "v.dy = 0;",
           "v.dz = 0;",
           "v.ex = 0;",
+          "v.ey = 0;",
           "v.ez = 0;",
-          "v.inc = 0;"
+          "v.inc = 0;",
+          "v.ts = 0;",
+          "v.pulo = 0;"
         ],
         "pre_animation": [
           "v.g = q.property('nate:gesto');",
           "v.k = math.min(1, q.delta_time * 12);",
-          "v.dx = math.lerp(v.dx, (v.g == 1 ? -90 : (v.g == 2 ? -180 : (v.g == 3 ? -180 : (v.g == 4 ? -60 : (v.g == 5 ? 8 : (v.g == 6 ? -90 : 0)))))), v.k);",
-          "v.dz = math.lerp(v.dz, (v.g == 1 ? 0 : (v.g == 2 ? -40 : (v.g == 3 ? -28 : (v.g == 4 ? 0 : (v.g == 5 ? 6 : (v.g == 6 ? 0 : 0)))))), v.k);",
-          "v.ex = math.lerp(v.ex, (v.g == 1 ? 0 : (v.g == 2 ? 0 : (v.g == 3 ? -180 : (v.g == 4 ? 0 : (v.g == 5 ? 8 : (v.g == 6 ? 0 : 0)))))), v.k);",
-          "v.ez = math.lerp(v.ez, (v.g == 1 ? 0 : (v.g == 2 ? 0 : (v.g == 3 ? 28 : (v.g == 4 ? 0 : (v.g == 5 ? -6 : (v.g == 6 ? 0 : 0)))))), v.k);",
-          "v.inc = math.lerp(v.inc, (v.g == 5 ? 5.5 : (v.g == 6 ? -4 : 0)), v.k * 0.5);"
+          "v.dx = math.lerp(v.dx, (v.g == 1 ? -90 : (v.g == 2 ? -180 : (v.g == 3 ? -180 : (v.g == 4 ? -60 : (v.g == 5 ? 8 : (v.g == 6 ? -90 : (v.g == 7 ? -150 : (v.g == 8 ? -98 : 0)))))))), v.k);",
+          "v.dy = math.lerp(v.dy, (v.g == 1 ? 0 : (v.g == 2 ? 0 : (v.g == 3 ? 0 : (v.g == 4 ? 0 : (v.g == 5 ? 0 : (v.g == 6 ? 0 : (v.g == 7 ? 0 : (v.g == 8 ? -38 : 0)))))))), v.k);",
+          "v.dz = math.lerp(v.dz, (v.g == 1 ? 0 : (v.g == 2 ? -40 : (v.g == 3 ? -28 : (v.g == 4 ? 0 : (v.g == 5 ? 6 : (v.g == 6 ? 0 : (v.g == 7 ? -35 : (v.g == 8 ? 0 : 0)))))))), v.k);",
+          "v.ex = math.lerp(v.ex, (v.g == 1 ? 0 : (v.g == 2 ? 0 : (v.g == 3 ? -180 : (v.g == 4 ? 0 : (v.g == 5 ? 8 : (v.g == 6 ? 0 : (v.g == 7 ? -150 : (v.g == 8 ? -98 : 0)))))))), v.k);",
+          "v.ey = math.lerp(v.ey, (v.g == 1 ? 0 : (v.g == 2 ? 0 : (v.g == 3 ? 0 : (v.g == 4 ? 0 : (v.g == 5 ? 0 : (v.g == 6 ? 0 : (v.g == 7 ? 0 : (v.g == 8 ? 38 : 0)))))))), v.k);",
+          "v.ez = math.lerp(v.ez, (v.g == 1 ? 0 : (v.g == 2 ? 0 : (v.g == 3 ? 28 : (v.g == 4 ? 0 : (v.g == 5 ? -6 : (v.g == 6 ? 0 : (v.g == 7 ? 35 : (v.g == 8 ? 0 : 0)))))))), v.k);",
+          "v.inc = math.lerp(v.inc, (v.g == 5 ? 5.5 : (v.g == 6 ? -4 : (v.g == 7 ? -9 : (v.g == 8 ? 3 : 0)))), v.g == 7 ? v.k : v.k * 0.5);",
+          "v.ts = v.g == 7 ? v.ts + q.delta_time : 0;",
+          "v.pulo = v.ts > 0 && v.ts < 0.4 ? math.sin(v.ts * 450) * 5 : 0;"
         ],
         "animate": [
           "vida"

@@ -2,7 +2,7 @@ import { world, system, GameMode, InputPermissionCategory, ItemStack } from "@mi
 import { DIM, DEDOS, DERROTAS, FINAIS, GESTOS, GRAVATA, ITEM, PASSO, VITORIAS, Y, ganhaDe, resultado } from "./config.js";
 import * as F from "./falas.js";
 import { CADEIRA, LUGAR_NATE, PORTA_Z, ponto, prepararSala, sala, soltarSala } from "./sala.js";
-import { espera, pedir } from "./ui.js";
+import { escrever, espera, pedir } from "./ui.js";
 
 const sorteia = F.sorteia;
 const sessoes = new Map(); // id do jogador -> sessão
@@ -19,6 +19,8 @@ function humor(s, n) {
   s.humor = Math.max(-3, Math.min(3, s.humor + n));
   if (s.nate?.isValid) s.nate.setProperty("nate:furia", s.humor <= -2);
 }
+/** 0 normal, 1 corada, 2 vermelha, 3 susto. */
+const rosto = (s, r) => s.nate?.isValid && s.nate.setProperty("nate:rosto", r);
 const gesto = (s, g) => s.nate?.isValid && s.nate.setProperty("nate:gesto", g);
 
 // ---------------------------------------------------------------- entrar e sair
@@ -77,7 +79,9 @@ async function chegar(p, vaga) {
   som(p, "mob.warden.heartbeat", 0.8);
   const vezes = (p.getDynamicProperty("nate:visitas") ?? 0) + 1;
   p.setDynamicProperty("nate:visitas", vezes);
-  s.abertura = sorteia(F.CHEGADA) + (vezes > 1 ? `\n\n${F.VOLTOU}` : "");
+  const namora = p.getDynamicProperty("nate:namorada");
+  if (namora) { humor(s, 1); rosto(s, 1); }
+  s.abertura = namora ? F.NAMORADA_OI : sorteia(F.CHEGADA) + (vezes > 1 ? `\n\n${F.VOLTOU}` : "");
   conversar(s);
 }
 
@@ -130,8 +134,10 @@ async function conversar(s) {
   if (s.falando || !viva(s)) return;
   s.falando = true;
   try {
-    if (!s.sentou && !(await abertura(s))) return;
-    while (viva(s) && (await rodada(s)));
+    while (viva(s)) {
+      if (s.pergunta) { s.pergunta = false; if (!(await namoro(s))) return; }
+      else if (!(await (s.sentou ? rodada(s) : abertura(s)))) return;
+    }
   } catch (e) {
     console.warn(`[Nate] ${e}\n${e?.stack ?? ""}`);
   } finally {
@@ -169,9 +175,15 @@ async function rodada(s) {
   s.plano ??= 1 + Math.floor(Math.random() * 3);
   // de bom humor a mão dela entrega mais; com raiva ela finge
   s.dica ??= sorteia(F.DICAS[chance(0.6 + s.humor * 0.1) ? s.plano : 1 + Math.floor(Math.random() * 3)]);
-  const r = await pedir(p, "Pedra, papel e tesoura", `${placar(s)}\n\n§7§o${s.dica}`, [...GESTOS, "Dar um beijo nela"]);
+  const r = await pedir(p, "Pedra, papel e tesoura", `${placar(s)}\n\n§7§o${s.dica}`, [...GESTOS, "Dar um beijo nela", "Falar com ela"]);
   if (!viva(s) || r === undefined) return false;
   if (r === GESTOS.length) return beijo(s);
+  if (r > GESTOS.length) {
+    const t = await escrever(p, "Falar com a Nate", "O que você quer dizer?", "Nate, você quer...");
+    if (!viva(s)) return false;
+    if (t) { p.sendMessage(`§8[Você] §7${t}`); ouvir(p, t); if (!s.pergunta) { fala(s, sorteia(F.NAO_ENTENDI)); await espera(25); } }
+    return viva(s);
+  }
   const meu = GESTOS[r].id;
   let dela = s.plano;
   s.plano = s.dica = undefined;
@@ -225,44 +237,15 @@ async function andar(s, x, z) {
   }
 }
 
-async function beijo(s) {
-  const { p } = s, aceita = s.humor >= 1, [nx, , nz] = LUGAR_NATE;
-  const olhar = (de, para, t) => p.camera.setCamera("minecraft:free", { location: ponto(s.vaga, ...de), facingLocation: ponto(s.vaga, ...para), easeOptions: { easeTime: t } });
+/** Move a câmera pra um ponto da sala, olhando pra outro. */
+const filmar = (s, de, para, t) => s.p.camera.setCamera("minecraft:free", { location: ponto(s.vaga, ...de), facingLocation: ponto(s.vaga, ...para), easeOptions: { easeTime: t } });
+
+/** Roda uma cena com o jogador parado e garante que ele seja solto no fim, aconteça o que acontecer. */
+async function emCena(s, roteiro) {
+  const { p } = s;
   prender(p, true);
   try {
-    olhar([5.3, 3.4, 3.5], [0.5, 2, -1.5], 0.6);
-    await espera(12);
-    if (!viva(s)) return false;
-    // dá a volta na mesa
-    if (p.location.z > -0.5) { await andar(s, 2.7, 2.2); await andar(s, 2.7, -0.9); }
-    const perto = nz + (aceita ? 0.75 : 0.8);
-    await andar(s, nx, perto);
-    if (!viva(s)) return false;
-    p.teleport(ponto(s.vaga, nx, 1, perto), { rotation: { x: 0, y: 180 } });
-    s.nate.setRotation({ x: 0, y: 0 });
-    olhar([nx + 2.3, 2.75, nz + 0.4], [nx, 2.45, nz + 0.4], 0.7);
-    som(p, "mob.warden.heartbeat", 1.2);
-    await espera(22);
-    if (!viva(s)) return false;
-    if (aceita) {
-      gesto(s, 5);
-      p.playAnimation("animation.nate.player_beijo", { blendOutTime: 0.2 });
-      await espera(12);
-      if (!viva(s)) return false;
-      som(p, "random.pop", 1.5);
-      for (let i = 0; i < 5; i++) sala().spawnParticle("minecraft:heart_particle", ponto(s.vaga, nx + Math.random() * 0.8 - 0.4, 3 + Math.random() * 0.4, nz + 0.1 + Math.random() * 0.6));
-      await espera(20);
-      if (!s.beijou) humor(s, 1); // só o primeiro melhora o humor
-      s.beijou = true;
-      if (viva(s)) fala(s, sorteia(F.BEIJO));
-    } else {
-      gesto(s, 6);
-      som(p, "note.bass", 0.5);
-      humor(s, -1);
-      fala(s, sorteia(F.BEIJO_NAO));
-      await espera(30);
-    }
-    if (!viva(s)) return false;
+    if (!(await roteiro(s)) || !viva(s)) return false;
     gesto(s, 0);
     await espera(15);
     if (!viva(s)) return false;
@@ -276,6 +259,92 @@ async function beijo(s) {
       if (viva(s)) p.teleport(ponto(s.vaga, ...CADEIRA), { rotation: { x: 0, y: 180 } });
     }
   }
+}
+
+const beijo = (s) => emCena(s, async () => {
+  const { p } = s, aceita = s.humor >= 1 || (p.getDynamicProperty("nate:namorada") && s.humor > -2), [nx, , nz] = LUGAR_NATE;
+  const olhar = (de, para, t) => filmar(s, de, para, t);
+  olhar([5.3, 3.4, 3.5], [0.5, 2, -1.5], 0.6);
+  await espera(12);
+  if (!viva(s)) return false;
+  // dá a volta na mesa
+  if (p.location.z > -0.5) { await andar(s, 2.7, 2.2); await andar(s, 2.7, -0.9); }
+  const perto = nz + (aceita ? 0.75 : 0.8);
+  await andar(s, nx, perto);
+  if (!viva(s)) return false;
+  p.teleport(ponto(s.vaga, nx, 1, perto), { rotation: { x: 0, y: 180 } });
+  s.nate.setRotation({ x: 0, y: 0 });
+  olhar([nx + 2.3, 2.75, nz + 0.4], [nx, 2.45, nz + 0.4], 0.7);
+  som(p, "mob.warden.heartbeat", 1.2);
+  await espera(22);
+  if (!viva(s)) return false;
+  if (aceita) {
+    gesto(s, 5);
+    p.playAnimation("animation.nate.player_beijo", { blendOutTime: 0.2 });
+    await espera(12);
+    if (!viva(s)) return false;
+    som(p, "random.pop", 1.5);
+    for (let i = 0; i < 5; i++) sala().spawnParticle("minecraft:heart_particle", ponto(s.vaga, nx + Math.random() * 0.8 - 0.4, 3 + Math.random() * 0.4, nz + 0.1 + Math.random() * 0.6));
+    await espera(20);
+    if (!s.beijou) humor(s, 1); // só o primeiro melhora o humor
+    s.beijou = true;
+    if (viva(s)) fala(s, sorteia(F.BEIJO));
+  } else {
+    gesto(s, 6);
+    som(p, "note.bass", 0.5);
+    humor(s, -1);
+    fala(s, sorteia(F.BEIJO_NAO));
+    await espera(30);
+  }
+  return true;
+});
+
+// ---------------------------------------------------------------- "quer ser minha namorada?"
+/** Chamado quando o jogador fala algo com ela, pelo botão ou pelo chat. */
+export function ouvir(p, texto) {
+  const s = sessoes.get(p.id);
+  if (!s || !viva(s) || !F.pedeNamoro(texto)) return;
+  s.pergunta = true;
+  if (!s.falando) conversar(s);
+}
+
+async function namoro(s) {
+  const { p } = s, ja = p.getDynamicProperty("nate:namorada");
+  if (s.humor < 1) {
+    fala(s, sorteia(F.NAMORO_NAO));
+    som(p, "note.bass", 0.5);
+    await espera(45);
+    return viva(s);
+  }
+  return emCena(s, async () => {
+    const [nx, , nz] = LUGAR_NATE, falas = ja ? [[sorteia(F.JA_NAMORA), 2, 8, 60]] : F.GAGUEJA;
+    filmar(s, [nx + 0.5, 2.7, nz + 2.3], [nx, 2.45, nz], 0.5);
+    s.nate.setRotation({ x: 0, y: 0 });
+    await espera(ja ? 12 : 25); // um silêncio antes do susto
+    for (const [t, cara, g, pausa] of falas) {
+      if (!viva(s)) return false;
+      if (g === 7) { som(p, "random.pop", 0.6); som(p, "mob.warden.heartbeat", 1.6); }
+      rosto(s, cara);
+      gesto(s, g);
+      fala(s, t);
+      for (let i = 0; i < pausa && viva(s); i += 5) { // voz tremida e coração disparado
+        som(p, "note.pling", 1.4 + Math.random() * 0.5, 0.25);
+        if (i % 15 === 0) som(p, "mob.warden.heartbeat", 1.8, 0.5);
+        await espera(5);
+      }
+    }
+    if (!viva(s)) return false;
+    for (let i = 0; i < 8; i++) sala().spawnParticle("minecraft:heart_particle", ponto(s.vaga, nx + Math.random() * 1.2 - 0.6, 2.6 + Math.random() * 0.8, nz + 0.4));
+    som(p, "random.levelup", 1.3);
+    if (!ja) {
+      p.setDynamicProperty("nate:namorada", true);
+      titulo(p, "§cNAMORANDO", "§7ela ainda está vermelha", 50);
+    }
+    humor(s, 3);
+    await espera(30);
+    rosto(s, 1); // continua coradinha o resto do jogo
+    return true;
+  });
 }
 
 async function papo(s) {
