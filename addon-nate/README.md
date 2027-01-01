@@ -1,7 +1,7 @@
 # Nate Hand Gesture: mod de fã para Minecraft Bedrock
 
 Addon **não oficial**, feito por fã. O jogo *Nate Hand Gesture* e a personagem Nate são de **Gilang Cumi Art**.
-Modelo, texturas, textos e código daqui foram feitos do zero: nada foi copiado do jogo. Não use para vender.
+Textos, ícones e código daqui foram feitos do zero. A skin da Nate (`ferramentas/skin_nate.png`) foi enviada pelo dono do projeto; o crédito é de quem a desenhou. Não use para vender.
 
 Precisa do Minecraft Bedrock **1.26.30 ou mais novo**. Não precisa ligar experimentos.
 

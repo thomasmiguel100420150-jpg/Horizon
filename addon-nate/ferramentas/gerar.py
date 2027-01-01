@@ -3,7 +3,7 @@
 import json, math, os, random, sys, zipfile
 from PIL import Image, ImageDraw
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VER = [1, 0, 0]; MIN = [1, 26, 30]
+VER = [1, 1, 0]; MIN = [1, 26, 30]
 U = "7c1e6f4a-52d8-4b0e-8a61-9d3f0e2b4c0%d"
 def js(path, d):
     os.makedirs(os.path.dirname(f"{R}/{path}"), exist_ok=True)
@@ -27,7 +27,7 @@ js("BP/entities/nate.json", {"format_version": "1.21.100", "minecraft:entity": {
     "minecraft:damage_sensor": {"triggers": [{"cause": "all", "deals_damage": "no"}]},
     "minecraft:fire_immune": {}, "minecraft:breathable": {"breathes_water": True}, "minecraft:persistent": {},
     "minecraft:knockback_resistance": {"value": 1.0}, "minecraft:pushable": {"is_pushable": False, "is_pushable_by_piston": False},
-    "minecraft:collision_box": {"width": 0.8, "height": 2.4}, "minecraft:physics": {}, "minecraft:movement": {"value": 0},
+    "minecraft:collision_box": {"width": 0.6, "height": 1.8}, "minecraft:physics": {}, "minecraft:movement": {"value": 0},
     "minecraft:movement.basic": {}, "minecraft:navigation.walk": {},
     "minecraft:behavior.look_at_player": {"priority": 1, "look_distance": 24, "probability": 1.0, "look_time": [20, 40]},
     "minecraft:interact": {"interactions": [{"on_interact": {"filters": {"test": "is_family", "subject": "other", "value": "player"}, "event": "nate:tocada", "target": "self"}, "interact_text": "action.interact.nate"}]}},
@@ -48,82 +48,74 @@ js("RP/texts/languages.json", ["pt_BR", "pt_PT", "en_US"])
 for l, t in {"pt_BR": ("Botão de Elevador", "Gravata da Nate", "Jogar"), "pt_PT": ("Botão de Elevador", "Gravata da Nate", "Jogar"), "en_US": ("Elevator Button", "Nate's Tie", "Play")}.items():
     open(f"{R}/RP/texts/{l}.lang", "w", encoding="utf-8").write(f"item.nate:botao_elevador={t[0]}\nitem.nate:gravata={t[1]}\nentity.nate:nate.name=Nate\naction.interact.nate={t[2]}\n")
 
-# ---------------------------------------------------------------- modelo (16 = 1 bloco, frente = -z)
-PELE, CAMISA, CALCA, CABELO, OSSO = (17, 16, 21), (222, 222, 226), (34, 33, 40), (5, 5, 8), (150, 150, 158)
-OSSOS = [ # nome, pai, pivô, caixas (origem, tamanho, cor)
+# ---------------------------------------------------------------- modelo de player (braço fino), na skin ferramentas/skin_nate.png
+# medidas em unidades de skin 64x64; a imagem tem 128x128, então cada unidade são 2 pixels
+T, D = 64, 2
+OSSOS = [ # nome, pai, pivô, caixas (origem, tamanho, uv, folga)
   ("raiz", None, (0, 0, 0), []),
-  ("perna_d", "raiz", (-2, 16, 0), [((-4, 0, -2), (4, 16, 4), CALCA)]),
-  ("perna_e", "raiz", (2, 16, 0), [((0, 0, -2), (4, 16, 4), CALCA)]),
-  ("corpo", "raiz", (0, 16, 0), [((-4, 16, -2), (8, 13, 4), CAMISA)]),
-  ("gravata", "corpo", (0, 28, -2), [((-1, 19, -3), (2, 9, 1), CALCA)]),
-  ("cabeca", "corpo", (0, 29, 0), [((-4, 30, -4), (8, 8, 8), PELE), ((-1, 29, -1), (2, 1, 2), PELE)]),
-  ("cabelo", "cabeca", (0, 29, 0), [((-5, 38, -5), (10, 1, 10), CABELO), ((-5, 29, -3), (1, 9, 8), CABELO), ((4, 29, -3), (1, 9, 8), CABELO),
-     ((-4, 29, 4), (8, 9, 1), CABELO), ((-5, 36, -5), (10, 2, 1), CABELO), ((-5, 31, -5), (1, 5, 2), CABELO), ((4, 31, -5), (1, 5, 2), CABELO)]),
-  ("braco_e", "corpo", (5.5, 28, 0), [((4, 16, -1.5), (3, 13, 3), CAMISA), ((4, 12, -1), (3, 4, 2), PELE)]),
-  ("braco_d", "corpo", (-5.5, 28, 0), [((-7, 22, -1.5), (3, 7, 3), CAMISA)]),
-  ("ante", "braco_d", (-5.5, 22.5, 0), [((-7, 16, -1.5), (3, 6, 3), CAMISA)]),
-  ("mao", "ante", (-5.5, 16, 0), [((-8, 11, -1), (5, 5, 2), OSSO)]),
-  ("dedo1", "mao", (-7.5, 11.5, 0), [((-8, 6, -0.5), (1, 5, 1), OSSO)]),
-  ("dedo2", "mao", (-6.2, 11.5, 0), [((-6.7, 5, -0.5), (1, 6, 1), OSSO)]),
-  ("dedo3", "mao", (-4.9, 11.5, 0), [((-5.4, 5, -0.5), (1, 6, 1), OSSO)]),
-  ("dedo4", "mao", (-3.5, 11.5, 0), [((-4, 6, -0.5), (1, 5, 1), OSSO)]),
-  ("polegar", "mao", (-3, 14.5, 0), [((-3, 11, -0.5), (1, 4, 1), OSSO)]),
+  ("corpo", "raiz", (0, 24, 0), [((-4, 12, -2), (8, 12, 4), (16, 16), 0), ((-4, 12, -2), (8, 12, 4), (16, 32), 0.25)]),
+  ("cabeca", "corpo", (0, 24, 0), [((-4, 24, -4), (8, 8, 8), (0, 0), 0), ((-4, 24, -4), (8, 8, 8), (32, 0), 0.5)]),
+  ("braco_d", "corpo", (-5, 22, 0), [((-7, 12, -2), (3, 12, 4), (40, 16), 0), ((-7, 12, -2), (3, 12, 4), (40, 32), 0.25)]),
+  ("braco_e", "corpo", (5, 22, 0), [((4, 12, -2), (3, 12, 4), (32, 48), 0)]),
+  ("perna_d", "raiz", (-1.9, 12, 0), [((-4, 0, -2), (4, 12, 4), (0, 16), 0)]),
+  ("perna_e", "raiz", (1.9, 12, 0), [((0, 0, -2), (4, 12, 4), (16, 48), 0)]),
+  # a mão do jogo fica escondida dentro do braço e só cresce na hora do gesto
+  ("mao", "braco_d", (-5.5, 12.5, 0), [((-8, 9, -1), (5, 4, 2), (0, 32), 0)]),
+  ("dedo1", "mao", (-7.5, 9.5, 0), [((-8, 5, -0.5), (1, 4, 1), (0, 40), 0)]),
+  ("dedo2", "mao", (-6.2, 9.5, 0), [((-6.7, 4, -0.5), (1, 5, 1), (4, 40), 0)]),
+  ("dedo3", "mao", (-4.9, 9.5, 0), [((-5.4, 4, -0.5), (1, 5, 1), (8, 40), 0)]),
+  ("dedo4", "mao", (-3.5, 9.5, 0), [((-4, 5, -0.5), (1, 4, 1), (12, 40), 0)]),
+  ("polegar", "mao", (-2.5, 12, 0), [((-3, 8.5, -0.5), (1, 3, 1), (0, 48), 0)]),
 ]
-T = 128
+BRILHO = 140 # alfa dos olhos: abaixo de 255 o material faz brilhar no escuro
 def textura(furia):
-    random.seed(7); im = Image.new("RGBA", (T, T)); px = im.load(); x = y = alt = 0; ossos = []
-    def ret(x0, y0, w, h, cor, claro=1.0):
-        for j in range(h):
-            for i in range(w):
-                k = claro * random.uniform(0.9, 1.1) * (1.05 - 0.15 * j / max(h, 1))
-                px[x0 + i, y0 + j] = tuple(min(255, int(c * k)) for c in cor) + (255,)
-    for nome, pai, piv, caixas in OSSOS:
-        cubos = []
-        for org, (w, h, d), cor in caixas:
-            if x + 2 * (w + d) > T: x, y, alt = 0, y + alt, 0
-            u, v = x, y; x += 2 * (w + d); alt = max(alt, d + h)
-            assert v + d + h <= T
-            ret(u + d, v, w, d, cor, 1.15); ret(u + d + w, v, w, d, cor, 0.6)
-            for ox, ow, cl in ((0, d, 0.85), (d, w, 1), (d + w, d, 0.85), (2 * d + w, w, 0.8)): ret(u + ox, v + d, ow, h, cor, cl)
-            fx, fy = u + d, v + d # frente
-            if nome == "cabeca" and w == 8:
-                for ex in (0, 5):
-                    for j in range(2):
-                        for i in range(3): px[fx + ex + i, fy + 3 + j] = (226, 228, 232, 60)
-                px[fx + 1, fy + 4] = px[fx + 6, fy + 4] = (10, 10, 12, 255)
-                if furia:
-                    for ex, ey in ((3, 6), (4, 1), (1, 6), (6, 6)): px[fx + ex, fy + ey] = (226, 228, 232, 60)
-            if furia and cor == CAMISA: # escorre preto pela camisa, coluna por coluna
-                for i in range(2 * (w + d)):
-                    for j in range(min(h, random.randint(h // 4, h * 4 // 5))): px[u + i, v + d + j] = (20, 18, 25, 255)
-            if nome == "corpo":
-                for i in (2, 3, 4, 5): px[fx + i, fy] = (196, 196, 204, 255) # gola
-            if nome == "gravata": px[fx, fy] = px[fx + 1, fy] = (60, 58, 70, 255)
-            if furia and h > 8 and nome in ("corpo", "perna_d", "perna_e", "braco_e"):
-                for _ in range(3 if nome == "corpo" else 2): # a camisa vira carne cheia de olhos
-                    ex, ey = random.randrange(w - 1), random.randrange(2, h - 2)
-                    for a, b in ((0, 0), (1, 0), (0, 1), (1, 1)): px[fx + ex + a, fy + ey + b] = (226, 228, 232, 60)
-                    px[fx + ex + 1, fy + ey + 1] = (10, 10, 12, 255)
-            cubos.append({"origin": list(org), "size": [w, h, d], "uv": [u, v]})
-        o = {"name": nome, "pivot": list(piv)}
-        if pai: o["parent"] = pai
-        if cubos: o["cubes"] = cubos
-        ossos.append(o)
-    return im, ossos
-im, ossos = textura(False); im.save(f"{R}/RP/textures/entity/nate.png")
-imf, _ = textura(True); imf.save(f"{R}/RP/textures/entity/nate_furia.png")
+    random.seed(11); im = Image.open(f"{R}/ferramentas/skin_nate.png").convert("RGBA"); px = im.load()
+    for x in range(im.width):
+        for y in range(im.height):
+            r, g, b, a = px[x, y]
+            if a < 128: px[x, y] = (0, 0, 0, 0)
+            elif min(r, g, b) > 200 and y < 32: px[x, y] = (r, g, b, BRILHO)
+    def pinta(u, v, w, h, cor):
+        for x in range(int(u * D), int((u + w) * D)):
+            for y in range(int(v * D), int((v + h) * D)): px[x, y] = cor(y / D - v, h)
+    for nome, _, _, caixas in OSSOS: # mão: preta como a da skin, clareando na ponta dos dedos pra dar pra ler
+        if nome == "mao": pinta(0, 32, 14, 6, lambda y, h: (int(40 + 9 * (6 - y)),) * 3 + (255,))
+        elif nome.startswith("dedo") or nome == "polegar":
+            _, (w, h, d), (u, v), _ = caixas[0]
+            pinta(u, v, 4, h + 1, lambda y, hh: (int(95 + 16 * y),) * 3 + (255,))
+    if furia: # escorre preto pela roupa e abrem olhos por todo lado
+        for u0, v0, w in ((16, 20, 24), (40, 20, 14), (32, 52, 14)):
+            for c in range(w * D):
+                for y in range(random.randint(3, 18)): px[u0 * D + c, v0 * D + y] = (8, 8, 9, 255)
+                for y in range(24):
+                    if (u0, v0) != (32, 52): px[u0 * D + c, (v0 + 16) * D + y] = (0, 0, 0, 0) # tira a camada de cima
+        olhos = [(18, 20), (28, 20), (19, 30), (27, 30), (23, 29)] # no rosto
+        for u0, v0, w, h in ((20, 20, 8, 12), (4, 20, 4, 12), (20, 52, 4, 12), (36, 52, 3, 12), (44, 20, 3, 12)):
+            for k in range(5 if w == 8 else 2): olhos.append((u0 * D + random.randrange(w * D - 3), v0 * D + 2 + (k * 9 + random.randrange(5)) % (h * D - 5)))
+        for x, y in olhos:
+            px[x, y] = px[x + 1, y] = px[x + 2, y] = px[x, y + 1] = px[x + 2, y + 1] = (255, 255, 255, BRILHO); px[x + 1, y + 1] = (5, 5, 5, 255)
+    return im
+ossos = []
+for nome, pai, piv, caixas in OSSOS:
+    o = {"name": nome, "pivot": list(piv)}
+    if pai: o["parent"] = pai
+    if caixas: o["cubes"] = [{"origin": list(org), "size": list(tam), "uv": list(uv), **({"inflate": inf} if inf else {})} for org, tam, uv, inf in caixas]
+    ossos.append(o)
+im = textura(False); im.save(f"{R}/RP/textures/entity/nate.png")
+imf = textura(True); imf.save(f"{R}/RP/textures/entity/nate_furia.png")
 js("RP/models/entity/nate.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.nate", "texture_width": T, "texture_height": T,
-  "visible_bounds_width": 3, "visible_bounds_height": 4, "visible_bounds_offset": [0, 1.5, 0]}, "bones": ossos}]})
+  "visible_bounds_width": 3, "visible_bounds_height": 3, "visible_bounds_offset": [0, 1.2, 0]}, "bones": ossos}]})
 
 # ---------------------------------------------------------------- animação: g = gesto, v.up = 0 braço caído / 1 mão erguida
-SUBIDO = {"braco_d": (-30, 0, 38), "ante": (-125, 0, -52)}
+SUBIDO = {"braco_d": (-155, 0, -22)}
 ABERTO = {1: (0, 0, 0, 0, 0), 2: (1, 1, 1, 1, 1), 3: (0, 1, 1, 0, 0), 0: (1, 1, 1, 1, 1), 4: (0, 0, 0, 0, 0)}
 DEDOS = ["dedo1", "dedo2", "dedo3", "dedo4", "polegar"]
-balanco = "(q.property('nate:gesto') == 4 ? math.sin(q.life_time * 720) * 22 : 0)"
+balanco = "(q.property('nate:gesto') == 4 ? math.sin(q.life_time * 720) * 18 : 0)"
 ossosA = {"corpo": {"scale": [1, "1 + math.sin(q.life_time * 90) * 0.008", 1]},
   "cabeca": {"rotation": ["q.target_x_rotation", "q.target_y_rotation", "math.sin(q.life_time * 25) * 4 + (q.property('nate:furia') ? 14 : 0)"]},
-  "braco_d": {"rotation": [f"v.up * {SUBIDO['braco_d'][0]}", 0, f"v.up * {SUBIDO['braco_d'][2]}"]},
-  "ante": {"rotation": [f"v.up * ({SUBIDO['ante'][0]} + {balanco})", 0, f"v.up * {SUBIDO['ante'][2]}"]}}
+  "braco_d": {"rotation": [f"v.up * ({SUBIDO['braco_d'][0]} + {balanco})", 0, f"v.up * {SUBIDO['braco_d'][2]} + (1 - v.up) * (math.cos(q.life_time * 90) * 2 + 2)"]},
+  "braco_e": {"rotation": [0, 0, "-math.cos(q.life_time * 90) * 2 - 2"]},
+  "mao": {"scale": "v.up"}}
 for i, d in enumerate(DEDOS):
     fechado = " || ".join(f"q.property('nate:gesto') == {g}" for g in ABERTO if not ABERTO[g][i])
     ossosA[d] = {"scale": [1, f"({fechado}) ? 0.25 : 1", 1]}
@@ -133,9 +125,9 @@ js("RP/animations/nate.animation.json", {"format_version": "1.8.0", "animations"
 js("RP/render_controllers/nate.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {"controller.render.nate": {
   "arrays": {"textures": {"Array.t": ["Texture.default", "Texture.furia"]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
   "textures": ["Array.t[q.property('nate:furia') ? 1 : 0]"]}}})
-js("RP/entity/nate.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "nate:nate", "materials": {"default": "entity_emissive"},
+js("RP/entity/nate.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "nate:nate", "materials": {"default": "entity_emissive_alpha"},
   "textures": {"default": "textures/entity/nate", "furia": "textures/entity/nate_furia"}, "geometry": {"default": "geometry.nate"}, "render_controllers": ["controller.render.nate"],
-  "animations": {"vida": "animation.nate.vida"}, "scripts": {"initialize": ["v.up = 0;"],
+  "animations": {"vida": "animation.nate.vida"}, "scripts": {"scale": "0.9375", "initialize": ["v.up = 0;"],
     "pre_animation": ["v.up = math.lerp(v.up, q.property('nate:gesto') > 0 ? 1 : 0, math.min(1, q.delta_time * 10));"], "animate": ["vida"]}}}})
 
 # ---------------------------------------------------------------- ícones das mãos (cinza, traço preto) e itens
@@ -177,18 +169,23 @@ def desenhar(tex, g, giro, esc=10, W=360, H=480, fundo=(38, 37, 44)):
     pose = {k: v for k, v in SUBIDO.items()} if g else {}
     if g == 3: pose |= {"dedo2": (0, 0, 12), "dedo3": (0, 0, -12)}
     passo = 1 / esc / 1.6
+    if not g: pose |= {k: None for k in ('mao', *DEDOS)} # escondida
     for o in ossos:
+        if pose.get(o['name'], 0) is None: continue
         cadeia = []; n = o["name"]
         while n: cadeia.append(n); n = por[n].get("parent")
         sy = 0.25 if o["name"] in DEDOS and not ABERTO[g][DEDOS.index(o["name"])] else 1
         for c in o.get("cubes", []):
-            (ox, oy, oz), (w, h, dp), (u, v) = c["origin"], c["size"], c["uv"]
+            (ox, oy, oz), (w, h, dp), (u, v), inf = c["origin"], c["size"], c["uv"], c.get("inflate", 0)
+            meio = (ox + w / 2, oy + h / 2, oz + dp / 2); cres = [1 + 2 * inf / k for k in (w, h, dp)]
             faces = [(w, h, lambda a, b: (ox + w - a, oy + h - b, oz), u + dp, v + dp, 1), (w, h, lambda a, b: (ox + a, oy + h - b, oz + dp), u + 2 * dp + w, v + dp, .7),
               (dp, h, lambda a, b: (ox + w, oy + h - b, oz + dp - a), u, v + dp, .8), (dp, h, lambda a, b: (ox, oy + h - b, oz + a), u + dp + w, v + dp, .8), (w, dp, lambda a, b: (ox + w - a, oy + h, oz + dp - b), u + dp, v, 1.1)]
             for fw, fh, f, tu, tv, luz in faces:
                 for i in range(int(fw / passo)):
                     for j in range(int(fh / passo)):
-                        a, bb = i * passo, j * passo; cor = tp[min(tu + int(a), T - 1), min(tv + int(bb), T - 1)]; p = f(a, bb)
+                        a, bb = i * passo, j * passo; cor = tp[int((tu + a) * D), int((tv + bb) * D)]
+                        if not cor[3]: continue
+                        p = tuple(m + (q0 - m) * k for q0, m, k in zip(f(a, bb), meio, cres))
                         pv = o["pivot"]; p = (p[0], pv[1] + (p[1] - pv[1]) * sy, p[2])
                         for n in cadeia:
                             if n in pose: p = rot(p, por[n]["pivot"], pose[n])
@@ -196,10 +193,10 @@ def desenhar(tex, g, giro, esc=10, W=360, H=480, fundo=(38, 37, 44)):
                         if 0 <= X < W and 0 <= Y < H and p[2] < zb.get((X, Y), 1e9):
                             zb[X, Y] = p[2]; k = 1 if cor[3] < 255 else luz; q[X, Y] = tuple(min(255, int(t * k) + 8) for t in cor[:3])
     return im
-ic = desenhar(im, 0, 0, esc=18, W=256, H=760, fundo=(70, 12, 18)).crop((0, 20, 256, 276))
+ic = desenhar(im, 0, 0, esc=22, W=256, H=760, fundo=(70, 12, 18)).crop((0, 10, 256, 266))
 ic.save(f"{R}/BP/pack_icon.png"); ic.save(f"{R}/RP/pack_icon.png")
 if len(sys.argv) > 1:
-    vistas = [desenhar(im, 0, 0), desenhar(im, 1, 0), desenhar(im, 2, 0), desenhar(im, 3, 0), desenhar(im, 3, -35), desenhar(imf, 0, 0)]
+    vistas = [desenhar(im, 0, 30), desenhar(im, 1, 0), desenhar(im, 2, 0), desenhar(im, 3, 0), desenhar(im, 3, -35), desenhar(imf, 0, 0)]
     f = Image.new("RGB", (360 * 6, 480 + 140), (120, 120, 120)); [f.paste(v, (360 * i, 0)) for i, v in enumerate(vistas)]
     for i, n in enumerate(("nate/pedra", "nate/papel", "nate/tesoura", "items/botao_elevador", "items/gravata")):
         t = Image.open(f"{R}/RP/textures/{n}.png").resize((128, 128), Image.NEAREST); f.paste(t, (20 + i * 150, 486), t)

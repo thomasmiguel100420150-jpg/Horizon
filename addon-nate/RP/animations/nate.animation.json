@@ -20,17 +20,20 @@
         },
         "braco_d": {
           "rotation": [
-            "v.up * -30",
+            "v.up * (-155 + (q.property('nate:gesto') == 4 ? math.sin(q.life_time * 720) * 18 : 0))",
             0,
-            "v.up * 38"
+            "v.up * -22 + (1 - v.up) * (math.cos(q.life_time * 90) * 2 + 2)"
           ]
         },
-        "ante": {
+        "braco_e": {
           "rotation": [
-            "v.up * (-125 + (q.property('nate:gesto') == 4 ? math.sin(q.life_time * 720) * 22 : 0))",
             0,
-            "v.up * -52"
+            0,
+            "-math.cos(q.life_time * 90) * 2 - 2"
           ]
+        },
+        "mao": {
+          "scale": "v.up"
         },
         "dedo1": {
           "scale": [

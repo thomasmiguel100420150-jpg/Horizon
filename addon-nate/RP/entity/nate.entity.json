@@ -4,7 +4,7 @@
     "description": {
       "identifier": "nate:nate",
       "materials": {
-        "default": "entity_emissive"
+        "default": "entity_emissive_alpha"
       },
       "textures": {
         "default": "textures/entity/nate",
@@ -20,6 +20,7 @@
         "vida": "animation.nate.vida"
       },
       "scripts": {
+        "scale": "0.9375",
         "initialize": [
           "v.up = 0;"
         ],
