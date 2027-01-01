@@ -5,10 +5,10 @@
       "loop": true,
       "bones": {
         "corpo": {
-          "scale": [
-            1,
-            "1 + math.sin(q.life_time * 90) * 0.008",
-            1
+          "rotation": [
+            "v.g == 1 ? 6 : 0",
+            "v.g == 1 ? 8 : 0",
+            0
           ]
         },
         "cabeca": {
@@ -20,64 +20,16 @@
         },
         "braco_d": {
           "rotation": [
-            "v.up * (-155 + (q.property('nate:gesto') == 4 ? math.sin(q.life_time * 720) * 18 : 0))",
+            "v.dx + (v.g == 4 ? math.sin(q.life_time * 720) * 25 : 0)",
             0,
-            "v.up * -22 + (1 - v.up) * (math.cos(q.life_time * 90) * 2 + 2)"
+            "v.dz + math.cos(q.life_time * 90) * 2 + 2"
           ]
         },
         "braco_e": {
           "rotation": [
+            "v.ex",
             0,
-            0,
-            "-math.cos(q.life_time * 90) * 2 - 2"
-          ]
-        },
-        "mao": {
-          "scale": "v.up"
-        },
-        "dedo1": {
-          "scale": [
-            1,
-            "(q.property('nate:gesto') == 1 || q.property('nate:gesto') == 3 || q.property('nate:gesto') == 4) ? 0.25 : 1",
-            1
-          ]
-        },
-        "dedo2": {
-          "scale": [
-            1,
-            "(q.property('nate:gesto') == 1 || q.property('nate:gesto') == 4) ? 0.25 : 1",
-            1
-          ],
-          "rotation": [
-            0,
-            0,
-            "q.property('nate:gesto') == 3 ? 12 : 0"
-          ]
-        },
-        "dedo3": {
-          "scale": [
-            1,
-            "(q.property('nate:gesto') == 1 || q.property('nate:gesto') == 4) ? 0.25 : 1",
-            1
-          ],
-          "rotation": [
-            0,
-            0,
-            "q.property('nate:gesto') == 3 ? -12 : 0"
-          ]
-        },
-        "dedo4": {
-          "scale": [
-            1,
-            "(q.property('nate:gesto') == 1 || q.property('nate:gesto') == 3 || q.property('nate:gesto') == 4) ? 0.25 : 1",
-            1
-          ]
-        },
-        "polegar": {
-          "scale": [
-            1,
-            "(q.property('nate:gesto') == 1 || q.property('nate:gesto') == 3 || q.property('nate:gesto') == 4) ? 0.25 : 1",
-            1
+            "v.ez - math.cos(q.life_time * 90) * 2 - 2"
           ]
         }
       }

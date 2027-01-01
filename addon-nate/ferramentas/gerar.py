@@ -3,7 +3,7 @@
 import json, math, os, random, sys, zipfile
 from PIL import Image, ImageDraw
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VER = [1, 1, 0]; MIN = [1, 26, 30]
+VER = [1, 2, 0]; MIN = [1, 26, 30]
 U = "7c1e6f4a-52d8-4b0e-8a61-9d3f0e2b4c0%d"
 def js(path, d):
     os.makedirs(os.path.dirname(f"{R}/{path}"), exist_ok=True)
@@ -59,13 +59,6 @@ OSSOS = [ # nome, pai, pivô, caixas (origem, tamanho, uv, folga)
   ("braco_e", "corpo", (5, 22, 0), [((4, 12, -2), (3, 12, 4), (32, 48), 0)]),
   ("perna_d", "raiz", (-1.9, 12, 0), [((-4, 0, -2), (4, 12, 4), (0, 16), 0)]),
   ("perna_e", "raiz", (1.9, 12, 0), [((0, 0, -2), (4, 12, 4), (16, 48), 0)]),
-  # a mão do jogo fica escondida dentro do braço e só cresce na hora do gesto
-  ("mao", "braco_d", (-5.5, 12.5, 0), [((-8, 9, -1), (5, 4, 2), (0, 32), 0)]),
-  ("dedo1", "mao", (-7.5, 9.5, 0), [((-8, 5, -0.5), (1, 4, 1), (0, 40), 0)]),
-  ("dedo2", "mao", (-6.2, 9.5, 0), [((-6.7, 4, -0.5), (1, 5, 1), (4, 40), 0)]),
-  ("dedo3", "mao", (-4.9, 9.5, 0), [((-5.4, 4, -0.5), (1, 5, 1), (8, 40), 0)]),
-  ("dedo4", "mao", (-3.5, 9.5, 0), [((-4, 5, -0.5), (1, 4, 1), (12, 40), 0)]),
-  ("polegar", "mao", (-2.5, 12, 0), [((-3, 8.5, -0.5), (1, 3, 1), (0, 48), 0)]),
 ]
 BRILHO = 140 # alfa dos olhos: abaixo de 255 o material faz brilhar no escuro
 def textura(furia):
@@ -75,14 +68,6 @@ def textura(furia):
             r, g, b, a = px[x, y]
             if a < 128: px[x, y] = (0, 0, 0, 0)
             elif min(r, g, b) > 200 and y < 32: px[x, y] = (r, g, b, BRILHO)
-    def pinta(u, v, w, h, cor):
-        for x in range(int(u * D), int((u + w) * D)):
-            for y in range(int(v * D), int((v + h) * D)): px[x, y] = cor(y / D - v, h)
-    for nome, _, _, caixas in OSSOS: # mão: preta como a da skin, clareando na ponta dos dedos pra dar pra ler
-        if nome == "mao": pinta(0, 32, 14, 6, lambda y, h: (int(40 + 9 * (6 - y)),) * 3 + (255,))
-        elif nome.startswith("dedo") or nome == "polegar":
-            _, (w, h, d), (u, v), _ = caixas[0]
-            pinta(u, v, 4, h + 1, lambda y, hh: (int(95 + 16 * y),) * 3 + (255,))
     if furia: # escorre preto pela roupa e abrem olhos por todo lado
         for u0, v0, w in ((16, 20, 24), (40, 20, 14), (32, 52, 14)):
             for c in range(w * D):
@@ -106,29 +91,27 @@ imf = textura(True); imf.save(f"{R}/RP/textures/entity/nate_furia.png")
 js("RP/models/entity/nate.geo.json", {"format_version": "1.12.0", "minecraft:geometry": [{"description": {"identifier": "geometry.nate", "texture_width": T, "texture_height": T,
   "visible_bounds_width": 3, "visible_bounds_height": 3, "visible_bounds_offset": [0, 1.2, 0]}, "bones": ossos}]})
 
-# ---------------------------------------------------------------- animação: g = gesto, v.up = 0 braço caído / 1 mão erguida
-SUBIDO = {"braco_d": (-155, 0, -22)}
-ABERTO = {1: (0, 0, 0, 0, 0), 2: (1, 1, 1, 1, 1), 3: (0, 1, 1, 0, 0), 0: (1, 1, 1, 1, 1), 4: (0, 0, 0, 0, 0)}
-DEDOS = ["dedo1", "dedo2", "dedo3", "dedo4", "polegar"]
-balanco = "(q.property('nate:gesto') == 4 ? math.sin(q.life_time * 720) * 18 : 0)"
-ossosA = {"corpo": {"scale": [1, "1 + math.sin(q.life_time * 90) * 0.008", 1]},
+# ---------------------------------------------------------------- animação: o player não tem dedos, então cada gesto é uma pose dos braços
+# gesto: (braço direito x, z, braço esquerdo x, z)
+POSES = {0: (0, 0, 0, 0), 1: (-90, 0, 0, 0), 2: (-180, -40, 0, 0), 3: (-180, -28, -180, 28), 4: (-60, 0, 0, 0)}
+EIXOS = ("dx", "dz", "ex", "ez")
+def alvo(i): # escolhe o ângulo do gesto atual
+    e = "0"
+    for g in (4, 3, 2, 1): e = f"(v.g == {g} ? {POSES[g][i]} : {e})"
+    return e
+PRE = ["v.g = q.property('nate:gesto');", "v.k = math.min(1, q.delta_time * 12);"] + [f"v.{n} = math.lerp(v.{n}, {alvo(i)}, v.k);" for i, n in enumerate(EIXOS)]
+js("RP/animations/nate.animation.json", {"format_version": "1.8.0", "animations": {"animation.nate.vida": {"loop": True, "bones": {
+  "corpo": {"rotation": ["v.g == 1 ? 6 : 0", "v.g == 1 ? 8 : 0", 0]},
   "cabeca": {"rotation": ["q.target_x_rotation", "q.target_y_rotation", "math.sin(q.life_time * 25) * 4 + (q.property('nate:furia') ? 14 : 0)"]},
-  "braco_d": {"rotation": [f"v.up * ({SUBIDO['braco_d'][0]} + {balanco})", 0, f"v.up * {SUBIDO['braco_d'][2]} + (1 - v.up) * (math.cos(q.life_time * 90) * 2 + 2)"]},
-  "braco_e": {"rotation": [0, 0, "-math.cos(q.life_time * 90) * 2 - 2"]},
-  "mao": {"scale": "v.up"}}
-for i, d in enumerate(DEDOS):
-    fechado = " || ".join(f"q.property('nate:gesto') == {g}" for g in ABERTO if not ABERTO[g][i])
-    ossosA[d] = {"scale": [1, f"({fechado}) ? 0.25 : 1", 1]}
-ossosA["dedo2"]["rotation"] = [0, 0, "q.property('nate:gesto') == 3 ? 12 : 0"]
-ossosA["dedo3"]["rotation"] = [0, 0, "q.property('nate:gesto') == 3 ? -12 : 0"]
-js("RP/animations/nate.animation.json", {"format_version": "1.8.0", "animations": {"animation.nate.vida": {"loop": True, "bones": ossosA}}})
+  "braco_d": {"rotation": ["v.dx + (v.g == 4 ? math.sin(q.life_time * 720) * 25 : 0)", 0, "v.dz + math.cos(q.life_time * 90) * 2 + 2"]},
+  "braco_e": {"rotation": ["v.ex", 0, "v.ez - math.cos(q.life_time * 90) * 2 - 2"]}}}}})
 js("RP/render_controllers/nate.render_controllers.json", {"format_version": "1.8.0", "render_controllers": {"controller.render.nate": {
   "arrays": {"textures": {"Array.t": ["Texture.default", "Texture.furia"]}}, "geometry": "Geometry.default", "materials": [{"*": "Material.default"}],
   "textures": ["Array.t[q.property('nate:furia') ? 1 : 0]"]}}})
 js("RP/entity/nate.entity.json", {"format_version": "1.10.0", "minecraft:client_entity": {"description": {"identifier": "nate:nate", "materials": {"default": "entity_emissive_alpha"},
   "textures": {"default": "textures/entity/nate", "furia": "textures/entity/nate_furia"}, "geometry": {"default": "geometry.nate"}, "render_controllers": ["controller.render.nate"],
-  "animations": {"vida": "animation.nate.vida"}, "scripts": {"scale": "0.9375", "initialize": ["v.up = 0;"],
-    "pre_animation": ["v.up = math.lerp(v.up, q.property('nate:gesto') > 0 ? 1 : 0, math.min(1, q.delta_time * 10));"], "animate": ["vida"]}}}})
+  "animations": {"vida": "animation.nate.vida"}, "scripts": {"scale": "0.9375", "initialize": [f"v.{n} = 0;" for n in EIXOS],
+    "pre_animation": PRE, "animate": ["vida"]}}}})
 
 # ---------------------------------------------------------------- ícones das mãos (cinza, traço preto) e itens
 def mao(g):
@@ -137,7 +120,7 @@ def mao(g):
         for k in range(41):
             t = k / 40; x, y = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
             d.ellipse([(x - r) * S, (y - r) * S, (x + r) * S, (y + r) * S], fill=cor)
-    ab = ABERTO[g]
+    ab = {1: (0, 0, 0, 0, 0), 2: (1, 1, 1, 1, 1), 3: (0, 1, 1, 0, 0)}[g] # dedos abertos
     pontas = [((9, 15), (6, 6)), ((13.5, 14), (12 if g == 2 else 9, 3)), ((18, 14), (18.5 if g == 2 else 23, 3)), ((22, 15), (25, 6))]
     formas = []
     for (b, p), a in zip(pontas, ab): formas.append((*b, *(p if a else (b[0], b[1] - 0.5)), 2.2))
@@ -166,27 +149,24 @@ def rot(p, piv, r):
     return x + piv[0], y + piv[1], z + piv[2]
 def desenhar(tex, g, giro, esc=10, W=360, H=480, fundo=(38, 37, 44)):
     im = Image.new("RGB", (W, H), fundo); q = im.load(); zb = {}; tp = tex.load(); por = {o["name"]: o for o in ossos}
-    pose = {k: v for k, v in SUBIDO.items()} if g else {}
-    if g == 3: pose |= {"dedo2": (0, 0, 12), "dedo3": (0, 0, -12)}
+    a = POSES[g]; pose = {"braco_d": (a[0], 0, a[1]), "braco_e": (a[2], 0, a[3])}
+    if g == 1: pose["corpo"] = (6, 8, 0)
     passo = 1 / esc / 1.6
-    if not g: pose |= {k: None for k in ('mao', *DEDOS)} # escondida
     for o in ossos:
-        if pose.get(o['name'], 0) is None: continue
         cadeia = []; n = o["name"]
         while n: cadeia.append(n); n = por[n].get("parent")
-        sy = 0.25 if o["name"] in DEDOS and not ABERTO[g][DEDOS.index(o["name"])] else 1
         for c in o.get("cubes", []):
             (ox, oy, oz), (w, h, dp), (u, v), inf = c["origin"], c["size"], c["uv"], c.get("inflate", 0)
             meio = (ox + w / 2, oy + h / 2, oz + dp / 2); cres = [1 + 2 * inf / k for k in (w, h, dp)]
             faces = [(w, h, lambda a, b: (ox + w - a, oy + h - b, oz), u + dp, v + dp, 1), (w, h, lambda a, b: (ox + a, oy + h - b, oz + dp), u + 2 * dp + w, v + dp, .7),
-              (dp, h, lambda a, b: (ox + w, oy + h - b, oz + dp - a), u, v + dp, .8), (dp, h, lambda a, b: (ox, oy + h - b, oz + a), u + dp + w, v + dp, .8), (w, dp, lambda a, b: (ox + w - a, oy + h, oz + dp - b), u + dp, v, 1.1)]
+              (dp, h, lambda a, b: (ox + w, oy + h - b, oz + dp - a), u, v + dp, .8), (dp, h, lambda a, b: (ox, oy + h - b, oz + a), u + dp + w, v + dp, .8), (w, dp, lambda a, b: (ox + w - a, oy + h, oz + dp - b), u + dp, v, 1.1),
+              (w, dp, lambda a, b: (ox + w - a, oy, oz + dp - b), u + dp + w, v, .6)]
             for fw, fh, f, tu, tv, luz in faces:
                 for i in range(int(fw / passo)):
                     for j in range(int(fh / passo)):
                         a, bb = i * passo, j * passo; cor = tp[int((tu + a) * D), int((tv + bb) * D)]
                         if not cor[3]: continue
                         p = tuple(m + (q0 - m) * k for q0, m, k in zip(f(a, bb), meio, cres))
-                        pv = o["pivot"]; p = (p[0], pv[1] + (p[1] - pv[1]) * sy, p[2])
                         for n in cadeia:
                             if n in pose: p = rot(p, por[n]["pivot"], pose[n])
                         p = rot(p, (0, 0, 0), (0, giro, 0)); X, Y = int(W / 2 - p[0] * esc), int(H - 20 - p[1] * esc)
