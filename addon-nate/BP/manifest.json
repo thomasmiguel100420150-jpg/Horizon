@@ -1,13 +1,13 @@
 {
   "format_version": 2,
   "header": {
-    "name": "Nate Hand Gesture (mod de fã)",
+    "name": "Nate Hand Gesture v0.2.0",
     "description": "Mod de fã, não oficial. Nate Hand Gesture é de Gilang Cumi Art.",
     "uuid": "7c1e6f4a-52d8-4b0e-8a61-9d3f0e2b4c01",
     "version": [
       1,
       3,
-      0
+      1
     ],
     "min_engine_version": [
       1,
@@ -22,7 +22,7 @@
       "version": [
         1,
         3,
-        0
+        1
       ]
     },
     {
@@ -32,7 +32,7 @@
       "version": [
         1,
         3,
-        0
+        1
       ],
       "entry": "scripts/main.js"
     }
@@ -43,7 +43,7 @@
       "version": [
         1,
         3,
-        0
+        1
       ]
     },
     {

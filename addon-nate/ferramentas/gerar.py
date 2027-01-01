@@ -4,7 +4,8 @@ import json, math, os, random, sys, zipfile
 from PIL import Image, ImageDraw
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NOME = "v0.2.0" # versão que aparece no nome
-VER = [1, 3, 1] # número interno: só pode subir, senão o Minecraft não troca o pacote antigo; MIN = [1, 26, 30]
+# VER é o número interno: só pode subir, senão o Minecraft não troca o pacote antigo
+VER = [1, 3, 1]; MIN = [1, 26, 30]
 U = "7c1e6f4a-52d8-4b0e-8a61-9d3f0e2b4c0%d"
 def js(path, d):
     os.makedirs(os.path.dirname(f"{R}/{path}"), exist_ok=True)
