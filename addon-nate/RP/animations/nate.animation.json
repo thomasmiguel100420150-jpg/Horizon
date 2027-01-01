@@ -1,0 +1,83 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.nate.vida": {
+      "loop": true,
+      "bones": {
+        "corpo": {
+          "scale": [
+            1,
+            "1 + math.sin(q.life_time * 90) * 0.008",
+            1
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            "q.target_x_rotation",
+            "q.target_y_rotation",
+            "math.sin(q.life_time * 25) * 4 + (q.property('nate:furia') ? 14 : 0)"
+          ]
+        },
+        "braco_d": {
+          "rotation": [
+            "v.up * -30",
+            0,
+            "v.up * 38"
+          ]
+        },
+        "ante": {
+          "rotation": [
+            "v.up * (-125 + (q.property('nate:gesto') == 4 ? math.sin(q.life_time * 720) * 22 : 0))",
+            0,
+            "v.up * -52"
+          ]
+        },
+        "dedo1": {
+          "scale": [
+            1,
+            "(q.property('nate:gesto') == 1 || q.property('nate:gesto') == 3 || q.property('nate:gesto') == 4) ? 0.25 : 1",
+            1
+          ]
+        },
+        "dedo2": {
+          "scale": [
+            1,
+            "(q.property('nate:gesto') == 1 || q.property('nate:gesto') == 4) ? 0.25 : 1",
+            1
+          ],
+          "rotation": [
+            0,
+            0,
+            "q.property('nate:gesto') == 3 ? 12 : 0"
+          ]
+        },
+        "dedo3": {
+          "scale": [
+            1,
+            "(q.property('nate:gesto') == 1 || q.property('nate:gesto') == 4) ? 0.25 : 1",
+            1
+          ],
+          "rotation": [
+            0,
+            0,
+            "q.property('nate:gesto') == 3 ? -12 : 0"
+          ]
+        },
+        "dedo4": {
+          "scale": [
+            1,
+            "(q.property('nate:gesto') == 1 || q.property('nate:gesto') == 3 || q.property('nate:gesto') == 4) ? 0.25 : 1",
+            1
+          ]
+        },
+        "polegar": {
+          "scale": [
+            1,
+            "(q.property('nate:gesto') == 1 || q.property('nate:gesto') == 3 || q.property('nate:gesto') == 4) ? 0.25 : 1",
+            1
+          ]
+        }
+      }
+    }
+  }
+}

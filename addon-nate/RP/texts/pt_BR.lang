@@ -1,0 +1,4 @@
+item.nate:botao_elevador=Botão de Elevador
+item.nate:gravata=Gravata da Nate
+entity.nate:nate.name=Nate
+action.interact.nate=Jogar

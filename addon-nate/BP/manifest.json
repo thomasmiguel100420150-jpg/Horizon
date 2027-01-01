@@ -1,0 +1,58 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Nate Hand Gesture (mod de fã)",
+    "description": "Mod de fã, não oficial. Nate Hand Gesture é de Gilang Cumi Art.",
+    "uuid": "7c1e6f4a-52d8-4b0e-8a61-9d3f0e2b4c01",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      30
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "7c1e6f4a-52d8-4b0e-8a61-9d3f0e2b4c02",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "script",
+      "language": "javascript",
+      "uuid": "7c1e6f4a-52d8-4b0e-8a61-9d3f0e2b4c03",
+      "version": [
+        1,
+        0,
+        0
+      ],
+      "entry": "scripts/main.js"
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "7c1e6f4a-52d8-4b0e-8a61-9d3f0e2b4c04",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "module_name": "@minecraft/server",
+      "version": "2.8.0"
+    },
+    {
+      "module_name": "@minecraft/server-ui",
+      "version": "2.1.0"
+    }
+  ]
+}

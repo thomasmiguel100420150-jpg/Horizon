@@ -1,0 +1,12 @@
+{
+  "resource_pack_name": "nate",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "nate_botao": {
+      "textures": "textures/items/botao_elevador"
+    },
+    "nate_gravata": {
+      "textures": "textures/items/gravata"
+    }
+  }
+}

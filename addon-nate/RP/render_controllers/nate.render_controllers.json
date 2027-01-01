@@ -1,0 +1,24 @@
+{
+  "format_version": "1.8.0",
+  "render_controllers": {
+    "controller.render.nate": {
+      "arrays": {
+        "textures": {
+          "Array.t": [
+            "Texture.default",
+            "Texture.furia"
+          ]
+        }
+      },
+      "geometry": "Geometry.default",
+      "materials": [
+        {
+          "*": "Material.default"
+        }
+      ],
+      "textures": [
+        "Array.t[q.property('nate:furia') ? 1 : 0]"
+      ]
+    }
+  }
+}

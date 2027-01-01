@@ -1,0 +1,35 @@
+{
+  "format_version": "1.10.0",
+  "minecraft:client_entity": {
+    "description": {
+      "identifier": "nate:nate",
+      "materials": {
+        "default": "entity_emissive"
+      },
+      "textures": {
+        "default": "textures/entity/nate",
+        "furia": "textures/entity/nate_furia"
+      },
+      "geometry": {
+        "default": "geometry.nate"
+      },
+      "render_controllers": [
+        "controller.render.nate"
+      ],
+      "animations": {
+        "vida": "animation.nate.vida"
+      },
+      "scripts": {
+        "initialize": [
+          "v.up = 0;"
+        ],
+        "pre_animation": [
+          "v.up = math.lerp(v.up, q.property('nate:gesto') > 0 ? 1 : 0, math.min(1, q.delta_time * 10));"
+        ],
+        "animate": [
+          "vida"
+        ]
+      }
+    }
+  }
+}

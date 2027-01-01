@@ -1,0 +1,4 @@
+item.nate:botao_elevador=Elevator Button
+item.nate:gravata=Nate's Tie
+entity.nate:nate.name=Nate
+action.interact.nate=Play
